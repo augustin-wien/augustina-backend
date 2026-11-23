@@ -1,0 +1,23 @@
+name: vulncheck
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  pull_request:
+    paths:
+      - "app/go.mod"
+      - "app/go.sum"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: golang/govulncheck-action@v1
+        with:
+          go-version-file: app/go.mod
+          work-dir: app
+          go-package: ./...
