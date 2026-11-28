@@ -3,9 +3,12 @@ package handlers
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"image"
 	"image/png"
 	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -166,4 +169,68 @@ func TestPublicVendorSteckbrief(t *testing.T) {
 	require.False(t, check().HasSteckbrief, "empty Steckbrief")
 	utils.TestRequest(t, r, "GET", url, nil, 404)
 	utils.TestRequest(t, r, "GET", "/api/vendors/check/unknown/steckbrief/", nil, 404)
+}
+
+// TestVendorSteckbriefErrors checks the answers for invalid input and unknown or deleted vendors
+func TestVendorSteckbriefErrors(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+	require.NoError(t, database.Db.InitEmptyTestDb())
+	putSettingsFields(t, map[string]string{"SteckbriefEnabled": "true"}, 200)
+
+	vendorID, err := database.Db.CreateVendor(database.Vendor{
+		FirstName: "Gone",
+		LastName:  "Vendor",
+		Email:     "gone@vendor.com",
+		LicenseID: null.StringFrom("GV-1"),
+	})
+	require.NoError(t, err)
+	base := "/api/vendors/" + strconv.Itoa(vendorID) + "/steckbrief/"
+	const unknown = "/api/vendors/999999/steckbrief/"
+
+	utils.TestRequestWithAuth(t, r, "GET", "/api/vendors/abc/steckbrief/", nil, 400, adminUserToken)
+	utils.TestRequestStrWithAuth(t, r, "PUT", base, "{", 400, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "PUT", unknown, map[string]string{"Family": "x"}, 404, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "DELETE", unknown+"image/", nil, 404, adminUserToken)
+
+	body := new(bytes.Buffer)
+	w := multipart.NewWriter(body)
+	require.NoError(t, w.WriteField("Other", "x"))
+	require.NoError(t, w.Close())
+	utils.TestRequestMultiPartWithAuth(t, r, "POST", base+"image/", body, w.FormDataContentType(), 400, adminUserToken)
+
+	uploadSteckbriefImage(t, base+"image/", make([]byte, maxSteckbriefImageSize+1), 400)
+
+	var photo bytes.Buffer
+	require.NoError(t, png.Encode(&photo, image.NewNRGBA(image.Rect(0, 0, 10, 10))))
+	uploadSteckbriefImage(t, unknown+"image/", photo.Bytes(), 404)
+
+	_, err = database.Db.UpdateVendorSteckbrief(vendorID, database.VendorSteckbrief{Residence: "Graz"})
+	require.NoError(t, err)
+	require.NoError(t, database.Db.DeleteVendor(vendorID))
+	utils.TestRequestWithAuth(t, r, "GET", base, nil, 404, adminUserToken)
+	_, _, err = database.Db.SetVendorSteckbriefImage(vendorID, "img/x.png")
+	require.ErrorIs(t, err, database.ErrVendorNotFound)
+}
+
+func TestSteckbriefImageFiles(t *testing.T) {
+	require.Error(t, writeImage("../escape.png", []byte("x")))
+	require.Error(t, writeImage("photo.exe", []byte("x")))
+
+	name := "steckbrief_test_files_0.png"
+	t.Cleanup(func() { removeImage(name) })
+	require.NoError(t, writeImage(name, []byte("x")))
+	require.Error(t, writeImage(name, []byte("x")), "an existing photo is not overwritten")
+	removeImage(name)
+	require.NoFileExists(t, filepath.Join("img", name))
+
+	removeImage("../escape.png")
+	removeImage(name)
+}
+
+func TestRespondSteckbriefError(t *testing.T) {
+	rec := httptest.NewRecorder()
+	respondSteckbrief(rec, database.VendorSteckbrief{}, errors.New("broken"))
+	require.Equal(t, http.StatusInternalServerError, rec.Code)
+	require.NotContains(t, rec.Body.String(), "broken")
 }
