@@ -22,6 +22,10 @@ var log = utils.GetLogger()
 // it doesn't run out in the middle of a series of admin API calls
 const tokenRenewMargin = 30 * time.Second
 
+// loginRetryWaits are the pauses before logging the service account in again
+// when Keycloak could not be reached, on top of the retries of the HTTP client
+var loginRetryWaits = []time.Duration{2 * time.Second, 5 * time.Second}
+
 // KeycloakClient global variable
 var KeycloakClient Keycloak
 
@@ -163,12 +167,6 @@ func (k *Keycloak) checkAdminToken() {
 		return
 	}
 	if err := k.renewClientToken(); err != nil {
-		if isUnreachable(err) {
-			// The request is retried by resty before this, and the Keycloak call
-			// that follows logs an error itself if Keycloak is still unreachable.
-			log.Warn("Keycloak unreachable, could not renew the client token ", err)
-			return
-		}
 		log.Error("Error logging in Keycloak client ", err)
 	}
 }
@@ -193,11 +191,20 @@ func (k *Keycloak) renewRejectedToken(rejected string) (string, error) {
 	return k.clientToken.AccessToken, nil
 }
 
-// renewClientToken logs the service account in again. A failed login keeps the
-// previous token. Callers must hold k.mu.
+// renewClientToken logs the service account in again, retrying while Keycloak
+// cannot be reached. A failed login keeps the previous token. Callers must hold k.mu.
 func (k *Keycloak) renewClientToken() error {
 	requestedAt := time.Now()
 	token, err := k.LoginClient()
+	for _, wait := range loginRetryWaits {
+		if err == nil || !isUnreachable(err) {
+			break
+		}
+		log.Warn("Keycloak unreachable, retrying the client login in ", wait, ": ", err)
+		time.Sleep(wait)
+		requestedAt = time.Now()
+		token, err = k.LoginClient()
+	}
 	if err != nil {
 		return err
 	}
