@@ -173,7 +173,7 @@ func (k *Keycloak) GetOrCreateVendor(email string, sendWelcomeMail bool) (userID
 		err = k.SendPasswordResetEmailVendor(email)
 		if err != nil {
 			// send password reset email only should soft fail
-			log.Error("GetOrCreateVendor: Error sending password reset email ", err)
+			logActionMailError("GetOrCreateVendor: Error sending password reset email ", err)
 			return user, nil
 		}
 		return user, nil
@@ -215,7 +215,7 @@ func (k *Keycloak) GetOrCreateUser(email string) (userID string, newUser bool, e
 		err = k.SendPasswordResetEmail(email)
 		if err != nil {
 			// send password reset email only should soft fail
-			log.Error("GetOrCreateUser: Error sending password reset email ", err)
+			logActionMailError("GetOrCreateUser: Error sending password reset email ", err)
 		}
 		return user, true, nil
 

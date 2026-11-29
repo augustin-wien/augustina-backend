@@ -74,6 +74,18 @@ type ActionMail struct {
 // recorded and sent again later. It must deliver them with SendActionMail.
 var ActionMailSender func(m ActionMail) error
 
+// logActionMailError logs that an action mail could not be sent. With an
+// ActionMailSender the mail is queued: a transient failure is retried later and
+// the final or permanent failure is logged as an error by the queue, so the
+// caller only warns to avoid reporting the same failure twice.
+func logActionMailError(msg string, err error) {
+	if ActionMailSender != nil {
+		log.Warn(msg, err)
+		return
+	}
+	log.Error(msg, err)
+}
+
 // executeActionsEmail lets Keycloak mail the user with userID a link to perform
 // action; recipient names the user in the logs
 func (k *Keycloak) executeActionsEmail(userID, recipient, redirectURI, action string) error {
