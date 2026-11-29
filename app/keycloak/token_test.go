@@ -117,6 +117,23 @@ func TestFailedLoginKeepsAdminToken(t *testing.T) {
 	require.Equal(t, "token-1", k.clientToken.AccessToken)
 }
 
+func TestFailedLoginIsUnreachableOnlyWithoutResponse(t *testing.T) {
+	k, fake := newFakeKeycloak(t)
+	fake.failLogins.Store(true)
+	_, err := k.LoginClient()
+	require.Error(t, err)
+	require.False(t, isUnreachable(err))
+
+	srv := httptest.NewServer(http.NotFoundHandler())
+	srv.Close()
+	k.hostname = srv.URL
+	k.Client = k.newGoCloakClient()
+	k.Client.RestyClient().SetRetryCount(0)
+	_, err = k.LoginClient()
+	require.Error(t, err)
+	require.True(t, isUnreachable(err))
+}
+
 func TestUnavailableKeycloakIsRetried(t *testing.T) {
 	k, fake := newFakeKeycloak(t)
 	fake.dropped.Store(1)

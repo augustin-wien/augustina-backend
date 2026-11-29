@@ -2,6 +2,7 @@ package keycloak
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -162,8 +163,21 @@ func (k *Keycloak) checkAdminToken() {
 		return
 	}
 	if err := k.renewClientToken(); err != nil {
+		if isUnreachable(err) {
+			// The request is retried by resty before this, and the Keycloak call
+			// that follows logs an error itself if Keycloak is still unreachable.
+			log.Warn("Keycloak unreachable, could not renew the client token ", err)
+			return
+		}
 		log.Error("Error logging in Keycloak client ", err)
 	}
+}
+
+// isUnreachable reports whether err is a gocloak error without an HTTP status,
+// i.e. the request did not get a response from Keycloak (DNS, connection errors)
+func isUnreachable(err error) bool {
+	var apiErr *gocloak.APIError
+	return errors.As(err, &apiErr) && apiErr.Code == 0
 }
 
 // renewRejectedToken returns the token to retry a request with that Keycloak
