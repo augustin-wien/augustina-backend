@@ -2,6 +2,7 @@ package keycloak
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -20,6 +21,10 @@ var log = utils.GetLogger()
 // tokenRenewMargin is how long before it expires the admin token is renewed, so
 // it doesn't run out in the middle of a series of admin API calls
 const tokenRenewMargin = 30 * time.Second
+
+// loginRetryWaits are the pauses before logging the service account in again
+// when Keycloak could not be reached, on top of the retries of the HTTP client
+var loginRetryWaits = []time.Duration{2 * time.Second, 5 * time.Second}
 
 // KeycloakClient global variable
 var KeycloakClient Keycloak
@@ -166,6 +171,13 @@ func (k *Keycloak) checkAdminToken() {
 	}
 }
 
+// isUnreachable reports whether err is a gocloak error without an HTTP status,
+// i.e. the request did not get a response from Keycloak (DNS, connection errors)
+func isUnreachable(err error) bool {
+	var apiErr *gocloak.APIError
+	return errors.As(err, &apiErr) && apiErr.Code == 0
+}
+
 // renewRejectedToken returns the token to retry a request with that Keycloak
 // rejected, logging in again unless a concurrent request already did
 func (k *Keycloak) renewRejectedToken(rejected string) (string, error) {
@@ -179,11 +191,20 @@ func (k *Keycloak) renewRejectedToken(rejected string) (string, error) {
 	return k.clientToken.AccessToken, nil
 }
 
-// renewClientToken logs the service account in again. A failed login keeps the
-// previous token. Callers must hold k.mu.
+// renewClientToken logs the service account in again, retrying while Keycloak
+// cannot be reached. A failed login keeps the previous token. Callers must hold k.mu.
 func (k *Keycloak) renewClientToken() error {
 	requestedAt := time.Now()
 	token, err := k.LoginClient()
+	for _, wait := range loginRetryWaits {
+		if err == nil || !isUnreachable(err) {
+			break
+		}
+		log.Warn("Keycloak unreachable, retrying the client login in ", wait, ": ", err)
+		time.Sleep(wait)
+		requestedAt = time.Now()
+		token, err = k.LoginClient()
+	}
 	if err != nil {
 		return err
 	}

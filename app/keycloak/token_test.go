@@ -21,6 +21,8 @@ import (
 type fakeKeycloak struct {
 	logins        atomic.Int32
 	failLogins    atomic.Bool
+	droppedLogins atomic.Int32
+	loginRequests atomic.Int32
 	rejected      []string
 	unavailable   atomic.Int32
 	dropped       atomic.Int32
@@ -33,6 +35,12 @@ func newFakeKeycloak(t *testing.T, rejected ...string) (*Keycloak, *fakeKeycloak
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case strings.HasSuffix(r.URL.Path, "/protocol/openid-connect/token"):
+			fake.loginRequests.Add(1)
+			if fake.droppedLogins.Add(-1) >= 0 {
+				conn, _, _ := w.(http.Hijacker).Hijack()
+				_ = conn.Close()
+				return
+			}
 			if fake.failLogins.Load() {
 				w.WriteHeader(http.StatusUnauthorized)
 				_, _ = w.Write([]byte(`{"error":"invalid_client"}`))
@@ -117,6 +125,23 @@ func TestFailedLoginKeepsAdminToken(t *testing.T) {
 	require.Equal(t, "token-1", k.clientToken.AccessToken)
 }
 
+func TestFailedLoginIsUnreachableOnlyWithoutResponse(t *testing.T) {
+	k, fake := newFakeKeycloak(t)
+	fake.failLogins.Store(true)
+	_, err := k.LoginClient()
+	require.Error(t, err)
+	require.False(t, isUnreachable(err))
+
+	srv := httptest.NewServer(http.NotFoundHandler())
+	srv.Close()
+	k.hostname = srv.URL
+	k.Client = k.newGoCloakClient()
+	k.Client.RestyClient().SetRetryCount(0)
+	_, err = k.LoginClient()
+	require.Error(t, err)
+	require.True(t, isUnreachable(err))
+}
+
 func TestUnavailableKeycloakIsRetried(t *testing.T) {
 	k, fake := newFakeKeycloak(t)
 	fake.dropped.Store(1)
@@ -136,4 +161,31 @@ func TestUnavailableKeycloakIsRetriedOnlyThreeTimes(t *testing.T) {
 	_, err := k.GetUserByID("user-1")
 	require.ErrorContains(t, err, "503")
 	require.EqualValues(t, 4, fake.adminRequests.Load())
+}
+
+func TestUnreachableLoginIsRetried(t *testing.T) {
+	k, fake := newFakeKeycloak(t)
+	k.Client.RestyClient().SetRetryCount(0)
+	loginRetryWaits = []time.Duration{time.Millisecond, time.Millisecond}
+	t.Cleanup(func() { loginRetryWaits = []time.Duration{2 * time.Second, 5 * time.Second} })
+
+	fake.droppedLogins.Store(2)
+	k.clientTokenRenewAt = time.Now().Add(-time.Second)
+	k.checkAdminToken()
+	require.Equal(t, "token-2", k.clientToken.AccessToken)
+	require.EqualValues(t, 4, fake.loginRequests.Load())
+
+	fake.droppedLogins.Store(10)
+	k.clientTokenRenewAt = time.Now().Add(-time.Second)
+	require.True(t, isUnreachable(k.renewClientToken()))
+	require.Equal(t, "token-2", k.clientToken.AccessToken)
+	require.EqualValues(t, 7, fake.loginRequests.Load())
+}
+
+func TestRejectedLoginIsNotRetried(t *testing.T) {
+	k, fake := newFakeKeycloak(t)
+	fake.failLogins.Store(true)
+
+	require.Error(t, k.renewClientToken())
+	require.EqualValues(t, 2, fake.loginRequests.Load())
 }
