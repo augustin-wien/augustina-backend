@@ -33,6 +33,7 @@ var publicRoutes = map[string]bool{
 	"POST /api/orders/":                              true,
 	"POST /api/orders/failure/":                      true,
 	"GET /api/orders/verify/":                        true,
+	"GET /api/orders/voucher-pdf/":                   true,
 	"GET /api/pdf/{id}/":                             true,
 	"GET /api/pdf/{id}/validate/":                    true,
 	"POST /api/vouchers/check/":                      true,

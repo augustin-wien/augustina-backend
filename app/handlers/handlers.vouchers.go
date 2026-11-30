@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"crypto/subtle"
 	"errors"
 	"net/http"
 	"net/mail"
@@ -265,4 +266,49 @@ func DisableVoucher(w http.ResponseWriter, r *http.Request) {
 //	@Router			/vouchers/{id}/enable/ [post]
 func EnableVoucher(w http.ResponseWriter, r *http.Request) {
 	setVoucherDisabled(w, r, false)
+}
+
+// GetOrderVoucherPDF godoc
+//
+//	@Summary		Download the vouchers bought with an order
+//	@Description	For the payment confirmation page, authorized by order code and transaction ID
+//	@Tags			Vouchers
+//	@Produce		application/pdf
+//	@Param			s query string true "Order Code"
+//	@Param			t query string true "Transaction ID"
+//	@Router			/orders/voucher-pdf/ [get]
+func GetOrderVoucherPDF(w http.ResponseWriter, r *http.Request) {
+	orderCode := r.URL.Query().Get("s")
+	transactionID := r.URL.Query().Get("t")
+	if orderCode == "" || transactionID == "" {
+		utils.ErrorJSON(w, errors.New("missing parameter s or t"), http.StatusBadRequest)
+		return
+	}
+	order, err := database.Db.GetOrderByOrderCode(orderCode)
+	if err != nil || !order.Verified ||
+		strings.HasPrefix(order.TransactionID, placeholderTransactionIDPrefix) ||
+		subtle.ConstantTimeCompare([]byte(order.TransactionID), []byte(transactionID)) != 1 {
+		utils.ErrorJSON(w, errors.New("voucher not found"), http.StatusNotFound)
+		return
+	}
+	vouchers, err := database.Db.GetVouchersByOrder(order.ID)
+	if err != nil {
+		log.Error("GetOrderVoucherPDF: ", err)
+		utils.ErrorJSON(w, err, http.StatusInternalServerError)
+		return
+	}
+	if len(vouchers) == 0 {
+		utils.ErrorJSON(w, errors.New("voucher not found"), http.StatusNotFound)
+		return
+	}
+	pdf, err := database.Db.VoucherPDF(vouchers)
+	if err != nil {
+		log.Error("GetOrderVoucherPDF: ", err)
+		utils.ErrorJSON(w, err, http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", `attachment; filename="Gutschein.pdf"`)
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(pdf)
 }
