@@ -365,3 +365,55 @@ func TestResendOrderMailForVoucherOrder(t *testing.T) {
 	require.Equal(t, []string{"buyer@example.com"}, sent[0].To())
 	require.Len(t, sent[0].Attachments(), 1)
 }
+
+func TestGetOrderVoucherPDF(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+
+	require.NoError(t, database.Db.InitEmptyTestDb())
+	t.Cleanup(func() { _ = database.Db.InitEmptyTestDb() })
+	stubHandlerVoucherDeps(t)
+	vendorID, err := strconv.Atoi(createTestVendor(t, "testordervoucherpdf"))
+	require.NoError(t, err)
+	itemID, _, err := database.Db.CreateAbonementVoucherItemWithLicense(database.Item{
+		Name:         "Abo Gutschein",
+		Description:  "Online-Abo zum Verschenken",
+		Price:        3000,
+		LicenseGroup: null.StringFrom("digital_abo"),
+	}, 1000)
+	require.NoError(t, err)
+	_, err = database.Db.EntClient.Item.UpdateOneID(itemID).SetDisabled(false).Save(context.Background())
+	require.NoError(t, err)
+	vendorAccount, err := database.Db.GetAccountByVendorID(vendorID)
+	require.NoError(t, err)
+
+	createOrder := func(code string, itemID int) int {
+		orderID, err := database.Db.CreateOrder(database.Order{
+			Vendor:        vendorID,
+			OrderCode:     null.StringFrom(code),
+			TransactionID: "tx-" + code,
+			CustomerEmail: null.StringFrom("buyer@example.com"),
+			Entries:       []database.OrderEntry{{Item: itemID, Quantity: 2, Sender: vendorAccount.ID, Receiver: vendorAccount.ID, IsSale: true}},
+		})
+		require.NoError(t, err)
+		return orderID
+	}
+
+	orderID := createOrder("1111222233334444", itemID)
+	url := "/api/orders/voucher-pdf/?s=1111222233334444&t=tx-1111222233334444"
+	utils.TestRequest(t, r, "GET", url, nil, http.StatusNotFound)
+
+	require.NoError(t, database.Db.VerifyOrderAndCreatePayments(orderID, 1))
+	res := utils.TestRequest(t, r, "GET", url, nil, http.StatusOK)
+	require.Equal(t, "application/pdf", res.Header().Get("Content-Type"))
+	require.True(t, strings.HasPrefix(res.Body.String(), "%PDF"))
+
+	utils.TestRequest(t, r, "GET", "/api/orders/voucher-pdf/?s=1111222233334444&t=other-tx", nil, http.StatusNotFound)
+	utils.TestRequest(t, r, "GET", "/api/orders/voucher-pdf/?s=9999888877776666&t=tx-9999888877776666", nil, http.StatusNotFound)
+	utils.TestRequest(t, r, "GET", "/api/orders/voucher-pdf/?s=1111222233334444", nil, http.StatusBadRequest)
+
+	plainItemID, _ := strconv.Atoi(CreateTestItem(t, "Plain item", 300, "", ""))
+	plainOrderID := createOrder("5555666677778888", plainItemID)
+	require.NoError(t, database.Db.VerifyOrderAndCreatePayments(plainOrderID, 1))
+	utils.TestRequest(t, r, "GET", "/api/orders/voucher-pdf/?s=5555666677778888&t=tx-5555666677778888", nil, http.StatusNotFound)
+}
