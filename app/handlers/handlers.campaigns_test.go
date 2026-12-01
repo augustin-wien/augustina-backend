@@ -92,5 +92,6 @@ func TestCampaigns(t *testing.T) {
 	// Delete
 	utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/campaigns/%d/", running.ID), nil, 200, adminUserToken)
 	utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/campaigns/%d/", running.ID), nil, 404, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "PUT", fmt.Sprintf("/api/campaigns/%d/", running.ID), in, 404, adminUserToken)
 	require.Len(t, active(), 0)
 }
