@@ -1,8 +1,13 @@
 package handlers
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/png"
+	"mime/multipart"
+	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
@@ -93,4 +98,113 @@ func TestCampaigns(t *testing.T) {
 	utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/campaigns/%d/", running.ID), nil, 200, adminUserToken)
 	utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/campaigns/%d/", running.ID), nil, 404, adminUserToken)
 	require.Len(t, active(), 0)
+}
+
+func uploadCampaignImage(t *testing.T, id int, data []byte, status int) Campaign {
+	body := new(bytes.Buffer)
+	w := multipart.NewWriter(body)
+	f, err := w.CreateFormFile("Image", "campaign.png")
+	require.NoError(t, err)
+	_, err = f.Write(data)
+	require.NoError(t, err)
+	require.NoError(t, w.Close())
+	res := utils.TestRequestMultiPartWithAuth(t, r, "POST", fmt.Sprintf("/api/campaigns/%d/image/", id), body, w.FormDataContentType(), status, adminUserToken)
+	var c Campaign
+	if status == 200 {
+		require.NoError(t, json.Unmarshal(res.Body.Bytes(), &c))
+	}
+	return c
+}
+
+func TestCampaignImage(t *testing.T) {
+	utils.CheckError(t, database.Db.InitEmptyTestDb())
+	itemID, err := strconv.Atoi(CreateTestItem(t, "Campaign image item", 800, "", ""))
+	utils.CheckError(t, err)
+
+	res := utils.TestRequestWithAuth(t, r, "POST", "/api/campaigns/", CampaignInput{Name: "with image", ItemID: itemID, Enabled: true}, 200, adminUserToken)
+	var c Campaign
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &c))
+	require.Empty(t, c.Image)
+
+	var photo bytes.Buffer
+	require.NoError(t, png.Encode(&photo, image.NewNRGBA(image.Rect(0, 0, 20, 10))))
+
+	uploadCampaignImage(t, c.ID, []byte("<html>no image</html>"), 400)
+	uploadCampaignImage(t, 999999, photo.Bytes(), 404)
+
+	first := uploadCampaignImage(t, c.ID, photo.Bytes(), 200)
+	require.Regexp(t, `^img/campaign_[a-z0-9]+_0\.png$`, first.Image)
+	require.FileExists(t, first.Image)
+
+	// Shown to the shop
+	res = utils.TestRequest(t, r, "GET", "/api/campaigns/active/", nil, 200)
+	var active []PublicCampaign
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &active))
+	require.Len(t, active, 1)
+	require.Equal(t, first.Image, active[0].Image)
+
+	// Editing the campaign keeps the image
+	res = utils.TestRequestWithAuth(t, r, "PUT", fmt.Sprintf("/api/campaigns/%d/", c.ID), first.CampaignInput, 200, adminUserToken)
+	var updated Campaign
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &updated))
+	require.Equal(t, first.Image, updated.Image)
+
+	// A new upload replaces the old file
+	second := uploadCampaignImage(t, c.ID, photo.Bytes(), 200)
+	require.NotEqual(t, first.Image, second.Image)
+	require.NoFileExists(t, first.Image)
+	require.FileExists(t, second.Image)
+
+	res = utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/campaigns/%d/image/", c.ID), nil, 200, adminUserToken)
+	var cleared Campaign
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &cleared))
+	require.Empty(t, cleared.Image)
+	require.NoFileExists(t, second.Image)
+	utils.TestRequestWithAuth(t, r, "DELETE", "/api/campaigns/999999/image/", nil, 404, adminUserToken)
+
+	// Deleting the campaign removes its image
+	third := uploadCampaignImage(t, c.ID, photo.Bytes(), 200)
+	utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/campaigns/%d/", c.ID), nil, 200, adminUserToken)
+	require.NoFileExists(t, third.Image)
+	require.NoFileExists(t, filepath.Join(thumbnailDir, filepath.Base(third.Image)))
+
+	utils.TestRequest(t, r, "POST", fmt.Sprintf("/api/campaigns/%d/image/", c.ID), nil, 401)
+}
+
+func TestItemInCampaignCannotBeDisabledOrDeleted(t *testing.T) {
+	utils.CheckError(t, database.Db.InitEmptyTestDb())
+	itemID, err := strconv.Atoi(CreateTestItem(t, "Advertised item", 800, "", ""))
+	utils.CheckError(t, err)
+
+	now := time.Now()
+	soon, endedStart, endedEnd := now.Add(time.Hour), now.Add(-2*time.Hour), now.Add(-time.Hour)
+	res := utils.TestRequestWithAuth(t, r, "POST", "/api/campaigns/", CampaignInput{Name: "scheduled", ItemID: itemID, StartsAt: &soon, Enabled: true}, 200, adminUserToken)
+	var c Campaign
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &c))
+	utils.TestRequestWithAuth(t, r, "POST", "/api/campaigns/", CampaignInput{Name: "ended", ItemID: itemID, StartsAt: &endedStart, EndsAt: &endedEnd, Enabled: true}, 200, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "POST", "/api/campaigns/", CampaignInput{Name: "off", ItemID: itemID}, 200, adminUserToken)
+
+	disable := func(status int) string {
+		body := new(bytes.Buffer)
+		w := multipart.NewWriter(body)
+		require.NoError(t, w.WriteField("Disabled", "true"))
+		require.NoError(t, w.Close())
+		res := utils.TestRequestMultiPartWithAuth(t, r, "PUT", fmt.Sprintf("/api/items/%d/", itemID), body, w.FormDataContentType(), status, adminUserToken)
+		return res.Body.String()
+	}
+
+	var refused struct {
+		Error struct {
+			Campaigns []CampaignRef `json:"campaigns"`
+		} `json:"error"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(disable(409)), &refused))
+	require.Equal(t, []CampaignRef{{ID: c.ID, Name: "scheduled"}}, refused.Error.Campaigns)
+	res = utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/items/%d/", itemID), nil, 409, adminUserToken)
+	require.Contains(t, res.Body.String(), `"scheduled"`)
+
+	c.Enabled = false
+	utils.TestRequestWithAuth(t, r, "PUT", fmt.Sprintf("/api/campaigns/%d/", c.ID), c.CampaignInput, 200, adminUserToken)
+	disable(200)
+	utils.TestRequestWithAuth(t, r, "DELETE", fmt.Sprintf("/api/items/%d/", itemID), nil, 204, adminUserToken)
 }

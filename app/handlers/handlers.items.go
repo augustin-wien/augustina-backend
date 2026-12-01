@@ -611,6 +611,9 @@ func UpdateItem(w http.ResponseWriter, r *http.Request) {
 	if _, ok := mForm.Value["Type"]; !ok {
 		item.Type = existingItem.Type
 	}
+	if item.Disabled && !existingItem.Disabled && refuseIfItemInCampaign(w, ItemID) {
+		return
+	}
 
 	path, err := updateItemImage(w, r)
 	if err != nil {
@@ -929,6 +932,9 @@ func DeleteItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if refuseIfItemInCampaign(w, ItemID) {
+		return
+	}
 	deleteLicense := r.URL.Query().Get("deleteLicense") == "true"
 	err = database.Db.DeleteItemChecked(ItemID, deleteLicense)
 	if errors.Is(err, database.ErrLicenseItemInUse) {

@@ -91,6 +91,20 @@ func (_u *CampaignUpdate) SetNillableText(v *string) *CampaignUpdate {
 	return _u
 }
 
+// SetImage sets the "image" field.
+func (_u *CampaignUpdate) SetImage(v string) *CampaignUpdate {
+	_u.mutation.SetImage(v)
+	return _u
+}
+
+// SetNillableImage sets the "image" field if the given value is not nil.
+func (_u *CampaignUpdate) SetNillableImage(v *string) *CampaignUpdate {
+	if v != nil {
+		_u.SetImage(*v)
+	}
+	return _u
+}
+
 // SetStartsAt sets the "starts_at" field.
 func (_u *CampaignUpdate) SetStartsAt(v time.Time) *CampaignUpdate {
 	_u.mutation.SetStartsAt(v)
@@ -243,6 +257,9 @@ func (_u *CampaignUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Text(); ok {
 		_spec.SetField(campaign.FieldText, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Image(); ok {
+		_spec.SetField(campaign.FieldImage, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.StartsAt(); ok {
 		_spec.SetField(campaign.FieldStartsAt, field.TypeTime, value)
 	}
@@ -349,6 +366,20 @@ func (_u *CampaignUpdateOne) SetText(v string) *CampaignUpdateOne {
 func (_u *CampaignUpdateOne) SetNillableText(v *string) *CampaignUpdateOne {
 	if v != nil {
 		_u.SetText(*v)
+	}
+	return _u
+}
+
+// SetImage sets the "image" field.
+func (_u *CampaignUpdateOne) SetImage(v string) *CampaignUpdateOne {
+	_u.mutation.SetImage(v)
+	return _u
+}
+
+// SetNillableImage sets the "image" field if the given value is not nil.
+func (_u *CampaignUpdateOne) SetNillableImage(v *string) *CampaignUpdateOne {
+	if v != nil {
+		_u.SetImage(*v)
 	}
 	return _u
 }
@@ -534,6 +565,9 @@ func (_u *CampaignUpdateOne) sqlSave(ctx context.Context) (_node *Campaign, err 
 	}
 	if value, ok := _u.mutation.Text(); ok {
 		_spec.SetField(campaign.FieldText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Image(); ok {
+		_spec.SetField(campaign.FieldImage, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.StartsAt(); ok {
 		_spec.SetField(campaign.FieldStartsAt, field.TypeTime, value)

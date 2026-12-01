@@ -114,6 +114,7 @@ var (
 		{Name: "item_id", Type: field.TypeInt},
 		{Name: "title", Type: field.TypeString, Default: ""},
 		{Name: "text", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "image", Type: field.TypeString, Default: ""},
 		{Name: "starts_at", Type: field.TypeTime, Nullable: true},
 		{Name: "ends_at", Type: field.TypeTime, Nullable: true},
 		{Name: "enabled", Type: field.TypeBool, Default: false},

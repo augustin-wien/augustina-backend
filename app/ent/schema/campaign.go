@@ -28,6 +28,9 @@ func (Campaign) Fields() []ent.Field {
 			Default(""),
 		field.Text("text").
 			Default(""),
+		// Own popup image, replaces the product image when set
+		field.String("image").
+			Default(""),
 		// A missing start/end leaves that side of the period open
 		field.Time("starts_at").
 			Optional().

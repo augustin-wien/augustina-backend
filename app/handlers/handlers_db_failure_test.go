@@ -116,6 +116,7 @@ func TestHandlersReportDatabaseErrors(t *testing.T) {
 		{"POST", "/api/campaigns/", jsonCampaign, true},
 		{"PUT", "/api/campaigns/1/", jsonCampaign, true},
 		{"DELETE", "/api/campaigns/1/", "", true},
+		{"DELETE", "/api/campaigns/1/image/", "", true},
 		// Reports
 		{"GET", "/api/reports/monthly/2026-01/", "", true},
 		{"GET", "/api/reports/monthly/2026-01/csv/", "", true},

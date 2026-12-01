@@ -38,12 +38,14 @@ func TestQueriesReturnDatabaseErrors(t *testing.T) {
 
 	cases := map[string]func() error{
 		// Campaigns
-		"ListCampaigns":       func() error { return errOf(db.ListCampaigns()) },
-		"ListActiveCampaigns": func() error { return errOf(db.ListActiveCampaigns(now)) },
-		"CreateCampaign":      func() error { return errOf(db.CreateCampaign(&ent.Campaign{Name: "c"})) },
-		"UpdateCampaign":      func() error { return errOf(db.UpdateCampaign(1, &ent.Campaign{Name: "c"})) },
-		"DeleteCampaign":      func() error { return db.DeleteCampaign(1) },
-		"TrackCampaign":       func() error { return errOf(db.TrackCampaign(1, CampaignView, now)) },
+		"ListCampaigns":            func() error { return errOf(db.ListCampaigns()) },
+		"ListActiveCampaigns":      func() error { return errOf(db.ListActiveCampaigns(now)) },
+		"CreateCampaign":           func() error { return errOf(db.CreateCampaign(&ent.Campaign{Name: "c"})) },
+		"UpdateCampaign":           func() error { return errOf(db.UpdateCampaign(1, &ent.Campaign{Name: "c"})) },
+		"DeleteCampaign":           func() error { return errOf(db.DeleteCampaign(1)) },
+		"SetCampaignImage":         func() error { _, _, err := db.SetCampaignImage(1, ""); return err },
+		"CampaignsAdvertisingItem": func() error { return errOf(db.CampaignsAdvertisingItem(1, now)) },
+		"TrackCampaign":            func() error { return errOf(db.TrackCampaign(1, CampaignView, now)) },
 		// Accounts
 		"ListAccounts":                       func() error { return errOf(db.ListAccounts()) },
 		"GetAccountByID":                     func() error { return errOf(db.GetAccountByID(1)) },
