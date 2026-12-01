@@ -130,9 +130,19 @@ func TestCampaignImage(t *testing.T) {
 	require.NoError(t, png.Encode(&photo, image.NewNRGBA(image.Rect(0, 0, 20, 10))))
 
 	uploadCampaignImage(t, c.ID, []byte("<html>no image</html>"), 400)
+	uploadCampaignImage(t, c.ID, append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, maxSteckbriefImageSize)...), 400)
 	uploadCampaignImage(t, 999999, photo.Bytes(), 404)
+	utils.TestRequestWithAuth(t, r, "POST", fmt.Sprintf("/api/campaigns/%d/image/", c.ID), nil, 400, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "POST", "/api/campaigns/abc/image/", nil, 400, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "DELETE", "/api/campaigns/abc/image/", nil, 400, adminUserToken)
+
+	// An image that cannot be decoded is still stored, only without a thumbnail
+	broken := uploadCampaignImage(t, c.ID, []byte("RIFF\x00\x00\x00\x00WEBPVP8 broken"), 200)
+	require.Regexp(t, `^img/campaign_[a-z0-9]+_0\.webp$`, broken.Image)
+	require.NoFileExists(t, filepath.Join(thumbnailDir, filepath.Base(broken.Image)))
 
 	first := uploadCampaignImage(t, c.ID, photo.Bytes(), 200)
+	require.NoFileExists(t, broken.Image)
 	require.Regexp(t, `^img/campaign_[a-z0-9]+_0\.png$`, first.Image)
 	require.FileExists(t, first.Image)
 
