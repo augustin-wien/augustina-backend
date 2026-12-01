@@ -320,6 +320,8 @@ func GetRouter() (r *chi.Mux) {
 			r.Get("/verify/", VerifyPaymentOrder)
 			r.Get("/voucher-pdf/", GetOrderVoucherPDF)
 			r.Post("/failure/", ReportPaymentFailure)
+			r.Get("/failure/{orderCode}/", GetPaymentFailure)
+			r.Post("/failure/{orderCode}/retry/", RetryPaymentOrder)
 			r.Group(func(r chi.Router) {
 				r.Use(middlewares.AuthMiddleware)
 				r.Use(middlewares.AdminAuthMiddleware)

@@ -89,3 +89,21 @@ func TestToCents(t *testing.T) {
 		t.Errorf("toCents(0.29) = %d", got)
 	}
 }
+
+func TestResponseEventID(t *testing.T) {
+	for _, tc := range []struct {
+		in   interface{}
+		want int
+		ok   bool
+	}{
+		{float64(10051), 10051, true},
+		{"12005", 12005, true},
+		{nil, 0, false},
+		{"abc", 0, false},
+	} {
+		got, ok := responseEventID(tc.in)
+		if got != tc.want || ok != tc.ok {
+			t.Errorf("responseEventID(%v) = %d, %v; want %d, %v", tc.in, got, ok, tc.want, tc.ok)
+		}
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/augustin-wien/augustina-backend/ent"
@@ -341,8 +342,38 @@ func finalizePaidOrder(order database.Order, paidAmount float64, transactionType
 	return "", nil, nil
 }
 
-// HandlePaymentFailureResponse handles the webhook response for a failed payment
+// responseEventID returns the EventId of a webhook payload, which VivaWallet sends as a
+// JSON number, a numeric string or null.
+func responseEventID(v interface{}) (int, bool) {
+	switch id := v.(type) {
+	case float64:
+		return int(id), true
+	case string:
+		n, err := strconv.Atoi(id)
+		return n, err == nil
+	}
+	return 0, false
+}
+
+// HandlePaymentFailureResponse stores the EventId of a failed payment attempt on its unverified order.
+// VivaWallet sends no such webhook for expired orders or failed 3-D Secure authentication.
 func HandlePaymentFailureResponse(paymentFailure TransactionSuccessRequest) (err error) {
-	// This webhook has no purpose yet, but could be used to handle failed payments
-	return
+	data := paymentFailure.EventData
+	orderCode := data.OrderCode.String()
+	eventID, ok := responseEventID(data.ResponseEventID)
+	log.Infow("VivaWallet reported a failed payment",
+		"order_code", orderCode, "transaction_id", data.TransactionID, "event_id", data.ResponseEventID,
+		"status_id", data.StatusID, "response_code", data.ResponseCode, "eci", data.ElectronicCommerceIndicator)
+	if !ok || data.OrderCode == 0 {
+		return nil
+	}
+
+	updated, err := database.Db.SetOrderPaymentFailure(orderCode, eventID)
+	if err != nil {
+		return err
+	}
+	if !updated {
+		log.Infow("VivaWallet failure webhook for an order that is not unverified here", "order_code", orderCode)
+	}
+	return nil
 }
