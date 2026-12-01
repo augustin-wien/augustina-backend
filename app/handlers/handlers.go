@@ -267,16 +267,30 @@ func ListVerifiedOrders(w http.ResponseWriter, r *http.Request) {
 }
 
 func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
-
-	// Read payment order from request
 	var requestData createOrderRequest
-	var order database.Order
 	err := utils.ReadJSON(w, r, &requestData)
 	if err != nil {
 		log.Error("CreatePaymentOrder: ReadJSON: ", err)
 		utils.ErrorJSON(w, err, http.StatusBadRequest)
 		return
 	}
+
+	checkoutURL, status, err := createPaymentOrder(requestData)
+	if err != nil {
+		utils.ErrorJSON(w, err, status)
+		return
+	}
+
+	err = utils.WriteJSON(w, http.StatusOK, createOrderResponse{SmartCheckoutURL: checkoutURL})
+	if err != nil {
+		log.Error("CreatePaymentOrder: ", err)
+	}
+}
+
+// createPaymentOrder validates the request, submits the order to VivaWallet, saves it and
+// returns the Smart Checkout URL, or the HTTP status and error to answer with.
+func createPaymentOrder(requestData createOrderRequest) (checkoutURL string, status int, err error) {
+	var order database.Order
 
 	requestData.CustomerEmail.String = strings.TrimSpace(requestData.CustomerEmail.String)
 	order.CustomerEmail = requestData.CustomerEmail
@@ -289,19 +303,16 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 
 		// 1. Check: Quantity has to be > 0 for any item except donation, which may be 0
 		if entry.Quantity < 0 {
-			utils.ErrorJSON(w, errors.New("nice try! Quantity has to be greater than 0"), http.StatusBadRequest)
-			return
+			return "", http.StatusBadRequest, errors.New("nice try! Quantity has to be greater than 0")
 		}
 
 		// 2. Check: All items have to exist
 		item, err := database.Db.GetItem(entry.Item)
 		if err != nil {
-			utils.ErrorJSON(w, errors.New("nice try! Item does not exist"), http.StatusBadRequest)
-			return
+			return "", http.StatusBadRequest, errors.New("nice try! Item does not exist")
 		}
 		if entry.Quantity == 0 && !isDonationItem(item) {
-			utils.ErrorJSON(w, errors.New("nice try! Quantity has to be greater than 0"), http.StatusBadRequest)
-			return
+			return "", http.StatusBadRequest, errors.New("nice try! Quantity has to be greater than 0")
 		}
 		onlyDonations = onlyDonations && isDonationItem(item)
 
@@ -311,16 +322,14 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 
 		// 3. Check: Transaction costs are not allowed to be in entries
 		if isTransactionCostsItem(item) {
-			utils.ErrorJSON(w, errors.New("nice try! You are not allowed to purchase this item"), http.StatusBadRequest)
-			return
+			return "", http.StatusBadRequest, errors.New("nice try! You are not allowed to purchase this item")
 		}
 
 		// 4. Check: If there is a item that needs a customerEmail, the user has to be given
 
 		if item.LicenseItem.Valid || item.Type == "abonement" {
 			if !requestData.CustomerEmail.Valid || requestData.CustomerEmail.String == "" {
-				utils.ErrorJSON(w, errors.New("you are not allowed to purchase this item without a customer email"), http.StatusBadRequest)
-				return
+				return "", http.StatusBadRequest, errors.New("you are not allowed to purchase this item without a customer email")
 			}
 			order.CustomerEmail = requestData.CustomerEmail
 			order.Newsletter = requestData.Newsletter
@@ -330,8 +339,7 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 	// Name and message only end up on voucher PDFs
 	order.GiftRecipientName, order.GiftMessage, err = giftTexts(requestData)
 	if err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 
 	// 5. Check: If there is more than one entry, each item id has to be unique
@@ -343,16 +351,14 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 		}
 		// Check if there are duplicate item ids
 		if hasDuplicitValues(uniqueItemIDs) {
-			utils.ErrorJSON(w, errors.New("nice try! You are not supposed to have duplicate item ids in your order request"), http.StatusBadRequest)
-			return
+			return "", http.StatusBadRequest, errors.New("nice try! You are not supposed to have duplicate item ids in your order request")
 		}
 	}
 
 	// 6. Check: A donation can't be ordered without another item
 	if onlyDonations {
 		// Throw error
-		utils.ErrorJSON(w, errors.New("nice try! You are not allowed to purchase this item without another item"), http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, errors.New("nice try! You are not allowed to purchase this item without another item")
 	}
 
 	// Create slice of order entries depending on size of requestData.Entries
@@ -367,26 +373,22 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 	// Get vendor id from license id
 	vendor, err := database.Db.GetVendorByLicenseID(requestData.VendorLicenseID)
 	if err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 	if vendor.IsBlocked {
-		utils.ErrorJSON(w, errVendorBlocked, http.StatusForbidden)
-		return
+		return "", http.StatusForbidden, errVendorBlocked
 	}
 	order.Vendor = vendor.ID
 
 	var settings *ent.Settings
 	if settings, err = database.Db.GetSettings(); err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 	if !settings.NewsletterEnabled {
 		order.Newsletter = false
 	}
 	if hasVoucher && !database.VouchersOnSale(settings) {
-		utils.ErrorJSON(w, errors.New("abonement vouchers are not available"), http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, errors.New("abonement vouchers are not available")
 	}
 
 	// Add user to order
@@ -396,19 +398,16 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 	// Get accounts
 	buyerAccountID, err := database.Db.GetAccountTypeID("UserAnon")
 	if err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 
 	vendorAccount, err := database.Db.GetAccountByVendorID(order.Vendor)
 	if err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 	orgaAccount, err := database.Db.GetAccountByType("Orga")
 	if err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 
 	// Amount of added license items
@@ -423,8 +422,7 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 		// Get item from database
 		item, err := database.Db.GetItem(entry.Item)
 		if err != nil {
-			utils.ErrorJSON(w, err, http.StatusBadRequest)
-			return
+			return "", http.StatusBadRequest, err
 		}
 
 		// Define flow of money from buyer to vendor
@@ -438,8 +436,7 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 			// Get license item from database
 			licenseItem, err := database.Db.GetItem(int(item.LicenseItem.Int64))
 			if err != nil {
-				utils.ErrorJSON(w, err, http.StatusBadRequest)
-				return
+				return "", http.StatusBadRequest, err
 			}
 			// Define flow of money from vendor to orga
 			licenseItemEntry := database.OrderEntry{
@@ -462,13 +459,11 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 
 	}
 	if order.GetTotal() <= 0 {
-		utils.ErrorJSON(w, errors.New("order amount has to be greater than 0"), http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, errors.New("order amount has to be greater than 0")
 	}
 	// ignore MaxOrderAmount if its 0
 	if settings.MaxOrderAmount != 0 && order.GetTotal() >= settings.MaxOrderAmount {
-		utils.ErrorJSON(w, errors.New("order amount is too high"), http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, errors.New("order amount is too high")
 	}
 	// Submit order to vivawallet (disabled in tests)
 	OrderCode := "0"
@@ -481,14 +476,12 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 			accessToken, err := paymentprovider.AuthenticateToVivaWallet()
 			if err != nil {
 				log.Error("Authentication failed: ", err)
-				utils.ErrorJSON(w, err, http.StatusBadRequest)
-				return
+				return "", http.StatusBadRequest, err
 			}
 			OrderCode, err = paymentprovider.CreatePaymentOrder(accessToken, order, requestData.VendorLicenseID)
 			if err != nil {
 				log.Errorf("Creating payment order failed for %+v: %v", requestData.VendorLicenseID, err)
-				utils.ErrorJSON(w, err, http.StatusBadRequest)
-				return
+				return "", http.StatusBadRequest, err
 			}
 		}
 	} else if config.Config.Development {
@@ -500,19 +493,17 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 	order.OrderCode.Valid = true // This means that it is not null
 	id, err := database.Db.CreateOrder(order)
 	if err != nil {
-		utils.ErrorJSON(w, err, http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, err
 	}
 	order.ID = id
 
 	// Check if VivaWalletSmartCheckoutURL is set
 	if config.Config.VivaWalletSmartCheckoutURL == "" {
-		utils.ErrorJSON(w, errors.New("VivaWalletSmartCheckoutURL is not set"), http.StatusBadRequest)
-		return
+		return "", http.StatusBadRequest, errors.New("VivaWalletSmartCheckoutURL is not set")
 	}
 
 	// Create response
-	checkoutURL := config.Config.VivaWalletSmartCheckoutURL + OrderCode
+	checkoutURL = config.Config.VivaWalletSmartCheckoutURL + OrderCode
 	if config.Config.DEBUG_payments || config.Config.Development {
 		checkoutURL = "http://localhost:5173/success?t=" + OrderCode + "&s=" + OrderCode + "&lang=en-GB&eventId=0&eci=1"
 	}
@@ -539,9 +530,6 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 		checkoutURL = fmt.Sprintf("%s%s", checkoutURL, colorCodeAttachment)
 	}
 
-	response := createOrderResponse{
-		SmartCheckoutURL: checkoutURL,
-	}
 	log.Debugf("CreatePaymentOrder: Created order with OrderCode %s for vendor %s", OrderCode, requestData.VendorLicenseID)
 
 	// In development mode, simulate VivaWallet webhook call
@@ -549,10 +537,7 @@ func CreatePaymentOrder(w http.ResponseWriter, r *http.Request) {
 		go simulateVivaWalletWebhook(OrderCode, order.GetTotal())
 	}
 
-	err = utils.WriteJSON(w, http.StatusOK, response)
-	if err != nil {
-		log.Error("CreatePaymentOrder: ", err)
-	}
+	return checkoutURL, http.StatusOK, nil
 }
 
 // simulateVivaWalletWebhook simulates an incoming VivaWallet success webhook in development mode
