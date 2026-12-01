@@ -2,12 +2,15 @@ package utils
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/Nerzal/gocloak/v13"
 	"github.com/go-chi/chi/v5"
@@ -17,6 +20,50 @@ var log = GetLogger()
 
 // testClientCounter numbers the client addresses of test requests
 var testClientCounter atomic.Uint32
+
+// TestTokenRefresher renews a test token. When set, BearerToken replaces a token
+// in place shortly before it expires, so a long test run keeps its logins.
+var TestTokenRefresher func(token *gocloak.JWT) (*gocloak.JWT, error)
+
+// testTokenRenewBefore is how long before its expiry a test token is renewed
+const testTokenRenewBefore = 30 * time.Second
+
+// BearerToken returns the Authorization header value for a test token and
+// renews the token first when it is about to expire.
+func BearerToken(token *gocloak.JWT) string {
+	if token == nil {
+		return "Bearer "
+	}
+	if TestTokenRefresher != nil && time.Until(accessTokenExpiry(token.AccessToken)) < testTokenRenewBefore {
+		renewed, err := TestTokenRefresher(token)
+		if err != nil {
+			log.Error("BearerToken: renewing the test token failed ", err)
+		} else if renewed != nil {
+			*token = *renewed
+		}
+	}
+	return "Bearer " + token.AccessToken
+}
+
+// accessTokenExpiry reads the exp claim of a JWT without verifying it. A token
+// that cannot be read counts as expired.
+func accessTokenExpiry(accessToken string) time.Time {
+	parts := strings.Split(accessToken, ".")
+	if len(parts) != 3 {
+		return time.Time{}
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return time.Time{}
+	}
+	var claims struct {
+		Exp int64 `json:"exp"`
+	}
+	if err := json.Unmarshal(payload, &claims); err != nil || claims.Exp == 0 {
+		return time.Time{}
+	}
+	return time.Unix(claims.Exp, 0)
+}
 
 // SubmitRequest creates a new ResponseRecorder
 // then executes the request by calling ServeHTTP in the router
@@ -78,7 +125,7 @@ func TestRequestWithAuth(t *testing.T, router *chi.Mux, method string, url strin
 	CheckError(t, err)
 	req, err := http.NewRequest(method, url, &bodyJSON)
 	CheckError(t, err)
-	req.Header.Set("Authorization", "Bearer "+auth.AccessToken)
+	req.Header.Set("Authorization", BearerToken(auth))
 	res = SubmitRequestAndCheckResponse(t, req, router, expectedResponseCode)
 	return res
 }
@@ -97,7 +144,7 @@ func TestRequestMultiPartWithAuth(
 	req, err := http.NewRequest(method, url, body)
 	CheckError(t, err)
 	req.Header.Set("Content-Type", contentType)
-	req.Header.Set("Authorization", "Bearer "+auth.AccessToken)
+	req.Header.Set("Authorization", BearerToken(auth))
 	res = SubmitRequestAndCheckResponse(t, req, router, expectedResponseCode)
 	return res
 }
@@ -114,7 +161,7 @@ func TestRequestStr(t *testing.T, router *chi.Mux, method string, url string, bo
 func TestRequestStrWithAuth(t *testing.T, router *chi.Mux, method string, url string, body string, expectedResponseCode int, auth *gocloak.JWT) (res *httptest.ResponseRecorder) {
 	req, err := http.NewRequest(method, url, bytes.NewBuffer([]byte(body)))
 	CheckError(t, err)
-	req.Header.Set("Authorization", "Bearer "+auth.AccessToken)
+	req.Header.Set("Authorization", BearerToken(auth))
 	res = SubmitRequestAndCheckResponse(t, req, router, expectedResponseCode)
 	return res
 }

@@ -194,7 +194,7 @@ func CreateItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if item.Type == "online_issue" || item.Type == "abonement" || item.Type == database.AbonementVoucherItemType {
+	if isDigitalItemType(item.Type) {
 		licenseCost, err := parseLicenseCost(mForm.Value)
 		if err != nil {
 			log.Error("CreateItem: parse license_cost failed", err)
@@ -502,15 +502,23 @@ func parseLicenseCost(fields map[string][]string) (licenseCost int, err error) {
 	return licenseCost, nil
 }
 
+func isDigitalItemType(itemType string) bool {
+	return itemType == "online_issue" || itemType == "abonement" || itemType == database.AbonementVoucherItemType
+}
+
 // validateLicenseGroup rejects digital items without a license group. Keycloak
 // gates access to online issues and abonements by that group, so without it
 // customers can buy the item but never read it. PDF items are delivered as a
-// download link and need no group.
+// download link and need no group. Only digital items may be linked to a
+// license item.
 func validateLicenseGroup(item database.Item) error {
 	if item.Type == database.AbonementVoucherItemType && (item.AboDurationMonths < 0 || item.AboDurationMonths > 120) {
 		return errors.New("abonement duration must be between 1 and 120 months")
 	}
-	if item.Type != "online_issue" && item.Type != "abonement" && item.Type != database.AbonementVoucherItemType {
+	if item.LicenseItem.Valid && !isDigitalItemType(item.Type) {
+		return errors.New("only digital items (online_issue, abonement, abonement_voucher) can have a license item")
+	}
+	if !isDigitalItemType(item.Type) {
 		return nil
 	}
 	if item.IsPDFItem {

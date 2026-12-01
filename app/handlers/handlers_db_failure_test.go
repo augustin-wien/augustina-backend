@@ -180,7 +180,7 @@ func TestHandlersReportDatabaseErrors(t *testing.T) {
 		t.Run(tc.method+" "+tc.path, func(t *testing.T) {
 			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
 			if tc.auth {
-				req.Header.Set("Authorization", "Bearer "+adminUserToken.AccessToken)
+				req.Header.Set("Authorization", utils.BearerToken(adminUserToken))
 			}
 			var rr *httptest.ResponseRecorder
 			require.NotPanics(t, func() { rr = utils.SubmitRequest(req, r) })

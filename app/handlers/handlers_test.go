@@ -74,6 +74,7 @@ func TestMain(m *testing.M) {
 		log.Errorf("TestMain: Login failed: %v \n", err)
 	}
 	fmt.Println("Created admin keycloak token")
+	utils.TestTokenRefresher = keycloak.KeycloakClient.RefreshUserToken
 
 	// Global mailer mock to prevent real SMTP connections
 	mailer.Send = func(r *mailer.EmailRequest) (bool, error) {
@@ -129,15 +130,25 @@ func CreateTestItem(t *testing.T, name string, price int, licenseItemID string, 
 	// Provide a description that satisfies ent schema validators
 	writer.WriteField("Description", "Automated test item description")
 	writer.WriteField("Price", strconv.Itoa(price))
-	if licenseItemID != "" {
-		writer.WriteField("LicenseItem", licenseItemID)
-	}
 	if licenseGroup != "" {
 		writer.WriteField("LicenseGroup", licenseGroup)
 	}
 	writer.Close()
 	res := utils.TestRequestMultiPartWithAuth(t, r, "POST", "/api/items/", body, writer.FormDataContentType(), 200, adminUserToken)
 	itemID := res.Body.String()
+	if licenseItemID == "" {
+		return itemID
+	}
+
+	// Only digital items can have a license item, and creating one adds a new
+	// license, so the given license is linked afterwards.
+	body = new(bytes.Buffer)
+	writer = multipart.NewWriter(body)
+	writer.WriteField("Type", "online_issue")
+	writer.WriteField("LicenseItem", licenseItemID)
+	writer.WriteField("LicenseGroup", licenseGroup)
+	writer.Close()
+	utils.TestRequestMultiPartWithAuth(t, r, "PUT", "/api/items/"+itemID+"/", body, writer.FormDataContentType(), 200, adminUserToken)
 	return itemID
 }
 

@@ -114,7 +114,7 @@ func sweepHandler(t *testing.T, want int, setup func(t *testing.T, run int) swee
 		database.Db = database.Database{EntClient: ent.NewClient(ent.Driver(drv)), DB: orig.DB, IsProduction: orig.IsProduction}
 
 		httpReq := httptest.NewRequest(req.method, req.path, strings.NewReader(req.body))
-		httpReq.Header.Set("Authorization", "Bearer "+adminUserToken.AccessToken)
+		httpReq.Header.Set("Authorization", utils.BearerToken(adminUserToken))
 		if req.contentType != "" {
 			httpReq.Header.Set("Content-Type", req.contentType)
 		}

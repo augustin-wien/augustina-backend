@@ -73,7 +73,7 @@ func TestUpdateItemHandlerWithLicense(t *testing.T) {
 	require.True(t, licBID > 0)
 
 	// create an item that references licA also directly via DB
-	item := database.Item{Name: "item-with-license", Description: "Item that requires a license", Price: 100, LicenseItem: null.IntFrom(int64(licAID)), Type: "normal_item"}
+	item := database.Item{Name: "item-with-license", Description: "Item that requires a license", Price: 100, LicenseItem: null.IntFrom(int64(licAID)), Type: "online_issue", LicenseGroup: null.StringFrom("digital_edition")}
 	itemIDInt, err := database.Db.CreateItem(item)
 	require.NoError(t, err)
 	require.True(t, itemIDInt > 0)
@@ -105,6 +105,7 @@ func TestUpdateItemHandlerWithLicense(t *testing.T) {
 	writer.WriteField("Description", "Updated description")
 	writer.WriteField("Price", strconv.Itoa(100))
 	writer.WriteField("LicenseItem", strconv.Itoa(licenseBInt))
+	writer.WriteField("LicenseGroup", "digital_edition")
 	writer.Close()
 	utils.TestRequestMultiPartWithAuth(t, r, "PUT", "/api/items/"+itemID+"/", body, writer.FormDataContentType(), 200, adminUserToken)
 
@@ -129,6 +130,7 @@ func TestUpdateItemHandlerWithLicense(t *testing.T) {
 	writer = multipart.NewWriter(body)
 	writer.WriteField("Name", "item-without-license")
 	writer.WriteField("Description", "Still has description")
+	writer.WriteField("LicenseGroup", "digital_edition")
 	writer.WriteField("Price", strconv.Itoa(100))
 	writer.Close()
 	utils.TestRequestMultiPartWithAuth(t, r, "PUT", "/api/items/"+itemID+"/", body, writer.FormDataContentType(), 200, adminUserToken)
@@ -394,7 +396,7 @@ func TestUpdateItemLicenseConflict(t *testing.T) {
 	require.True(t, itemAID > 0)
 
 	// create itemB which we'll try to update via handler
-	itemB := database.Item{Name: "item-B", Description: "to be updated", Price: 20, Type: "normal_item"}
+	itemB := database.Item{Name: "item-B", Description: "to be updated", Price: 20, Type: "online_issue", LicenseGroup: null.StringFrom("testedition")}
 	itemBID, err := database.Db.CreateItem(itemB)
 	require.NoError(t, err)
 	require.True(t, itemBID > 0)

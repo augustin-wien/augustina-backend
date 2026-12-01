@@ -139,9 +139,9 @@ func TestInjectionAttemptsAreHarmless(t *testing.T) {
 		require.Contains(t, []int{http.StatusBadRequest, http.StatusForbidden}, res.Code, p)
 		// Admin filters treat the value literally
 		// Either the security filter rejects the request or no vendor matches
-		res = call("GET", "/api/payments/forpayout/?vendor="+q, "Bearer "+adminUserToken.AccessToken, nil)
+		res = call("GET", "/api/payments/forpayout/?vendor="+q, utils.BearerToken(adminUserToken), nil)
 		require.Contains(t, []int{http.StatusBadRequest, http.StatusForbidden}, res.Code, p)
-		res = call("GET", "/api/mail-tasks/?search="+q, "Bearer "+adminUserToken.AccessToken, nil)
+		res = call("GET", "/api/mail-tasks/?search="+q, utils.BearerToken(adminUserToken), nil)
 		require.Contains(t, []int{http.StatusOK, http.StatusForbidden}, res.Code, p)
 		if res.Code == http.StatusOK {
 			var list database.MailTaskList

@@ -80,7 +80,7 @@ func TestHandlersRejectInvalidInput(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.method+" "+tc.path+" "+tc.body, func(t *testing.T) {
 			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
-			req.Header.Set("Authorization", "Bearer "+adminUserToken.AccessToken)
+			req.Header.Set("Authorization", utils.BearerToken(adminUserToken))
 			rr := utils.SubmitRequest(req, r)
 			require.GreaterOrEqual(t, rr.Code, http.StatusBadRequest, rr.Body.String())
 			require.Less(t, rr.Code, http.StatusInternalServerError, rr.Body.String())

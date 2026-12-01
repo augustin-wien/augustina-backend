@@ -85,6 +85,10 @@ func TestCreateItemValidation(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, abo.LicenseItem.Valid, "an abonement gets its license item")
 
+	// Only digital items can be linked to a license item
+	res = sendItemForm(t, "POST", "/api/items/", with(item("Paper A", "issue"), "LicenseItem", strconv.Itoa(int(abo.LicenseItem.Int64))), nil, 400)
+	require.Contains(t, string(res), "only digital items")
+
 	// Names are unique and fields are typed
 	sendItemForm(t, "POST", "/api/items/", item("Normal A", "normal_item"), nil, 200)
 	sendItemForm(t, "POST", "/api/items/", item("Normal A", "normal_item"), nil, 400)
@@ -125,6 +129,10 @@ func TestUpdateItemValidation(t *testing.T) {
 	sendItemForm(t, "PUT", path(a), map[string]string{"Price": "cheap"}, nil, 400)
 	sendItemForm(t, "PUT", path(a), map[string]string{"Name": "Update B"}, nil, 409)
 	sendItemForm(t, "PUT", path(a), map[string]string{"LicenseItem": strconv.Itoa(license)}, nil, 400)
+	freeLicense, err := database.Db.CreateItem(database.Item{Name: "Free License", Description: "Test item", Price: 100, Type: "license_item", IsLicenseItem: true})
+	require.NoError(t, err)
+	res := sendItemForm(t, "PUT", path(a), map[string]string{"LicenseItem": strconv.Itoa(freeLicense)}, nil, 400)
+	require.Contains(t, string(res), "only digital items")
 	sendItemForm(t, "PUT", path(a), map[string]string{"Type": "online_issue"}, nil, 400)
 	sendItemForm(t, "PUT", path(a), nil, map[string]string{"Image": "page.svg"}, 400)
 	sendItemForm(t, "PUT", path(a), nil, map[string]string{"PDF": "notes.doc"}, 400)
