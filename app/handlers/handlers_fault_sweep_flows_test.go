@@ -14,6 +14,7 @@ import (
 	"github.com/augustin-wien/augustina-backend/database"
 	"github.com/augustin-wien/augustina-backend/mailer"
 	"github.com/augustin-wien/augustina-backend/paymentprovider"
+	"github.com/augustin-wien/augustina-backend/utils"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/guregu/null.v4"
 )
@@ -208,7 +209,7 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 			body := fmt.Sprintf(`{"name":"sweep-c-%d","item_id":%d,"title":"t","enabled":true}`, sweepSeq.Add(1), item)
 			res := httptest.NewRecorder()
 			req := httptest.NewRequest("POST", "/api/campaigns/", strings.NewReader(body))
-			req.Header.Set("Authorization", "Bearer "+adminUserToken.AccessToken)
+			req.Header.Set("Authorization", utils.BearerToken(adminUserToken))
 			r.ServeHTTP(res, req)
 			var c Campaign
 			require.NoError(t, json.Unmarshal(res.Body.Bytes(), &c))

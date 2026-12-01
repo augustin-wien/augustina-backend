@@ -155,6 +155,11 @@ func (k *Keycloak) GetUserToken(user, password string) (*gocloak.JWT, error) {
 	return k.Client.Login(k.Context, k.ClientID, k.ClientSecret, k.Realm, user, password)
 }
 
+// RefreshUserToken exchanges the refresh token of a user token for a new token
+func (k *Keycloak) RefreshUserToken(token *gocloak.JWT) (*gocloak.JWT, error) {
+	return k.Client.RefreshToken(k.Context, token.RefreshToken, k.ClientID, k.ClientSecret, k.Realm)
+}
+
 // IntrospectToken function returns the token info
 func (k *Keycloak) IntrospectToken(userToken string) (*gocloak.IntroSpectTokenResult, error) {
 	return k.Client.RetrospectToken(k.Context, userToken, k.ClientID, k.ClientSecret, k.Realm)

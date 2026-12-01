@@ -42,6 +42,9 @@ func testReport(t *testing.T) MonthlyReport {
 		{Item: null.IntFrom(93), Sender: 1, Receiver: 2, IsSale: true, Quantity: 150, Amount: 150, Order: null.IntFrom(2), Timestamp: day},
 		// The license of the digital issue
 		{Item: null.IntFrom(95), Sender: 2, Receiver: 5, Quantity: 1, Amount: 50, Order: null.IntFrom(2), Timestamp: day},
+		// A license booked by mistake and booked back to the vendor
+		{Item: null.IntFrom(95), Sender: 2, Receiver: 5, Quantity: 2, Amount: 100, Order: null.IntFrom(1), Timestamp: day},
+		{Item: null.IntFrom(95), Sender: 5, Receiver: 2, Quantity: 2, Amount: 100, Timestamp: day},
 		// Transaction costs taken over by the organisation are booked twice
 		{Item: null.IntFrom(94), Sender: 2, Receiver: 4, Quantity: 27, Amount: 27, Order: null.IntFrom(1), Timestamp: day},
 		{Item: null.IntFrom(94), Sender: 5, Receiver: 2, Quantity: 27, Amount: 27, Order: null.IntFrom(1), Timestamp: day},

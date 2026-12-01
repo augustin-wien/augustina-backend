@@ -214,8 +214,14 @@ func build(from, to time.Time, items []database.Item, accounts []database.Accoun
 				report.TransactionCostsCoveredByOrga += p.Amount
 			}
 		case item.IsLicenseItem || item.Type == "license_item":
-			report.LicenseIncome += p.Amount
-			report.LicenseQuantity += p.Quantity
+			// A license booked back to the vendor (orga -> vendor) reverses the income
+			if sender == "Orga" {
+				report.LicenseIncome -= p.Amount
+				report.LicenseQuantity -= p.Quantity
+			} else {
+				report.LicenseIncome += p.Amount
+				report.LicenseQuantity += p.Quantity
+			}
 		case sender == "UserAnon" || sender == "UserAuth":
 			report.OnlineSales += p.Amount
 			if p.Order.Valid {

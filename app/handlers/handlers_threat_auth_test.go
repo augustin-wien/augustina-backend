@@ -181,7 +181,7 @@ func TestLowPrivilegeUsersCannotUseAdminRoutes(t *testing.T) {
 				if customerRoutes[key] && name == "customer" || vendorRoutes[key] && name == "vendor" {
 					continue
 				}
-				res := call(rt.method, rt.path, "Bearer "+token.AccessToken, forgedAdmin)
+				res := call(rt.method, rt.path, utils.BearerToken(token), forgedAdmin)
 				require.Equal(t, http.StatusForbidden, res.Code, "%s: %s", name, res.Body.String())
 			}
 		})
@@ -217,12 +217,12 @@ func TestCustomersOnlySeeTheirOwnData(t *testing.T) {
 
 	forged := map[string]string{"X-Auth-User": "kc-victim", "X-Auth-User-Email": victimEmail, "X-Auth-User-Email-Verified": "true"}
 	for _, path := range []string{"/api/customers/me/payments/", "/api/customers/me/abonements/"} {
-		res := call("GET", path, "Bearer "+attacker.AccessToken, forged)
+		res := call("GET", path, utils.BearerToken(attacker), forged)
 		require.NotContains(t, res.Body.String(), victimEmail, path)
 		require.NotContains(t, res.Body.String(), fmt.Sprintf(`"customer_id":%d`, victim.ID), path)
 	}
 	// The admin routes for a customer stay closed
-	res := call("GET", fmt.Sprintf("/api/customers/%d/", victim.ID), "Bearer "+attacker.AccessToken, forged)
+	res := call("GET", fmt.Sprintf("/api/customers/%d/", victim.ID), utils.BearerToken(attacker), forged)
 	require.Equal(t, http.StatusForbidden, res.Code)
 }
 
