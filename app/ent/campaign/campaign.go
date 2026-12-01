@@ -21,6 +21,8 @@ const (
 	FieldTitle = "title"
 	// FieldText holds the string denoting the text field in the database.
 	FieldText = "text"
+	// FieldImage holds the string denoting the image field in the database.
+	FieldImage = "image"
 	// FieldStartsAt holds the string denoting the starts_at field in the database.
 	FieldStartsAt = "starts_at"
 	// FieldEndsAt holds the string denoting the ends_at field in the database.
@@ -44,6 +46,7 @@ var Columns = []string{
 	FieldItemID,
 	FieldTitle,
 	FieldText,
+	FieldImage,
 	FieldStartsAt,
 	FieldEndsAt,
 	FieldEnabled,
@@ -67,6 +70,8 @@ var (
 	DefaultTitle string
 	// DefaultText holds the default value on creation for the "text" field.
 	DefaultText string
+	// DefaultImage holds the default value on creation for the "image" field.
+	DefaultImage string
 	// DefaultEnabled holds the default value on creation for the "enabled" field.
 	DefaultEnabled bool
 	// DefaultViews holds the default value on creation for the "views" field.
@@ -103,6 +108,11 @@ func ByTitle(opts ...sql.OrderTermOption) OrderOption {
 // ByText orders the results by the text field.
 func ByText(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldText, opts...).ToFunc()
+}
+
+// ByImage orders the results by the image field.
+func ByImage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldImage, opts...).ToFunc()
 }
 
 // ByStartsAt orders the results by the starts_at field.

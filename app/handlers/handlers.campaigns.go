@@ -1,9 +1,13 @@
 package handlers
 
 import (
+	"crypto/rand"
 	"errors"
+	"io"
 	"net/http"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/augustin-wien/augustina-backend/database"
@@ -28,6 +32,7 @@ type CampaignInput struct {
 type Campaign struct {
 	CampaignInput
 	ID        int       `json:"id"`
+	Image     string    `json:"image"`
 	Views     int       `json:"views"`
 	Clicks    int       `json:"clicks"`
 	CreatedAt time.Time `json:"created_at"`
@@ -39,6 +44,7 @@ type PublicCampaign struct {
 	ItemID   int        `json:"item_id"`
 	Title    string     `json:"title"`
 	Text     string     `json:"text"`
+	Image    string     `json:"image"`
 	StartsAt *time.Time `json:"starts_at"`
 	EndsAt   *time.Time `json:"ends_at"`
 }
@@ -55,6 +61,7 @@ func toCampaign(c *ent.Campaign) Campaign {
 			Enabled:  c.Enabled,
 		},
 		ID:        c.ID,
+		Image:     c.Image,
 		Views:     c.Views,
 		Clicks:    c.Clicks,
 		CreatedAt: c.CreatedAt,
@@ -71,6 +78,38 @@ func (in CampaignInput) toEnt() *ent.Campaign {
 		EndsAt:   in.EndsAt,
 		Enabled:  in.Enabled,
 	}
+}
+
+// CampaignRef names a campaign in an error response
+type CampaignRef struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+type itemInCampaignError struct {
+	Message   string        `json:"message"`
+	Campaigns []CampaignRef `json:"campaigns"`
+}
+
+// refuseIfItemInCampaign answers 409 with the campaigns that still advertise the item, so the
+// backoffice can offer to switch them off. Reports whether it answered.
+func refuseIfItemInCampaign(w http.ResponseWriter, itemID int) bool {
+	campaigns, err := database.Db.CampaignsAdvertisingItem(itemID, time.Now())
+	if err != nil {
+		utils.ErrorJSON(w, err, http.StatusInternalServerError)
+		return true
+	}
+	if len(campaigns) == 0 {
+		return false
+	}
+	body := itemInCampaignError{Message: "item is advertised by a campaign"}
+	for _, c := range campaigns {
+		body.Campaigns = append(body.Campaigns, CampaignRef{ID: c.ID, Name: c.Name})
+	}
+	if err = utils.WriteJSON(w, http.StatusConflict, body, "error"); err != nil {
+		log.Error("refuseIfItemInCampaign: ", err)
+	}
+	return true
 }
 
 func campaignIDParam(w http.ResponseWriter, r *http.Request) (int, bool) {
@@ -125,6 +164,7 @@ func ListActiveCampaigns(w http.ResponseWriter, r *http.Request) {
 			ItemID:   c.ItemID,
 			Title:    c.Title,
 			Text:     c.Text,
+			Image:    c.Image,
 			StartsAt: c.StartsAt,
 			EndsAt:   c.EndsAt,
 		})
@@ -203,12 +243,102 @@ func DeleteCampaign(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	err := database.Db.DeleteCampaign(id)
+	image, err := database.Db.DeleteCampaign(id)
 	if ent.IsNotFound(err) {
 		utils.ErrorJSON(w, errors.New("campaign not found"), http.StatusNotFound)
 		return
 	}
+	if err == nil {
+		removeImage(filepath.Base(image))
+	}
 	respond(w, err, nil)
+}
+
+func respondCampaignImage(w http.ResponseWriter, c *ent.Campaign, err error) {
+	if ent.IsNotFound(err) {
+		utils.ErrorJSON(w, errors.New("campaign not found"), http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		utils.ErrorJSON(w, errors.New("failed to update campaign"), http.StatusInternalServerError)
+		return
+	}
+	respond(w, nil, toCampaign(c))
+}
+
+// UploadCampaignImage godoc
+//
+//	@Summary		Upload the campaign image
+//	@Description	Replaces the image the popup shows instead of the product image. The form field is "Image"; jpeg, png and webp are accepted.
+//	@Tags			Campaigns
+//	@Accept			mpfd
+//	@Produce		json
+//	@Param			id	path		int	true	"Campaign ID"
+//	@Success		200	{object}	Campaign
+//	@Security		KeycloakAuth
+//	@Router			/campaigns/{id}/image/ [post]
+func UploadCampaignImage(w http.ResponseWriter, r *http.Request) {
+	id, ok := campaignIDParam(w, r)
+	if !ok {
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxSteckbriefImageSize+(1<<20))
+	file, _, err := r.FormFile("Image")
+	if err != nil {
+		utils.ErrorJSON(w, errors.New("no image uploaded or image too large"), http.StatusBadRequest)
+		return
+	}
+	defer func() { _ = file.Close() }()
+	data, err := io.ReadAll(io.LimitReader(file, maxSteckbriefImageSize+1))
+	if err != nil || len(data) > maxSteckbriefImageSize {
+		utils.ErrorJSON(w, errors.New("image too large"), http.StatusBadRequest)
+		return
+	}
+	ext, ok := steckbriefImageTypes[http.DetectContentType(data)]
+	if !ok {
+		utils.ErrorJSON(w, errors.New("image must be a jpg, png or webp file"), http.StatusBadRequest)
+		return
+	}
+
+	name := "campaign_" + strings.ToLower(rand.Text()) + "_0." + ext
+	if err = writeImage(name, data); err != nil {
+		log.Error("UploadCampaignImage: ", err)
+		utils.ErrorJSON(w, errors.New("failed to save image"), http.StatusInternalServerError)
+		return
+	}
+	if err = createThumbnail(data, "img/"+name); err != nil {
+		log.Warn("UploadCampaignImage: no thumbnail: ", err)
+	}
+
+	c, previous, err := database.Db.SetCampaignImage(id, "img/"+name)
+	if err != nil {
+		removeImage(name)
+	} else {
+		removeImage(filepath.Base(previous))
+	}
+	respondCampaignImage(w, c, err)
+}
+
+// DeleteCampaignImage godoc
+//
+//	@Summary		Remove the campaign image
+//	@Description	The popup shows the product image again.
+//	@Tags			Campaigns
+//	@Produce		json
+//	@Param			id	path		int	true	"Campaign ID"
+//	@Success		200	{object}	Campaign
+//	@Security		KeycloakAuth
+//	@Router			/campaigns/{id}/image/ [delete]
+func DeleteCampaignImage(w http.ResponseWriter, r *http.Request) {
+	id, ok := campaignIDParam(w, r)
+	if !ok {
+		return
+	}
+	c, previous, err := database.Db.SetCampaignImage(id, "")
+	if err == nil {
+		removeImage(filepath.Base(previous))
+	}
+	respondCampaignImage(w, c, err)
 }
 
 func trackCampaign(counter database.CampaignCounter) http.HandlerFunc {

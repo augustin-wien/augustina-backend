@@ -3408,6 +3408,7 @@ type CampaignMutation struct {
 	additem_id    *int
 	title         *string
 	text          *string
+	image         *string
 	starts_at     *time.Time
 	ends_at       *time.Time
 	enabled       *bool
@@ -3688,6 +3689,42 @@ func (m *CampaignMutation) OldText(ctx context.Context) (v string, err error) {
 // ResetText resets all changes to the "text" field.
 func (m *CampaignMutation) ResetText() {
 	m.text = nil
+}
+
+// SetImage sets the "image" field.
+func (m *CampaignMutation) SetImage(s string) {
+	m.image = &s
+}
+
+// Image returns the value of the "image" field in the mutation.
+func (m *CampaignMutation) Image() (r string, exists bool) {
+	v := m.image
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldImage returns the old "image" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldImage(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldImage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldImage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImage: %w", err)
+	}
+	return oldValue.Image, nil
+}
+
+// ResetImage resets all changes to the "image" field.
+func (m *CampaignMutation) ResetImage() {
+	m.image = nil
 }
 
 // SetStartsAt sets the "starts_at" field.
@@ -4006,7 +4043,7 @@ func (m *CampaignMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CampaignMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.name != nil {
 		fields = append(fields, campaign.FieldName)
 	}
@@ -4018,6 +4055,9 @@ func (m *CampaignMutation) Fields() []string {
 	}
 	if m.text != nil {
 		fields = append(fields, campaign.FieldText)
+	}
+	if m.image != nil {
+		fields = append(fields, campaign.FieldImage)
 	}
 	if m.starts_at != nil {
 		fields = append(fields, campaign.FieldStartsAt)
@@ -4053,6 +4093,8 @@ func (m *CampaignMutation) Field(name string) (ent.Value, bool) {
 		return m.Title()
 	case campaign.FieldText:
 		return m.Text()
+	case campaign.FieldImage:
+		return m.Image()
 	case campaign.FieldStartsAt:
 		return m.StartsAt()
 	case campaign.FieldEndsAt:
@@ -4082,6 +4124,8 @@ func (m *CampaignMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldTitle(ctx)
 	case campaign.FieldText:
 		return m.OldText(ctx)
+	case campaign.FieldImage:
+		return m.OldImage(ctx)
 	case campaign.FieldStartsAt:
 		return m.OldStartsAt(ctx)
 	case campaign.FieldEndsAt:
@@ -4130,6 +4174,13 @@ func (m *CampaignMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetText(v)
+		return nil
+	case campaign.FieldImage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetImage(v)
 		return nil
 	case campaign.FieldStartsAt:
 		v, ok := value.(time.Time)
@@ -4287,6 +4338,9 @@ func (m *CampaignMutation) ResetField(name string) error {
 		return nil
 	case campaign.FieldText:
 		m.ResetText()
+		return nil
+	case campaign.FieldImage:
+		m.ResetImage()
 		return nil
 	case campaign.FieldStartsAt:
 		m.ResetStartsAt()

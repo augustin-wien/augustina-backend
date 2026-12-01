@@ -282,6 +282,8 @@ func GetRouter() (r *chi.Mux) {
 				r.Post("/", CreateCampaign)
 				r.Put("/{id}/", UpdateCampaign)
 				r.Delete("/{id}/", DeleteCampaign)
+				r.Post("/{id}/image/", UploadCampaignImage)
+				r.Delete("/{id}/image/", DeleteCampaignImage)
 			})
 		})
 

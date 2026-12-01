@@ -60,6 +60,20 @@ func (_c *CampaignCreate) SetNillableText(v *string) *CampaignCreate {
 	return _c
 }
 
+// SetImage sets the "image" field.
+func (_c *CampaignCreate) SetImage(v string) *CampaignCreate {
+	_c.mutation.SetImage(v)
+	return _c
+}
+
+// SetNillableImage sets the "image" field if the given value is not nil.
+func (_c *CampaignCreate) SetNillableImage(v *string) *CampaignCreate {
+	if v != nil {
+		_c.SetImage(*v)
+	}
+	return _c
+}
+
 // SetStartsAt sets the "starts_at" field.
 func (_c *CampaignCreate) SetStartsAt(v time.Time) *CampaignCreate {
 	_c.mutation.SetStartsAt(v)
@@ -193,6 +207,10 @@ func (_c *CampaignCreate) defaults() {
 		v := campaign.DefaultText
 		_c.mutation.SetText(v)
 	}
+	if _, ok := _c.mutation.Image(); !ok {
+		v := campaign.DefaultImage
+		_c.mutation.SetImage(v)
+	}
 	if _, ok := _c.mutation.Enabled(); !ok {
 		v := campaign.DefaultEnabled
 		_c.mutation.SetEnabled(v)
@@ -224,6 +242,9 @@ func (_c *CampaignCreate) check() error {
 	}
 	if _, ok := _c.mutation.Text(); !ok {
 		return &ValidationError{Name: "text", err: errors.New(`ent: missing required field "Campaign.text"`)}
+	}
+	if _, ok := _c.mutation.Image(); !ok {
+		return &ValidationError{Name: "image", err: errors.New(`ent: missing required field "Campaign.image"`)}
 	}
 	if _, ok := _c.mutation.Enabled(); !ok {
 		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "Campaign.enabled"`)}
@@ -284,6 +305,10 @@ func (_c *CampaignCreate) createSpec() (*Campaign, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Text(); ok {
 		_spec.SetField(campaign.FieldText, field.TypeString, value)
 		_node.Text = value
+	}
+	if value, ok := _c.mutation.Image(); ok {
+		_spec.SetField(campaign.FieldImage, field.TypeString, value)
+		_node.Image = value
 	}
 	if value, ok := _c.mutation.StartsAt(); ok {
 		_spec.SetField(campaign.FieldStartsAt, field.TypeTime, value)

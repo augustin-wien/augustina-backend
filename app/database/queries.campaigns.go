@@ -105,13 +105,47 @@ func (db *Database) UpdateCampaign(id int, c *ent.Campaign) (*ent.Campaign, erro
 	return updated, err
 }
 
-// DeleteCampaign deletes a campaign
-func (db *Database) DeleteCampaign(id int) error {
-	err := db.EntClient.Campaign.DeleteOneID(id).Exec(context.Background())
+// DeleteCampaign deletes a campaign and returns the path of its image, if it had one
+func (db *Database) DeleteCampaign(id int) (image string, err error) {
+	c, err := db.EntClient.Campaign.Get(context.Background(), id)
+	if err == nil {
+		err = db.EntClient.Campaign.DeleteOneID(id).Exec(context.Background())
+	}
 	if err != nil {
 		log.Error("DeleteCampaign: ", err)
+		return "", err
 	}
-	return err
+	return c.Image, nil
+}
+
+// SetCampaignImage sets the image of a campaign ("" removes it) and returns the previous one
+func (db *Database) SetCampaignImage(id int, path string) (c *ent.Campaign, previous string, err error) {
+	old, err := db.EntClient.Campaign.Get(context.Background(), id)
+	if err == nil {
+		c, err = db.EntClient.Campaign.UpdateOneID(id).SetImage(path).Save(context.Background())
+	}
+	if err != nil {
+		log.Error("SetCampaignImage: ", err)
+		return nil, "", err
+	}
+	return c, old.Image, nil
+}
+
+// CampaignsAdvertisingItem returns the switched-on campaigns for an item that are running or
+// still to come
+func (db *Database) CampaignsAdvertisingItem(itemID int, now time.Time) ([]*ent.Campaign, error) {
+	campaigns, err := db.EntClient.Campaign.Query().
+		Where(
+			entcampaign.ItemID(itemID),
+			entcampaign.Enabled(true),
+			entcampaign.Or(entcampaign.EndsAtIsNil(), entcampaign.EndsAtGT(now)),
+		).
+		Order(ent.Desc(entcampaign.FieldID)).
+		All(context.Background())
+	if err != nil {
+		log.Error("CampaignsAdvertisingItem: ", err)
+	}
+	return campaigns, err
 }
 
 // CampaignCounter selects which counter TrackCampaign increments
