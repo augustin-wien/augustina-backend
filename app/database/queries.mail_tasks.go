@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -356,7 +357,7 @@ func (db *Database) ProcessDueMailTasks(limit int) (int, error) {
 		Where(mailtask.StatusEQ(MailTaskSending), mailtask.UpdatedAtLT(time.Now().Add(-staleSendingAfter))).
 		SetStatus(MailTaskPending).
 		Save(ctx); err != nil {
-		log.Error("ProcessDueMailTasks: resetting stale tasks failed: ", err)
+		return 0, fmt.Errorf("resetting stale tasks: %w", err)
 	}
 
 	ids, err := db.EntClient.MailTask.Query().
@@ -365,8 +366,7 @@ func (db *Database) ProcessDueMailTasks(limit int) (int, error) {
 		Limit(limit).
 		IDs(ctx)
 	if err != nil {
-		log.Error("ProcessDueMailTasks: loading due tasks failed: ", err)
-		return 0, err
+		return 0, fmt.Errorf("loading due tasks: %w", err)
 	}
 	for _, id := range ids {
 		_ = db.DeliverMailTask(id)
@@ -523,7 +523,11 @@ func (db *Database) RetryFailedMailTasks(f MailTaskFilter) (int, error) {
 		return 0, err
 	}
 	if n > 0 {
-		go func() { _, _ = db.ProcessDueMailTasks(n) }()
+		go func() {
+			if _, err := db.ProcessDueMailTasks(n); err != nil {
+				log.Warnw("RetryFailedMailTasks: sending failed, the mail queue retries", "error", err)
+			}
+		}()
 	}
 	return n, nil
 }

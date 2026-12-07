@@ -39,10 +39,18 @@ func StartMailQueue() {
 	}()
 }
 
+// mailQueueFailures tracks database connection failures of the mail queue
+var mailQueueFailures connFailures
+
 func processMailQueue() {
 	for {
 		n, err := database.Db.ProcessDueMailTasks(mailQueueBatch)
-		if err != nil || n < mailQueueBatch {
+		if err != nil {
+			mailQueueFailures.report("processMailQueue: failed", err)
+			return
+		}
+		mailQueueFailures.ok()
+		if n < mailQueueBatch {
 			return
 		}
 	}

@@ -56,12 +56,16 @@ func StartOrderReconciliation() {
 	}()
 }
 
+// reconcileFailures tracks database connection failures of the order reconciliation
+var reconcileFailures connFailures
+
 func reconcileUnverifiedOrders() {
 	orders, err := database.Db.GetUnverifiedOrders()
 	if err != nil {
-		log.Errorw("reconcileUnverifiedOrders: failed to load unverified orders", "error", err)
+		reconcileFailures.report("reconcileUnverifiedOrders: failed to load unverified orders", err)
 		return
 	}
+	reconcileFailures.ok()
 
 	for _, order := range orders {
 		if order.TransactionID == "" || strings.HasPrefix(order.TransactionID, placeholderTransactionIDPrefix) {
