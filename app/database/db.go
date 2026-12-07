@@ -252,6 +252,13 @@ func (db *Database) generatePostgresUrl() string {
 	return url
 }
 
+// Pooled connections are closed before a proxy or firewall between the backend
+// and Postgres drops them, so a query never runs on a connection that was reset.
+const (
+	dbConnMaxIdleTime = 1 * time.Minute
+	dbConnMaxLifetime = 15 * time.Minute
+)
+
 // initDb initializes the database connection pool and stores it in the global Db variable
 func (db *Database) initDb(isProduction bool, logInfo bool) (err error) {
 	db.IsProduction = isProduction
@@ -267,6 +274,8 @@ func (db *Database) initDb(isProduction bool, logInfo bool) (err error) {
 		return
 	}
 	db.DB = pdb
+	pdb.SetConnMaxIdleTime(dbConnMaxIdleTime)
+	pdb.SetConnMaxLifetime(dbConnMaxLifetime)
 
 	drv := entsql.OpenDB(dialect.Postgres, pdb)
 	db.EntClient = ent.NewClient(ent.Driver(NewDebugDriver(drv)))
