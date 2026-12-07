@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -157,5 +159,125 @@ func TestPaymentFailureRetry(t *testing.T) {
 		utils.TestRequest(t, r, "POST", "/api/orders/failure/4444444444/retry/", nil, http.StatusNotFound)
 		utils.TestRequest(t, r, "GET", "/api/orders/failure/abc/", nil, http.StatusBadRequest)
 		utils.TestRequest(t, r, "POST", "/api/orders/failure/abc/retry/", nil, http.StatusBadRequest)
+	})
+}
+
+func TestReportPaymentFailureValidation(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+	require.NoError(t, database.Db.InitEmptyTestDb())
+
+	for name, body := range map[string]string{
+		"EventId longer than nine digits": `{"orderCode":"5555555555","eventId":"1234567890"}`,
+		"order code longer than 20 digits": `{"orderCode":"123456789012345678901","eventId":"12005"}`,
+		"non numeric order code":           `{"orderCode":"55555x","eventId":"12005"}`,
+		"numbers instead of strings":       `{"orderCode":5555555555,"eventId":12005}`,
+		"body over 1 KiB":                  `{"orderCode":"5555555555","eventId":"12005","pad":"` + strings.Repeat("x", 1100) + `"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			utils.TestRequestStr(t, r, "POST", "/api/orders/failure/", body, http.StatusBadRequest)
+		})
+	}
+}
+
+func TestPaymentFailureWebhook(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+
+	tests := []struct {
+		name     string
+		body     string
+		verified bool
+		status   int
+		want     null.Int
+	}{
+		{name: "numeric EventId", body: `{"EventData":{"OrderCode":5555555555,"ResponseEventId":10051}}`, status: http.StatusOK, want: null.IntFrom(10051)},
+		{name: "EventId as string", body: `{"EventData":{"OrderCode":"5555555555","ResponseEventId":"12005"}}`, status: http.StatusOK, want: null.IntFrom(12005)},
+		{name: "null EventId", body: `{"EventData":{"OrderCode":5555555555,"ResponseEventId":null}}`, status: http.StatusOK},
+		{name: "non numeric EventId", body: `{"EventData":{"OrderCode":5555555555,"ResponseEventId":"abc"}}`, status: http.StatusOK},
+		{name: "missing order code", body: `{"EventData":{"ResponseEventId":10051}}`, status: http.StatusOK},
+		{name: "unknown order code", body: `{"EventData":{"OrderCode":4444444444,"ResponseEventId":10051}}`, status: http.StatusOK},
+		{name: "verified order is left alone", body: `{"EventData":{"OrderCode":5555555555,"ResponseEventId":10051}}`, verified: true, status: http.StatusOK},
+		{name: "invalid payload", body: `{"EventData":`, status: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.NoError(t, database.Db.InitEmptyTestDb())
+
+			createTestVendor(t, "testfailurewebhook")
+			vendor, err := database.Db.GetVendorByLicenseID("testfailurewebhook")
+			require.NoError(t, err)
+			orderID, err := database.Db.CreateOrder(database.Order{
+				OrderCode: null.StringFrom("5555555555"),
+				Vendor:    vendor.ID,
+				Timestamp: time.Now(),
+			})
+			require.NoError(t, err)
+			if tt.verified {
+				require.NoError(t, database.Db.VerifyOrderAndCreatePayments(orderID, 0))
+			}
+
+			utils.TestRequestStr(t, r, "POST", "/api/webhooks/vivawallet/failure/", tt.body, tt.status)
+
+			order, err := database.Db.GetOrderByOrderCode("5555555555")
+			require.NoError(t, err)
+			require.Equal(t, tt.want, order.PaymentEventID)
+			require.Equal(t, tt.want.Valid, order.PaymentFailedAt.Valid)
+		})
+	}
+}
+
+func TestPaymentFailureRetryRefused(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+	require.NoError(t, database.Db.InitEmptyTestDb())
+
+	startSweepViva(t)
+	config.Config.Development = false
+	item := sweepItem(t, "normal_item")
+
+	t.Run("redirect EventId is returned", func(t *testing.T) {
+		v, a := sweepVendor(t)
+		_, code := sweepUnverifiedOrder(t, v, a, item)
+		orderCode := strconv.FormatInt(code, 10)
+		utils.TestRequest(t, r, "POST", "/api/orders/failure/", reportPaymentFailureRequest{OrderCode: orderCode, EventID: "2062"}, http.StatusNoContent)
+
+		res := utils.TestRequest(t, r, "GET", "/api/orders/failure/"+orderCode+"/", nil, http.StatusOK)
+		var info paymentFailureResponse
+		require.NoError(t, json.Unmarshal(res.Body.Bytes(), &info))
+		require.NotNil(t, info.EventID)
+		require.Equal(t, 2062, *info.EventID)
+		require.True(t, info.Retryable)
+	})
+
+	t.Run("blocked vendor", func(t *testing.T) {
+		v, a := sweepVendor(t)
+		_, code := sweepUnverifiedOrder(t, v, a, item)
+		v.IsBlocked = true
+		require.NoError(t, database.Db.UpdateVendor(v.ID, v))
+
+		utils.TestRequest(t, r, "POST", fmt.Sprintf("/api/orders/failure/%d/retry/", code), nil, http.StatusForbidden)
+	})
+
+	t.Run("deleted vendor", func(t *testing.T) {
+		v, a := sweepVendor(t)
+		_, code := sweepUnverifiedOrder(t, v, a, item)
+		require.NoError(t, database.Db.DeleteVendor(v.ID))
+
+		utils.TestRequest(t, r, "POST", fmt.Sprintf("/api/orders/failure/%d/retry/", code), nil, http.StatusNotFound)
+	})
+
+	t.Run("order without sale entries", func(t *testing.T) {
+		v, a := sweepVendor(t)
+		buyer, err := database.Db.GetAccountTypeID("UserAnon")
+		require.NoError(t, err)
+		_, err = database.Db.CreateOrder(database.Order{
+			Vendor: v.ID, OrderCode: null.StringFrom("8399999999"),
+			Entries: []database.OrderEntry{{Item: item, Quantity: 1, Sender: buyer, Receiver: a.ID}},
+		})
+		require.NoError(t, err)
+
+		utils.TestRequest(t, r, "POST", "/api/orders/failure/8399999999/retry/", nil, http.StatusBadRequest)
 	})
 }
