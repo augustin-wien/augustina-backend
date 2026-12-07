@@ -125,7 +125,7 @@ func RetryPaymentOrder(w http.ResponseWriter, r *http.Request) {
 	}
 
 	vendor, err := database.Db.GetVendor(order.Vendor)
-	if err != nil || !vendor.LicenseID.Valid {
+	if err != nil || !vendor.LicenseID.Valid || vendor.IsDeleted {
 		utils.ErrorJSON(w, errors.New("vendor of the order not found"), http.StatusNotFound)
 		return
 	}
