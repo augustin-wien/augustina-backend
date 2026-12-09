@@ -229,11 +229,33 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 		{"mail tasks", 200, func(t *testing.T, _ int) sweepRequest {
 			return sweepRequest{method: "GET", path: "/api/mail-tasks/"}
 		}},
+		{"report payment failure", 204, func(t *testing.T, _ int) sweepRequest {
+			v, a := sweepVendor(t)
+			_, code := sweepUnverifiedOrder(t, v, a, sweepItem(t, "normal_item"))
+			return sweepRequest{method: "POST", path: "/api/orders/failure/", body: fmt.Sprintf(`{"orderCode":"%d","eventId":"10051"}`, code)}
+		}},
+		{"failure webhook", 200, func(t *testing.T, _ int) sweepRequest {
+			v, a := sweepVendor(t)
+			_, code := sweepUnverifiedOrder(t, v, a, sweepItem(t, "normal_item"))
+			return sweepRequest{method: "POST", path: "/api/webhooks/vivawallet/failure/", body: fmt.Sprintf(`{"EventData":{"OrderCode":%d,"ResponseEventId":10051}}`, code)}
+		}},
+		{"get payment failure", 200, func(t *testing.T, _ int) sweepRequest {
+			v, a := sweepVendor(t)
+			_, code := sweepUnverifiedOrder(t, v, a, sweepItem(t, "normal_item"))
+			_, err := database.Db.SetOrderPaymentFailure(fmt.Sprintf("%d", code), 10051)
+			require.NoError(t, err)
+			return sweepRequest{method: "GET", path: fmt.Sprintf("/api/orders/failure/%d/", code)}
+		}},
+		{"retry failed order", 200, func(t *testing.T, _ int) sweepRequest {
+			v, a := sweepVendor(t)
+			_, code := sweepUnverifiedOrder(t, v, a, sweepItem(t, "normal_item"))
+			return sweepRequest{method: "POST", path: fmt.Sprintf("/api/orders/failure/%d/retry/", code)}
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			// Development mode simulates the webhook of a new order in the background
-			config.Config.Development = tc.name != "create order"
+			config.Config.Development = tc.name != "create order" && tc.name != "retry failed order"
 			sweepHandler(t, tc.want, tc.setup)
 		})
 	}
