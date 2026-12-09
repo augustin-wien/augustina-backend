@@ -387,6 +387,30 @@ func GetRouter() (r *chi.Mux) {
 			})
 		})
 
+		r.Route("/api/newsletter", func(r chi.Router) {
+			r.Group(func(r chi.Router) {
+				r.Use(requireNewsletterEnabled)
+				byClient := httprate.WithKeyFuncs(func(r *http.Request) (string, error) {
+					return utils.ReadUserIP(r), nil
+				})
+				r.With(httprate.Limit(30, 1*time.Minute, byClient)).Get("/captcha/", GetNewsletterCaptcha)
+				r.With(httprate.Limit(10, 10*time.Minute, byClient)).Post("/subscribe/", SubscribeNewsletter)
+				r.With(httprate.Limit(20, 1*time.Minute, byClient)).Post("/confirm/", ConfirmNewsletter)
+				r.With(httprate.Limit(20, 1*time.Minute, byClient)).Post("/unsubscribe/", UnsubscribeNewsletter)
+			})
+			r.Group(func(r chi.Router) {
+				r.Use(middlewares.AuthMiddleware)
+				r.Use(middlewares.AdminAuthMiddleware)
+				r.Get("/subscribers/", ListNewsletterSubscribers)
+				r.Post("/subscribers/", CreateNewsletterSubscriber)
+				r.Route("/subscribers/{id}", func(r chi.Router) {
+					r.Delete("/", DeleteNewsletterSubscriber)
+					r.Post("/unsubscribe/", UnsubscribeNewsletterSubscriber)
+					r.Post("/resend/", ResendNewsletterConfirmation)
+				})
+			})
+		})
+
 		r.Route("/api/abonements", func(r chi.Router) {
 			r.Group(func(r chi.Router) {
 				r.Use(middlewares.AuthMiddleware)

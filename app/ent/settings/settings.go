@@ -94,6 +94,20 @@ const (
 	FieldFeedbackEmail = "feedbackemail"
 	// FieldNewsletterEnabled holds the string denoting the newsletterenabled field in the database.
 	FieldNewsletterEnabled = "newsletterenabled"
+	// FieldNewsletterFreeIssueEnabled holds the string denoting the newsletterfreeissueenabled field in the database.
+	FieldNewsletterFreeIssueEnabled = "newsletterfreeissueenabled"
+	// FieldNewsletterFormTitle holds the string denoting the newsletterformtitle field in the database.
+	FieldNewsletterFormTitle = "newsletterformtitle"
+	// FieldNewsletterFormIntro holds the string denoting the newsletterformintro field in the database.
+	FieldNewsletterFormIntro = "newsletterformintro"
+	// FieldNewsletterFreeIssueText holds the string denoting the newsletterfreeissuetext field in the database.
+	FieldNewsletterFreeIssueText = "newsletterfreeissuetext"
+	// FieldNewsletterConsentText holds the string denoting the newsletterconsenttext field in the database.
+	FieldNewsletterConsentText = "newsletterconsenttext"
+	// FieldNewsletterSuccessText holds the string denoting the newslettersuccesstext field in the database.
+	FieldNewsletterSuccessText = "newslettersuccesstext"
+	// FieldNewsletterCustomCSS holds the string denoting the newslettercustomcss field in the database.
+	FieldNewsletterCustomCSS = "newslettercustomcss"
 	// FieldIDScanEnabled holds the string denoting the idscanenabled field in the database.
 	FieldIDScanEnabled = "idscanenabled"
 	// FieldNextcloudEnabled holds the string denoting the nextcloudenabled field in the database.
@@ -175,6 +189,13 @@ var Columns = []string{
 	FieldFeedbackEnabled,
 	FieldFeedbackEmail,
 	FieldNewsletterEnabled,
+	FieldNewsletterFreeIssueEnabled,
+	FieldNewsletterFormTitle,
+	FieldNewsletterFormIntro,
+	FieldNewsletterFreeIssueText,
+	FieldNewsletterConsentText,
+	FieldNewsletterSuccessText,
+	FieldNewsletterCustomCSS,
 	FieldIDScanEnabled,
 	FieldNextcloudEnabled,
 	FieldSteckbriefEnabled,
@@ -293,6 +314,20 @@ var (
 	DefaultFeedbackEmail string
 	// DefaultNewsletterEnabled holds the default value on creation for the "NewsletterEnabled" field.
 	DefaultNewsletterEnabled bool
+	// DefaultNewsletterFreeIssueEnabled holds the default value on creation for the "NewsletterFreeIssueEnabled" field.
+	DefaultNewsletterFreeIssueEnabled bool
+	// DefaultNewsletterFormTitle holds the default value on creation for the "NewsletterFormTitle" field.
+	DefaultNewsletterFormTitle string
+	// DefaultNewsletterFormIntro holds the default value on creation for the "NewsletterFormIntro" field.
+	DefaultNewsletterFormIntro string
+	// DefaultNewsletterFreeIssueText holds the default value on creation for the "NewsletterFreeIssueText" field.
+	DefaultNewsletterFreeIssueText string
+	// DefaultNewsletterConsentText holds the default value on creation for the "NewsletterConsentText" field.
+	DefaultNewsletterConsentText string
+	// DefaultNewsletterSuccessText holds the default value on creation for the "NewsletterSuccessText" field.
+	DefaultNewsletterSuccessText string
+	// DefaultNewsletterCustomCSS holds the default value on creation for the "NewsletterCustomCSS" field.
+	DefaultNewsletterCustomCSS string
 	// DefaultIDScanEnabled holds the default value on creation for the "IDScanEnabled" field.
 	DefaultIDScanEnabled bool
 	// DefaultNextcloudEnabled holds the default value on creation for the "NextcloudEnabled" field.
@@ -532,6 +567,41 @@ func ByFeedbackEmail(opts ...sql.OrderTermOption) OrderOption {
 // ByNewsletterEnabled orders the results by the NewsletterEnabled field.
 func ByNewsletterEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNewsletterEnabled, opts...).ToFunc()
+}
+
+// ByNewsletterFreeIssueEnabled orders the results by the NewsletterFreeIssueEnabled field.
+func ByNewsletterFreeIssueEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterFreeIssueEnabled, opts...).ToFunc()
+}
+
+// ByNewsletterFormTitle orders the results by the NewsletterFormTitle field.
+func ByNewsletterFormTitle(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterFormTitle, opts...).ToFunc()
+}
+
+// ByNewsletterFormIntro orders the results by the NewsletterFormIntro field.
+func ByNewsletterFormIntro(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterFormIntro, opts...).ToFunc()
+}
+
+// ByNewsletterFreeIssueText orders the results by the NewsletterFreeIssueText field.
+func ByNewsletterFreeIssueText(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterFreeIssueText, opts...).ToFunc()
+}
+
+// ByNewsletterConsentText orders the results by the NewsletterConsentText field.
+func ByNewsletterConsentText(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterConsentText, opts...).ToFunc()
+}
+
+// ByNewsletterSuccessText orders the results by the NewsletterSuccessText field.
+func ByNewsletterSuccessText(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterSuccessText, opts...).ToFunc()
+}
+
+// ByNewsletterCustomCSS orders the results by the NewsletterCustomCSS field.
+func ByNewsletterCustomCSS(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterCustomCSS, opts...).ToFunc()
 }
 
 // ByIDScanEnabled orders the results by the IDScanEnabled field.

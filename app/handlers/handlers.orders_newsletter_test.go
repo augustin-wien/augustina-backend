@@ -10,6 +10,7 @@ import (
 
 	"github.com/augustin-wien/augustina-backend/database"
 	"github.com/augustin-wien/augustina-backend/ent"
+	entsubscriber "github.com/augustin-wien/augustina-backend/ent/newslettersubscriber"
 	entorder "github.com/augustin-wien/augustina-backend/ent/order"
 	"github.com/augustin-wien/augustina-backend/keycloak"
 	"github.com/augustin-wien/augustina-backend/mailer"
@@ -86,9 +87,8 @@ func TestOrderNewsletterOptIn(t *testing.T) {
 	require.False(t, withoutOptIn.Newsletter)
 
 	require.NoError(t, database.Db.VerifyOrderAndCreatePayments(withoutOptIn.ID, 48))
-	customer, err := database.Db.GetCustomerByEmail(customerEmail)
-	require.NoError(t, err)
-	require.False(t, customer.Newsletter)
+	_, err := newsletterSubscriberByEmail(customerEmail)
+	require.True(t, ent.IsNotFound(err))
 
 	withOptIn := createTestOrder(t, createOrderRequest{
 		Entries:         []createOrderRequestEntry{{Item: itemWithLicenseID, Quantity: 1}},
@@ -99,20 +99,28 @@ func TestOrderNewsletterOptIn(t *testing.T) {
 	require.True(t, withOptIn.Newsletter)
 
 	require.NoError(t, database.Db.VerifyOrderAndCreatePayments(withOptIn.ID, 48))
-	customer, err = database.Db.GetCustomerByEmail(customerEmail)
-	require.NoError(t, err)
-	require.True(t, customer.Newsletter)
-	require.NotNil(t, customer.NewsletterAt)
 
-	// The backoffice customer list shows the subscription
-	res := utils.TestRequestWithAuth(t, r, "GET", "/api/customers/", nil, 200, adminUserToken)
-	var customers []database.Customer
-	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &customers))
-	require.Len(t, customers, 1)
-	require.True(t, customers[0].Newsletter)
+	// The opt-in only counts once confirmed through the double opt-in mail
+	sub, err := newsletterSubscriberByEmail(customerEmail)
+	require.NoError(t, err)
+	require.Equal(t, database.NewsletterPending, sub.Status)
+	require.Equal(t, database.NewsletterSourceCheckout, sub.Source)
+	require.Nil(t, sub.ConfirmedAt)
+
+	utils.TestRequest(t, r, "POST", "/api/newsletter/confirm/", newsletterTokenRequest{Token: sub.Token}, 200)
+	sub, err = newsletterSubscriberByEmail(customerEmail)
+	require.NoError(t, err)
+	require.Equal(t, database.NewsletterConfirmed, sub.Status)
+	require.NotNil(t, sub.ConfirmedAt)
 }
 
-// A PDF purchase creates no customer record of its own, the opt-in still has to show up
+func newsletterSubscriberByEmail(email string) (*ent.NewsletterSubscriber, error) {
+	return database.Db.EntClient.NewsletterSubscriber.Query().
+		Where(entsubscriber.Email(email)).
+		Only(context.Background())
+}
+
+// A PDF purchase creates no customer record, the opt-in still starts the double opt-in
 func TestOrderNewsletterOptInPDF(t *testing.T) {
 	mutex_test.Lock()
 	defer mutex_test.Unlock()
@@ -151,10 +159,11 @@ func TestOrderNewsletterOptInPDF(t *testing.T) {
 	})
 	require.NoError(t, database.Db.VerifyOrderAndCreatePayments(order.ID, 48))
 
-	customer, err := database.Db.GetCustomerByEmail(customerEmail)
+	sub, err := newsletterSubscriberByEmail(customerEmail)
 	require.NoError(t, err)
-	require.True(t, customer.Newsletter)
-	require.Empty(t, customer.KeycloakID)
+	require.Equal(t, database.NewsletterPending, sub.Status)
+	_, err = database.Db.GetCustomerByEmail(customerEmail)
+	require.True(t, ent.IsNotFound(err), "a newsletter sign-up creates no customer")
 }
 
 func TestListOrderStatistics(t *testing.T) {

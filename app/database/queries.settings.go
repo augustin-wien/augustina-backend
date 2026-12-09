@@ -156,6 +156,13 @@ func (db *Database) UpdateSettings(settings *ent.Settings) (err error) {
 		SetFeedbackEnabled(settings.FeedbackEnabled).
 		SetFeedbackEmail(settings.FeedbackEmail).
 		SetNewsletterEnabled(settings.NewsletterEnabled).
+		SetNewsletterFreeIssueEnabled(settings.NewsletterFreeIssueEnabled).
+		SetNewsletterFormTitle(settings.NewsletterFormTitle).
+		SetNewsletterFormIntro(settings.NewsletterFormIntro).
+		SetNewsletterFreeIssueText(settings.NewsletterFreeIssueText).
+		SetNewsletterConsentText(settings.NewsletterConsentText).
+		SetNewsletterSuccessText(settings.NewsletterSuccessText).
+		SetNewsletterCustomCSS(settings.NewsletterCustomCSS).
 		SetIDScanEnabled(settings.IDScanEnabled).
 		SetNextcloudEnabled(settings.NextcloudEnabled).
 		SetSteckbriefEnabled(settings.SteckbriefEnabled).

@@ -99,12 +99,12 @@ func ListItemsBackoffice(w http.ResponseWriter, r *http.Request) {
 
 // ListArchivedItems godoc
 //
-//		@Summary		List archived (deleted) items
-//		@Tags			Items
-//		@Produce		json
-//		@Success		200	{array}	database.Item
-//		@Security		KeycloakAuth
-//		@Router			/items/archived/ [get]
+//	@Summary		List archived (deleted) items
+//	@Tags			Items
+//	@Produce		json
+//	@Success		200	{array}	database.Item
+//	@Security		KeycloakAuth
+//	@Router			/items/archived/ [get]
 func ListArchivedItems(w http.ResponseWriter, r *http.Request) {
 	items, err := database.Db.ListArchivedItems()
 	if err != nil {
@@ -118,12 +118,12 @@ func ListArchivedItems(w http.ResponseWriter, r *http.Request) {
 
 // ListLicenseGroups godoc
 //
-//		@Summary		List distinct license groups from issue items
-//		@Tags			Items
-//		@Produce		json
-//		@Success		200	{array}	string
-//		@Security		KeycloakAuth
-//		@Router			/items/licensegroups/ [get]
+//	@Summary		List distinct license groups from issue items
+//	@Tags			Items
+//	@Produce		json
+//	@Success		200	{array}	string
+//	@Security		KeycloakAuth
+//	@Router			/items/licensegroups/ [get]
 func ListLicenseGroups(w http.ResponseWriter, r *http.Request) {
 	groups, err := database.Db.ListLicenseGroups()
 	if err != nil {
@@ -677,7 +677,7 @@ func UpdateItem(w http.ResponseWriter, r *http.Request) {
 // NotifyAbonementsOnlineIssue godoc
 //
 //	@Summary		Send an online issue to the abonnents
-//	@Description	Checks the issue in WordPress (when the WordPress invite is set up) and makes sure its Keycloak group exists, then grants the online issue's license group to every customer with an active abonement and queues a mail with the issue for each of them. Abonnents who already got a mail task for this issue are skipped, so sending again only reaches new abonnents. Granting and queueing happen in the background, the access first; the response contains the number of new recipients.
+//	@Description	Checks the issue in WordPress (when the WordPress invite is set up) and makes sure its Keycloak group exists, then grants the online issue's license group to every customer with an active abonement and queues a mail with the issue for each of them. Abonnents who already got a mail task for this issue are skipped, so sending again only reaches new abonnents. With NewsletterFreeIssueEnabled, confirmed newsletter subscribers who are no abonnents and had no free issue yet get the issue too, once. Granting and queueing happen in the background, the access first; the response contains the number of new recipients.
 //	@Tags			Items
 //	@Produce		json
 //	@Param			id	path		int	true	"Item ID"
@@ -747,6 +747,12 @@ func NotifyAbonementsOnlineIssue(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	freeIssueSubscribers, err := claimNewsletterFreeIssues(issue, allRecipients)
+	if err != nil {
+		// The subscribers claimed so far are still sent the issue below
+		log.Error("NotifyAbonementsOnlineIssue: failed to pick the newsletter subscribers for the free issue: ", err)
+	}
+
 	// Granting access and sending one mail per recipient easily take longer than the request
 	// may, so both happen in the background. Access comes first so the mailed link works.
 	issueImageURL := resolveIssueImageURL(r, issue.Image)
@@ -756,15 +762,22 @@ func NotifyAbonementsOnlineIssue(w http.ResponseWriter, r *http.Request) {
 			log.Error("NotifyAbonementsOnlineIssue: failed to grant the online issue to the abonnents: ", err)
 		}
 		sendOnlineIssueMails(issue, issueImageURL, recipients)
+		sendNewsletterFreeIssues(issue, licenseGroup, issueImageURL, freeIssueSubscribers)
 	}()
 
-	respond(w, nil, NotifyAbonementsResponse{Recipients: len(recipients), AlreadyMailed: len(allRecipients) - len(recipients)})
+	respond(w, nil, NotifyAbonementsResponse{
+		Recipients:           len(recipients),
+		AlreadyMailed:        len(allRecipients) - len(recipients),
+		NewsletterRecipients: len(freeIssueSubscribers),
+	})
 }
 
 // NotifyAbonementsResponse tells the backoffice how many abonnents get the mail
 type NotifyAbonementsResponse struct {
 	Recipients    int `json:"recipients"`
 	AlreadyMailed int `json:"alreadyMailed"`
+	// Newsletter subscribers who get the issue as their free one
+	NewsletterRecipients int `json:"newsletterRecipients"`
 }
 
 // activeAbonementRecipients returns the distinct mail addresses of all customers with an

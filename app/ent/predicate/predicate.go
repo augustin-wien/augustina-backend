@@ -45,6 +45,9 @@ type MailTask func(*sql.Selector)
 // MailTemplate is the predicate function for mailtemplate builders.
 type MailTemplate func(*sql.Selector)
 
+// NewsletterSubscriber is the predicate function for newslettersubscriber builders.
+type NewsletterSubscriber func(*sql.Selector)
+
 // Order is the predicate function for order builders.
 type Order func(*sql.Selector)
 

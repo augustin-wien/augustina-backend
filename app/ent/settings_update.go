@@ -630,6 +630,104 @@ func (_u *SettingsUpdate) SetNillableNewsletterEnabled(v *bool) *SettingsUpdate 
 	return _u
 }
 
+// SetNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field.
+func (_u *SettingsUpdate) SetNewsletterFreeIssueEnabled(v bool) *SettingsUpdate {
+	_u.mutation.SetNewsletterFreeIssueEnabled(v)
+	return _u
+}
+
+// SetNillableNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterFreeIssueEnabled(v *bool) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterFreeIssueEnabled(*v)
+	}
+	return _u
+}
+
+// SetNewsletterFormTitle sets the "NewsletterFormTitle" field.
+func (_u *SettingsUpdate) SetNewsletterFormTitle(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterFormTitle(v)
+	return _u
+}
+
+// SetNillableNewsletterFormTitle sets the "NewsletterFormTitle" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterFormTitle(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterFormTitle(*v)
+	}
+	return _u
+}
+
+// SetNewsletterFormIntro sets the "NewsletterFormIntro" field.
+func (_u *SettingsUpdate) SetNewsletterFormIntro(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterFormIntro(v)
+	return _u
+}
+
+// SetNillableNewsletterFormIntro sets the "NewsletterFormIntro" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterFormIntro(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterFormIntro(*v)
+	}
+	return _u
+}
+
+// SetNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field.
+func (_u *SettingsUpdate) SetNewsletterFreeIssueText(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterFreeIssueText(v)
+	return _u
+}
+
+// SetNillableNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterFreeIssueText(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterFreeIssueText(*v)
+	}
+	return _u
+}
+
+// SetNewsletterConsentText sets the "NewsletterConsentText" field.
+func (_u *SettingsUpdate) SetNewsletterConsentText(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterConsentText(v)
+	return _u
+}
+
+// SetNillableNewsletterConsentText sets the "NewsletterConsentText" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterConsentText(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterConsentText(*v)
+	}
+	return _u
+}
+
+// SetNewsletterSuccessText sets the "NewsletterSuccessText" field.
+func (_u *SettingsUpdate) SetNewsletterSuccessText(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterSuccessText(v)
+	return _u
+}
+
+// SetNillableNewsletterSuccessText sets the "NewsletterSuccessText" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterSuccessText(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterSuccessText(*v)
+	}
+	return _u
+}
+
+// SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
+func (_u *SettingsUpdate) SetNewsletterCustomCSS(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterCustomCSS(v)
+	return _u
+}
+
+// SetNillableNewsletterCustomCSS sets the "NewsletterCustomCSS" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterCustomCSS(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterCustomCSS(*v)
+	}
+	return _u
+}
+
 // SetIDScanEnabled sets the "IDScanEnabled" field.
 func (_u *SettingsUpdate) SetIDScanEnabled(v bool) *SettingsUpdate {
 	_u.mutation.SetIDScanEnabled(v)
@@ -998,6 +1096,27 @@ func (_u *SettingsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.NewsletterEnabled(); ok {
 		_spec.SetField(settings.FieldNewsletterEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.NewsletterFreeIssueEnabled(); ok {
+		_spec.SetField(settings.FieldNewsletterFreeIssueEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.NewsletterFormTitle(); ok {
+		_spec.SetField(settings.FieldNewsletterFormTitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterFormIntro(); ok {
+		_spec.SetField(settings.FieldNewsletterFormIntro, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterFreeIssueText(); ok {
+		_spec.SetField(settings.FieldNewsletterFreeIssueText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterConsentText(); ok {
+		_spec.SetField(settings.FieldNewsletterConsentText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterSuccessText(); ok {
+		_spec.SetField(settings.FieldNewsletterSuccessText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterCustomCSS(); ok {
+		_spec.SetField(settings.FieldNewsletterCustomCSS, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.IDScanEnabled(); ok {
 		_spec.SetField(settings.FieldIDScanEnabled, field.TypeBool, value)
@@ -1686,6 +1805,104 @@ func (_u *SettingsUpdateOne) SetNillableNewsletterEnabled(v *bool) *SettingsUpda
 	return _u
 }
 
+// SetNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field.
+func (_u *SettingsUpdateOne) SetNewsletterFreeIssueEnabled(v bool) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterFreeIssueEnabled(v)
+	return _u
+}
+
+// SetNillableNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterFreeIssueEnabled(v *bool) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterFreeIssueEnabled(*v)
+	}
+	return _u
+}
+
+// SetNewsletterFormTitle sets the "NewsletterFormTitle" field.
+func (_u *SettingsUpdateOne) SetNewsletterFormTitle(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterFormTitle(v)
+	return _u
+}
+
+// SetNillableNewsletterFormTitle sets the "NewsletterFormTitle" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterFormTitle(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterFormTitle(*v)
+	}
+	return _u
+}
+
+// SetNewsletterFormIntro sets the "NewsletterFormIntro" field.
+func (_u *SettingsUpdateOne) SetNewsletterFormIntro(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterFormIntro(v)
+	return _u
+}
+
+// SetNillableNewsletterFormIntro sets the "NewsletterFormIntro" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterFormIntro(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterFormIntro(*v)
+	}
+	return _u
+}
+
+// SetNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field.
+func (_u *SettingsUpdateOne) SetNewsletterFreeIssueText(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterFreeIssueText(v)
+	return _u
+}
+
+// SetNillableNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterFreeIssueText(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterFreeIssueText(*v)
+	}
+	return _u
+}
+
+// SetNewsletterConsentText sets the "NewsletterConsentText" field.
+func (_u *SettingsUpdateOne) SetNewsletterConsentText(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterConsentText(v)
+	return _u
+}
+
+// SetNillableNewsletterConsentText sets the "NewsletterConsentText" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterConsentText(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterConsentText(*v)
+	}
+	return _u
+}
+
+// SetNewsletterSuccessText sets the "NewsletterSuccessText" field.
+func (_u *SettingsUpdateOne) SetNewsletterSuccessText(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterSuccessText(v)
+	return _u
+}
+
+// SetNillableNewsletterSuccessText sets the "NewsletterSuccessText" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterSuccessText(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterSuccessText(*v)
+	}
+	return _u
+}
+
+// SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
+func (_u *SettingsUpdateOne) SetNewsletterCustomCSS(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterCustomCSS(v)
+	return _u
+}
+
+// SetNillableNewsletterCustomCSS sets the "NewsletterCustomCSS" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterCustomCSS(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterCustomCSS(*v)
+	}
+	return _u
+}
+
 // SetIDScanEnabled sets the "IDScanEnabled" field.
 func (_u *SettingsUpdateOne) SetIDScanEnabled(v bool) *SettingsUpdateOne {
 	_u.mutation.SetIDScanEnabled(v)
@@ -2084,6 +2301,27 @@ func (_u *SettingsUpdateOne) sqlSave(ctx context.Context) (_node *Settings, err 
 	}
 	if value, ok := _u.mutation.NewsletterEnabled(); ok {
 		_spec.SetField(settings.FieldNewsletterEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.NewsletterFreeIssueEnabled(); ok {
+		_spec.SetField(settings.FieldNewsletterFreeIssueEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.NewsletterFormTitle(); ok {
+		_spec.SetField(settings.FieldNewsletterFormTitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterFormIntro(); ok {
+		_spec.SetField(settings.FieldNewsletterFormIntro, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterFreeIssueText(); ok {
+		_spec.SetField(settings.FieldNewsletterFreeIssueText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterConsentText(); ok {
+		_spec.SetField(settings.FieldNewsletterConsentText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterSuccessText(); ok {
+		_spec.SetField(settings.FieldNewsletterSuccessText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterCustomCSS(); ok {
+		_spec.SetField(settings.FieldNewsletterCustomCSS, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.IDScanEnabled(); ok {
 		_spec.SetField(settings.FieldIDScanEnabled, field.TypeBool, value)

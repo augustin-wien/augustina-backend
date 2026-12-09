@@ -25,6 +25,7 @@ import (
 	"github.com/augustin-wien/augustina-backend/ent/location"
 	"github.com/augustin-wien/augustina-backend/ent/mailtask"
 	"github.com/augustin-wien/augustina-backend/ent/mailtemplate"
+	"github.com/augustin-wien/augustina-backend/ent/newslettersubscriber"
 	"github.com/augustin-wien/augustina-backend/ent/order"
 	"github.com/augustin-wien/augustina-backend/ent/orderentry"
 	"github.com/augustin-wien/augustina-backend/ent/payment"
@@ -92,26 +93,27 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			abonement.Table:        abonement.ValidColumn,
-			abonementvoucher.Table: abonementvoucher.ValidColumn,
-			account.Table:          account.ValidColumn,
-			blockedip.Table:        blockedip.ValidColumn,
-			campaign.Table:         campaign.ValidColumn,
-			comment.Table:          comment.ValidColumn,
-			customer.Table:         customer.ValidColumn,
-			dbsettings.Table:       dbsettings.ValidColumn,
-			externalpayment.Table:  externalpayment.ValidColumn,
-			item.Table:             item.ValidColumn,
-			location.Table:         location.ValidColumn,
-			mailtask.Table:         mailtask.ValidColumn,
-			mailtemplate.Table:     mailtemplate.ValidColumn,
-			order.Table:            order.ValidColumn,
-			orderentry.Table:       orderentry.ValidColumn,
-			pdf.Table:              pdf.ValidColumn,
-			pdfdownload.Table:      pdfdownload.ValidColumn,
-			payment.Table:          payment.ValidColumn,
-			settings.Table:         settings.ValidColumn,
-			vendor.Table:           vendor.ValidColumn,
+			abonement.Table:            abonement.ValidColumn,
+			abonementvoucher.Table:     abonementvoucher.ValidColumn,
+			account.Table:              account.ValidColumn,
+			blockedip.Table:            blockedip.ValidColumn,
+			campaign.Table:             campaign.ValidColumn,
+			comment.Table:              comment.ValidColumn,
+			customer.Table:             customer.ValidColumn,
+			dbsettings.Table:           dbsettings.ValidColumn,
+			externalpayment.Table:      externalpayment.ValidColumn,
+			item.Table:                 item.ValidColumn,
+			location.Table:             location.ValidColumn,
+			mailtask.Table:             mailtask.ValidColumn,
+			mailtemplate.Table:         mailtemplate.ValidColumn,
+			newslettersubscriber.Table: newslettersubscriber.ValidColumn,
+			order.Table:                order.ValidColumn,
+			orderentry.Table:           orderentry.ValidColumn,
+			pdf.Table:                  pdf.ValidColumn,
+			pdfdownload.Table:          pdfdownload.ValidColumn,
+			payment.Table:              payment.ValidColumn,
+			settings.Table:             settings.ValidColumn,
+			vendor.Table:               vendor.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

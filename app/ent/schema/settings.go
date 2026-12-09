@@ -148,10 +148,35 @@ func (Settings) Fields() []ent.Field {
 		field.String("FeedbackEmail").
 			StorageKey("feedbackemail").
 			Default(""),
-		// Offers a newsletter opt-in when a digital item or abonement is bought
+		// Offers the newsletter: the opt-in when a digital item or abonement is bought, the
+		// embeddable sign-up form and the unsubscribe page
 		field.Bool("NewsletterEnabled").
 			StorageKey("newsletterenabled").
 			Default(false),
+		// Confirmed newsletter subscribers get the next online issue sent to the abonnents for free, once
+		field.Bool("NewsletterFreeIssueEnabled").
+			StorageKey("newsletterfreeissueenabled").
+			Default(false),
+		// Texts of the newsletter sign-up form; empty falls back to the built-in translations
+		field.Text("NewsletterFormTitle").
+			StorageKey("newsletterformtitle").
+			Default(""),
+		field.Text("NewsletterFormIntro").
+			StorageKey("newsletterformintro").
+			Default(""),
+		field.Text("NewsletterFreeIssueText").
+			StorageKey("newsletterfreeissuetext").
+			Default(""),
+		field.Text("NewsletterConsentText").
+			StorageKey("newsletterconsenttext").
+			Default(""),
+		field.Text("NewsletterSuccessText").
+			StorageKey("newslettersuccesstext").
+			Default(""),
+		// Stylesheet added to the embeddable newsletter sign-up form
+		field.Text("NewsletterCustomCSS").
+			StorageKey("newslettercustomcss").
+			Default(""),
 		// Lets the backoffice look up vendors by scanning their ID card
 		field.Bool("IDScanEnabled").
 			StorageKey("idscanenabled").

@@ -561,6 +561,7 @@ func (db *Database) VerifyOrderAndCreatePayments(orderID int, transactionTypeID 
 	}
 
 	var voucherMails []voucherMail
+	var newsletterSignup *Customer
 	if !alreadyVerified && o.CustomerEmail.Valid && o.CustomerEmail.String != "" {
 
 		// We may have multiple order entries for the same order. To avoid
@@ -762,19 +763,10 @@ func (db *Database) VerifyOrderAndCreatePayments(orderID int, transactionTypeID 
 			}
 		}
 
-		// PDF purchases create no customer record of their own, so the
-		// opt-in needs one to be visible in the backoffice
 		if o.Newsletter {
-			if dbCustomer == nil {
-				dbCustomer, err = db.GetOrCreateCustomerByEmail(o.CustomerEmail.String, "")
-				if err != nil {
-					log.Error("VerifyOrderAndCreatePayments: failed to get/create customer for newsletter: ", orderID, err)
-				}
-			}
+			newsletterSignup = &Customer{Email: o.CustomerEmail.String}
 			if dbCustomer != nil {
-				if err = db.SubscribeCustomerToNewsletter(dbCustomer.ID); err != nil {
-					log.Error("VerifyOrderAndCreatePayments: failed to subscribe customer to newsletter: ", orderID, err)
-				}
+				newsletterSignup.FirstName, newsletterSignup.LastName = dbCustomer.FirstName, dbCustomer.LastName
 			}
 		}
 	}
@@ -802,6 +794,11 @@ func (db *Database) VerifyOrderAndCreatePayments(orderID int, transactionTypeID 
 	for _, m := range outgoing {
 		if _, err := db.QueueMail(m.mail, m.meta); err != nil {
 			log.Error("VerifyOrderAndCreatePayments: failed to queue mail: ", orderID, err)
+		}
+	}
+	if newsletterSignup != nil {
+		if err := db.SubscribeToNewsletter(newsletterSignup.Email, newsletterSignup.FirstName, newsletterSignup.LastName, NewsletterSourceCheckout); err != nil {
+			log.Error("VerifyOrderAndCreatePayments: failed to sign up for the newsletter: ", orderID, err)
 		}
 	}
 	return nil

@@ -594,6 +594,104 @@ func (_c *SettingsCreate) SetNillableNewsletterEnabled(v *bool) *SettingsCreate 
 	return _c
 }
 
+// SetNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field.
+func (_c *SettingsCreate) SetNewsletterFreeIssueEnabled(v bool) *SettingsCreate {
+	_c.mutation.SetNewsletterFreeIssueEnabled(v)
+	return _c
+}
+
+// SetNillableNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterFreeIssueEnabled(v *bool) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterFreeIssueEnabled(*v)
+	}
+	return _c
+}
+
+// SetNewsletterFormTitle sets the "NewsletterFormTitle" field.
+func (_c *SettingsCreate) SetNewsletterFormTitle(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterFormTitle(v)
+	return _c
+}
+
+// SetNillableNewsletterFormTitle sets the "NewsletterFormTitle" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterFormTitle(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterFormTitle(*v)
+	}
+	return _c
+}
+
+// SetNewsletterFormIntro sets the "NewsletterFormIntro" field.
+func (_c *SettingsCreate) SetNewsletterFormIntro(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterFormIntro(v)
+	return _c
+}
+
+// SetNillableNewsletterFormIntro sets the "NewsletterFormIntro" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterFormIntro(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterFormIntro(*v)
+	}
+	return _c
+}
+
+// SetNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field.
+func (_c *SettingsCreate) SetNewsletterFreeIssueText(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterFreeIssueText(v)
+	return _c
+}
+
+// SetNillableNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterFreeIssueText(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterFreeIssueText(*v)
+	}
+	return _c
+}
+
+// SetNewsletterConsentText sets the "NewsletterConsentText" field.
+func (_c *SettingsCreate) SetNewsletterConsentText(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterConsentText(v)
+	return _c
+}
+
+// SetNillableNewsletterConsentText sets the "NewsletterConsentText" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterConsentText(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterConsentText(*v)
+	}
+	return _c
+}
+
+// SetNewsletterSuccessText sets the "NewsletterSuccessText" field.
+func (_c *SettingsCreate) SetNewsletterSuccessText(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterSuccessText(v)
+	return _c
+}
+
+// SetNillableNewsletterSuccessText sets the "NewsletterSuccessText" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterSuccessText(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterSuccessText(*v)
+	}
+	return _c
+}
+
+// SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
+func (_c *SettingsCreate) SetNewsletterCustomCSS(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterCustomCSS(v)
+	return _c
+}
+
+// SetNillableNewsletterCustomCSS sets the "NewsletterCustomCSS" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterCustomCSS(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterCustomCSS(*v)
+	}
+	return _c
+}
+
 // SetIDScanEnabled sets the "IDScanEnabled" field.
 func (_c *SettingsCreate) SetIDScanEnabled(v bool) *SettingsCreate {
 	_c.mutation.SetIDScanEnabled(v)
@@ -986,6 +1084,34 @@ func (_c *SettingsCreate) defaults() {
 		v := settings.DefaultNewsletterEnabled
 		_c.mutation.SetNewsletterEnabled(v)
 	}
+	if _, ok := _c.mutation.NewsletterFreeIssueEnabled(); !ok {
+		v := settings.DefaultNewsletterFreeIssueEnabled
+		_c.mutation.SetNewsletterFreeIssueEnabled(v)
+	}
+	if _, ok := _c.mutation.NewsletterFormTitle(); !ok {
+		v := settings.DefaultNewsletterFormTitle
+		_c.mutation.SetNewsletterFormTitle(v)
+	}
+	if _, ok := _c.mutation.NewsletterFormIntro(); !ok {
+		v := settings.DefaultNewsletterFormIntro
+		_c.mutation.SetNewsletterFormIntro(v)
+	}
+	if _, ok := _c.mutation.NewsletterFreeIssueText(); !ok {
+		v := settings.DefaultNewsletterFreeIssueText
+		_c.mutation.SetNewsletterFreeIssueText(v)
+	}
+	if _, ok := _c.mutation.NewsletterConsentText(); !ok {
+		v := settings.DefaultNewsletterConsentText
+		_c.mutation.SetNewsletterConsentText(v)
+	}
+	if _, ok := _c.mutation.NewsletterSuccessText(); !ok {
+		v := settings.DefaultNewsletterSuccessText
+		_c.mutation.SetNewsletterSuccessText(v)
+	}
+	if _, ok := _c.mutation.NewsletterCustomCSS(); !ok {
+		v := settings.DefaultNewsletterCustomCSS
+		_c.mutation.SetNewsletterCustomCSS(v)
+	}
 	if _, ok := _c.mutation.IDScanEnabled(); !ok {
 		v := settings.DefaultIDScanEnabled
 		_c.mutation.SetIDScanEnabled(v)
@@ -1160,6 +1286,27 @@ func (_c *SettingsCreate) check() error {
 	}
 	if _, ok := _c.mutation.NewsletterEnabled(); !ok {
 		return &ValidationError{Name: "NewsletterEnabled", err: errors.New(`ent: missing required field "Settings.NewsletterEnabled"`)}
+	}
+	if _, ok := _c.mutation.NewsletterFreeIssueEnabled(); !ok {
+		return &ValidationError{Name: "NewsletterFreeIssueEnabled", err: errors.New(`ent: missing required field "Settings.NewsletterFreeIssueEnabled"`)}
+	}
+	if _, ok := _c.mutation.NewsletterFormTitle(); !ok {
+		return &ValidationError{Name: "NewsletterFormTitle", err: errors.New(`ent: missing required field "Settings.NewsletterFormTitle"`)}
+	}
+	if _, ok := _c.mutation.NewsletterFormIntro(); !ok {
+		return &ValidationError{Name: "NewsletterFormIntro", err: errors.New(`ent: missing required field "Settings.NewsletterFormIntro"`)}
+	}
+	if _, ok := _c.mutation.NewsletterFreeIssueText(); !ok {
+		return &ValidationError{Name: "NewsletterFreeIssueText", err: errors.New(`ent: missing required field "Settings.NewsletterFreeIssueText"`)}
+	}
+	if _, ok := _c.mutation.NewsletterConsentText(); !ok {
+		return &ValidationError{Name: "NewsletterConsentText", err: errors.New(`ent: missing required field "Settings.NewsletterConsentText"`)}
+	}
+	if _, ok := _c.mutation.NewsletterSuccessText(); !ok {
+		return &ValidationError{Name: "NewsletterSuccessText", err: errors.New(`ent: missing required field "Settings.NewsletterSuccessText"`)}
+	}
+	if _, ok := _c.mutation.NewsletterCustomCSS(); !ok {
+		return &ValidationError{Name: "NewsletterCustomCSS", err: errors.New(`ent: missing required field "Settings.NewsletterCustomCSS"`)}
 	}
 	if _, ok := _c.mutation.IDScanEnabled(); !ok {
 		return &ValidationError{Name: "IDScanEnabled", err: errors.New(`ent: missing required field "Settings.IDScanEnabled"`)}
@@ -1397,6 +1544,34 @@ func (_c *SettingsCreate) createSpec() (*Settings, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.NewsletterEnabled(); ok {
 		_spec.SetField(settings.FieldNewsletterEnabled, field.TypeBool, value)
 		_node.NewsletterEnabled = value
+	}
+	if value, ok := _c.mutation.NewsletterFreeIssueEnabled(); ok {
+		_spec.SetField(settings.FieldNewsletterFreeIssueEnabled, field.TypeBool, value)
+		_node.NewsletterFreeIssueEnabled = value
+	}
+	if value, ok := _c.mutation.NewsletterFormTitle(); ok {
+		_spec.SetField(settings.FieldNewsletterFormTitle, field.TypeString, value)
+		_node.NewsletterFormTitle = value
+	}
+	if value, ok := _c.mutation.NewsletterFormIntro(); ok {
+		_spec.SetField(settings.FieldNewsletterFormIntro, field.TypeString, value)
+		_node.NewsletterFormIntro = value
+	}
+	if value, ok := _c.mutation.NewsletterFreeIssueText(); ok {
+		_spec.SetField(settings.FieldNewsletterFreeIssueText, field.TypeString, value)
+		_node.NewsletterFreeIssueText = value
+	}
+	if value, ok := _c.mutation.NewsletterConsentText(); ok {
+		_spec.SetField(settings.FieldNewsletterConsentText, field.TypeString, value)
+		_node.NewsletterConsentText = value
+	}
+	if value, ok := _c.mutation.NewsletterSuccessText(); ok {
+		_spec.SetField(settings.FieldNewsletterSuccessText, field.TypeString, value)
+		_node.NewsletterSuccessText = value
+	}
+	if value, ok := _c.mutation.NewsletterCustomCSS(); ok {
+		_spec.SetField(settings.FieldNewsletterCustomCSS, field.TypeString, value)
+		_node.NewsletterCustomCSS = value
 	}
 	if value, ok := _c.mutation.IDScanEnabled(); ok {
 		_spec.SetField(settings.FieldIDScanEnabled, field.TypeBool, value)
