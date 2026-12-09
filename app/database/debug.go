@@ -3,8 +3,12 @@ package database
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
+	"io"
+	"net"
+	"syscall"
 	"time"
 
 	"entgo.io/ent/dialect"
@@ -89,6 +93,9 @@ func logQuery(ctx context.Context, op, query string, args any, duration time.Dur
 	if isConstraintViolation(err) {
 		// Rejected input, e.g. a taken name; the caller decides whether that is an error
 		logger.Warnw(msg, "op", op, "duration", duration, "error", err)
+	} else if isConnectionError(err) {
+		// The caller reports an outage; a single query without a connection is not one
+		logger.Warnw(msg, "op", op, "duration", duration, "error", err)
 	} else if err != nil {
 		logger.Errorw(msg, "op", op, "duration", duration, "error", err)
 	} else {
@@ -101,4 +108,16 @@ func logQuery(ctx context.Context, op, query string, args any, duration time.Dur
 func isConstraintViolation(err error) bool {
 	var pqErr *pq.Error
 	return errors.As(err, &pqErr) && pqErr.Code.Class() == "23"
+}
+
+// isConnectionError reports whether err means the database could not be reached or
+// dropped the connection, as opposed to a failing query
+func isConnectionError(err error) bool {
+	var opErr *net.OpError
+	return errors.As(err, &opErr) ||
+		errors.Is(err, driver.ErrBadConn) ||
+		errors.Is(err, io.EOF) ||
+		errors.Is(err, io.ErrUnexpectedEOF) ||
+		errors.Is(err, syscall.ECONNRESET) ||
+		errors.Is(err, syscall.ECONNREFUSED)
 }
