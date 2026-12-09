@@ -199,6 +199,7 @@ func GetRouter() (r *chi.Mux) {
 				r.Put("/css/", updateCSS)
 				r.Post("/wordpress-invite/test/", testWordPressInvite)
 				r.Post("/nextcloud/test/", testNextcloud)
+				r.Get("/system/health/", getSystemHealth)
 			})
 		})
 
