@@ -171,6 +171,7 @@ func hasDuplicitValues(m map[int]int) bool {
 func ListUnverifiedOrders(w http.ResponseWriter, r *http.Request) {
 	orders, err := database.Db.GetUnverifiedOrders()
 	if err != nil {
+		log.Error("ListUnverifiedOrders: ", err)
 		utils.ErrorJSON(w, err, http.StatusBadRequest)
 		return
 	}

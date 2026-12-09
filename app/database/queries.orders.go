@@ -115,7 +115,6 @@ func (db *Database) GetUnverifiedOrders() (orders []Order, err error) {
 		All(context.Background())
 
 	if err != nil {
-		log.Error("GetUnverifiedOrders: ", err)
 		return nil, err
 	}
 
