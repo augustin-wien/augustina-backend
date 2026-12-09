@@ -31,6 +31,7 @@ func TestUpdateSettingsRejectsInvalidImages(t *testing.T) {
 		"Logo":             "logo.jpg",
 		"Favicon":          "favicon",
 		"QRCodeLogoImgUrl": "qr.gif",
+		"NewsletterLogo":   "newsletter.svg",
 	} {
 		t.Run(field, func(t *testing.T) {
 			body := new(bytes.Buffer)
@@ -89,6 +90,51 @@ func TestUpdateSettingsLogoThumbnail(t *testing.T) {
 	path := upload([]byte("not an image"))
 	require.NotContains(t, path, hex.EncodeToString(sum[:4]))
 	require.NoFileExists(t, thumb)
+}
+
+// TestUpdateSettingsNewsletterLogo checks that the newsletter logo is set by an upload only,
+// shows in the public settings and can be removed
+func TestUpdateSettingsNewsletterLogo(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+	require.NoError(t, database.Db.InitEmptyTestDb())
+	t.Cleanup(func() { _ = os.Remove(filepath.Join("img", "newsletter-logo.png")) })
+
+	put := func(build func(w *multipart.Writer)) string {
+		body := new(bytes.Buffer)
+		w := multipart.NewWriter(body)
+		build(w)
+		require.NoError(t, w.Close())
+		utils.TestRequestMultiPartWithAuth(t, r, "PUT", "/api/settings/", body, w.FormDataContentType(), 200, adminUserToken)
+		settings, err := database.Db.GetSettings()
+		require.NoError(t, err)
+		return settings.NewsletterLogo
+	}
+
+	require.Empty(t, put(func(w *multipart.Writer) { require.NoError(t, w.WriteField("MaxOrderAmount", "5000")) }), "no logo by default")
+
+	var logo bytes.Buffer
+	require.NoError(t, png.Encode(&logo, image.NewNRGBA(image.Rect(0, 0, 40, 10))))
+	sum := sha256.Sum256(logo.Bytes())
+	uploaded := put(func(w *multipart.Writer) {
+		f, err := w.CreateFormFile("NewsletterLogo", "newsletter.png")
+		require.NoError(t, err)
+		_, err = f.Write(logo.Bytes())
+		require.NoError(t, err)
+	})
+	require.Equal(t, "/img/newsletter-logo.png?v="+hex.EncodeToString(sum[:4]), uploaded)
+	require.FileExists(t, filepath.Join("img", "newsletter-logo.png"))
+
+	res := utils.TestRequest(t, r, "GET", "/api/settings/", nil, 200)
+	var public struct{ Settings PublicSettings }
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &public))
+	require.Equal(t, uploaded, public.Settings.NewsletterLogo)
+
+	require.Equal(t, uploaded, put(func(w *multipart.Writer) {
+		require.NoError(t, w.WriteField("NewsletterLogo", "https://example.com/other.png"))
+	}), "a text value does not point the logo elsewhere")
+
+	require.Empty(t, put(func(w *multipart.Writer) { require.NoError(t, w.WriteField("NewsletterLogo", "")) }), "an empty value removes the logo")
 }
 
 func mustOpen(t *testing.T, name string) *os.File {

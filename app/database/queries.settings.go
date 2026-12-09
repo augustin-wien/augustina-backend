@@ -163,6 +163,7 @@ func (db *Database) UpdateSettings(settings *ent.Settings) (err error) {
 		SetNewsletterConsentText(settings.NewsletterConsentText).
 		SetNewsletterSuccessText(settings.NewsletterSuccessText).
 		SetNewsletterCustomCSS(settings.NewsletterCustomCSS).
+		SetNewsletterLogo(settings.NewsletterLogo).
 		SetIDScanEnabled(settings.IDScanEnabled).
 		SetNextcloudEnabled(settings.NextcloudEnabled).
 		SetSteckbriefEnabled(settings.SteckbriefEnabled).

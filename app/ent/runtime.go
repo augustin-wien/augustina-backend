@@ -581,56 +581,60 @@ func init() {
 	settingsDescNewsletterSuccessText := settingsFields[47].Descriptor()
 	// settings.DefaultNewsletterSuccessText holds the default value on creation for the NewsletterSuccessText field.
 	settings.DefaultNewsletterSuccessText = settingsDescNewsletterSuccessText.Default.(string)
+	// settingsDescNewsletterLogo is the schema descriptor for NewsletterLogo field.
+	settingsDescNewsletterLogo := settingsFields[48].Descriptor()
+	// settings.DefaultNewsletterLogo holds the default value on creation for the NewsletterLogo field.
+	settings.DefaultNewsletterLogo = settingsDescNewsletterLogo.Default.(string)
 	// settingsDescNewsletterCustomCSS is the schema descriptor for NewsletterCustomCSS field.
-	settingsDescNewsletterCustomCSS := settingsFields[48].Descriptor()
+	settingsDescNewsletterCustomCSS := settingsFields[49].Descriptor()
 	// settings.DefaultNewsletterCustomCSS holds the default value on creation for the NewsletterCustomCSS field.
 	settings.DefaultNewsletterCustomCSS = settingsDescNewsletterCustomCSS.Default.(string)
 	// settingsDescIDScanEnabled is the schema descriptor for IDScanEnabled field.
-	settingsDescIDScanEnabled := settingsFields[49].Descriptor()
+	settingsDescIDScanEnabled := settingsFields[50].Descriptor()
 	// settings.DefaultIDScanEnabled holds the default value on creation for the IDScanEnabled field.
 	settings.DefaultIDScanEnabled = settingsDescIDScanEnabled.Default.(bool)
 	// settingsDescNextcloudEnabled is the schema descriptor for NextcloudEnabled field.
-	settingsDescNextcloudEnabled := settingsFields[50].Descriptor()
+	settingsDescNextcloudEnabled := settingsFields[51].Descriptor()
 	// settings.DefaultNextcloudEnabled holds the default value on creation for the NextcloudEnabled field.
 	settings.DefaultNextcloudEnabled = settingsDescNextcloudEnabled.Default.(bool)
 	// settingsDescSteckbriefEnabled is the schema descriptor for SteckbriefEnabled field.
-	settingsDescSteckbriefEnabled := settingsFields[51].Descriptor()
+	settingsDescSteckbriefEnabled := settingsFields[52].Descriptor()
 	// settings.DefaultSteckbriefEnabled holds the default value on creation for the SteckbriefEnabled field.
 	settings.DefaultSteckbriefEnabled = settingsDescSteckbriefEnabled.Default.(bool)
 	// settingsDescNextcloudURL is the schema descriptor for NextcloudURL field.
-	settingsDescNextcloudURL := settingsFields[52].Descriptor()
+	settingsDescNextcloudURL := settingsFields[53].Descriptor()
 	// settings.DefaultNextcloudURL holds the default value on creation for the NextcloudURL field.
 	settings.DefaultNextcloudURL = settingsDescNextcloudURL.Default.(string)
 	// settingsDescNextcloudPublicURL is the schema descriptor for NextcloudPublicURL field.
-	settingsDescNextcloudPublicURL := settingsFields[53].Descriptor()
+	settingsDescNextcloudPublicURL := settingsFields[54].Descriptor()
 	// settings.DefaultNextcloudPublicURL holds the default value on creation for the NextcloudPublicURL field.
 	settings.DefaultNextcloudPublicURL = settingsDescNextcloudPublicURL.Default.(string)
 	// settingsDescNextcloudUsername is the schema descriptor for NextcloudUsername field.
-	settingsDescNextcloudUsername := settingsFields[54].Descriptor()
+	settingsDescNextcloudUsername := settingsFields[55].Descriptor()
 	// settings.DefaultNextcloudUsername holds the default value on creation for the NextcloudUsername field.
 	settings.DefaultNextcloudUsername = settingsDescNextcloudUsername.Default.(string)
 	// settingsDescNextcloudAppPassword is the schema descriptor for NextcloudAppPassword field.
-	settingsDescNextcloudAppPassword := settingsFields[55].Descriptor()
+	settingsDescNextcloudAppPassword := settingsFields[56].Descriptor()
 	// settings.DefaultNextcloudAppPassword holds the default value on creation for the NextcloudAppPassword field.
 	settings.DefaultNextcloudAppPassword = settingsDescNextcloudAppPassword.Default.(string)
 	// settingsDescNextcloudVendorRoot is the schema descriptor for NextcloudVendorRoot field.
-	settingsDescNextcloudVendorRoot := settingsFields[56].Descriptor()
+	settingsDescNextcloudVendorRoot := settingsFields[57].Descriptor()
 	// settings.DefaultNextcloudVendorRoot holds the default value on creation for the NextcloudVendorRoot field.
 	settings.DefaultNextcloudVendorRoot = settingsDescNextcloudVendorRoot.Default.(string)
 	// settingsDescOdooWebhookURL is the schema descriptor for OdooWebhookURL field.
-	settingsDescOdooWebhookURL := settingsFields[57].Descriptor()
+	settingsDescOdooWebhookURL := settingsFields[58].Descriptor()
 	// settings.DefaultOdooWebhookURL holds the default value on creation for the OdooWebhookURL field.
 	settings.DefaultOdooWebhookURL = settingsDescOdooWebhookURL.Default.(string)
 	// settingsDescOdooWebhookToken is the schema descriptor for OdooWebhookToken field.
-	settingsDescOdooWebhookToken := settingsFields[58].Descriptor()
+	settingsDescOdooWebhookToken := settingsFields[59].Descriptor()
 	// settings.DefaultOdooWebhookToken holds the default value on creation for the OdooWebhookToken field.
 	settings.DefaultOdooWebhookToken = settingsDescOdooWebhookToken.Default.(string)
 	// settingsDescOdooDBFilter is the schema descriptor for OdooDBFilter field.
-	settingsDescOdooDBFilter := settingsFields[59].Descriptor()
+	settingsDescOdooDBFilter := settingsFields[60].Descriptor()
 	// settings.DefaultOdooDBFilter holds the default value on creation for the OdooDBFilter field.
 	settings.DefaultOdooDBFilter = settingsDescOdooDBFilter.Default.(string)
 	// settingsDescAccountingReportEmail is the schema descriptor for AccountingReportEmail field.
-	settingsDescAccountingReportEmail := settingsFields[60].Descriptor()
+	settingsDescAccountingReportEmail := settingsFields[61].Descriptor()
 	// settings.DefaultAccountingReportEmail holds the default value on creation for the AccountingReportEmail field.
 	settings.DefaultAccountingReportEmail = settingsDescAccountingReportEmail.Default.(string)
 	// settingsDescID is the schema descriptor for id field.

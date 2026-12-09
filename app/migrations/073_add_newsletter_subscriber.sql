@@ -40,7 +40,8 @@ ALTER TABLE settings
     ADD COLUMN IF NOT EXISTS newsletterfreeissuetext TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS newsletterconsenttext TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS newslettersuccesstext TEXT NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS newslettercustomcss TEXT NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS newslettercustomcss TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS newsletterlogo VARCHAR NOT NULL DEFAULT '';
 
 INSERT INTO mail_templates (name, subject, body, created_at, updated_at)
 VALUES (
@@ -50,7 +51,7 @@ VALUES (
 <p>Vielen Dank f&uuml;r deine Anmeldung zu unserem Newsletter. Bitte best&auml;tige sie mit einem Klick auf diesen Link:</p>
 <p><a href="{{ "{{" }}.ConfirmURL{{ "}}" }}">Anmeldung best&auml;tigen</a></p>
 <p>Der Link ist 14 Tage g&uuml;ltig. Wenn du dich nicht angemeldet hast, kannst du diese Mail ignorieren &ndash; ohne Best&auml;tigung bekommst du keinen Newsletter.</p>
-<p>Viele Gr&uuml;&szlig;e<br/>Dein Augustin-Team</p>',
+<p>Viele Gr&uuml;&szlig;e<br/>Dein <em>Augustin</em>-Team</p>',
     now(),
     now()
 )
@@ -64,7 +65,7 @@ VALUES (
 <p>Als Dankesch&ouml;n f&uuml;r deine Newsletter-Anmeldung schenken wir dir die aktuelle Online-Ausgabe: <strong>{{ "{{" }}.IssueName{{ "}}" }}</strong></p>
 {{ "{{" }}if .ImageURL{{ "}}" }}<p><img src="{{ "{{" }}.ImageURL{{ "}}" }}" alt="{{ "{{" }}.IssueName{{ "}}" }}" style="max-width:100%;height:auto;"></p>{{ "{{" }}end{{ "}}" }}
 <p><a href="{{ "{{" }}.URL{{ "}}" }}">Jetzt lesen</a></p>
-<p>Viele Gr&uuml;&szlig;e<br/>Dein Augustin-Team</p>
+<p>Viele Gr&uuml;&szlig;e<br/>Dein <em>Augustin</em>-Team</p>
 <p style="font-size:small">Du willst keinen Newsletter mehr? <a href="{{ "{{" }}.UnsubscribeURL{{ "}}" }}">Hier abmelden</a></p>',
     now(),
     now()

@@ -144,6 +144,7 @@ type PublicSettings struct {
 	NewsletterConsentText      string
 	NewsletterSuccessText      string
 	NewsletterCustomCSS        string
+	NewsletterLogo             string
 	IDScanEnabled              bool
 	NextcloudEnabled           bool
 	SteckbriefEnabled          bool
@@ -203,6 +204,7 @@ func toPublicSettings(s *ent.Settings) PublicSettings {
 		NewsletterConsentText:      s.NewsletterConsentText,
 		NewsletterSuccessText:      s.NewsletterSuccessText,
 		NewsletterCustomCSS:        s.NewsletterCustomCSS,
+		NewsletterLogo:             s.NewsletterLogo,
 		IDScanEnabled:              s.IDScanEnabled,
 		NextcloudEnabled:           s.NextcloudEnabled,
 		SteckbriefEnabled:          s.SteckbriefEnabled,
@@ -279,6 +281,8 @@ const (
 	ImagetypeLogo    Imagetype = "Logo"
 	ImagetypeFavicon Imagetype = "Favicon"
 	ImagetypeQrCode  Imagetype = "QRCodeLogoImgUrl"
+
+	ImagetypeNewsletterLogo Imagetype = "NewsletterLogo"
 )
 
 func updateSettingsImg(r *http.Request, fileType Imagetype) (path string, err error) {
@@ -314,6 +318,8 @@ func updateSettingsImg(r *http.Request, fileType Imagetype) (path string, err er
 		path = "/img/favicon.png"
 	case ImagetypeQrCode:
 		path = "/img/qrcode.png"
+	case ImagetypeNewsletterLogo:
+		path = "/img/newsletter-logo.png"
 	}
 	dir, err := os.Getwd()
 	if err != nil {
@@ -497,6 +503,11 @@ func updateSettings(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			fieldsClean[key] = css
+		case "NewsletterLogo":
+			// Only an upload sets the logo; the text value can just remove it
+			if value[0] == "" {
+				fieldsClean[key] = ""
+			}
 		case "WordPressInviteTTL":
 			fieldsClean[key], err = strconv.Atoi(value[0])
 			if err != nil {
@@ -588,6 +599,15 @@ func updateSettings(w http.ResponseWriter, r *http.Request) {
 	if qrcodePath != "" {
 		settings.QRCodeLogoImgUrl = qrcodePath
 		log.Info("updateSettings: settings.QRCodeLogoImgUrl is ", settings.QRCodeLogoImgUrl)
+	}
+
+	newsletterLogoPath, err := updateSettingsImg(r, ImagetypeNewsletterLogo)
+	if err != nil {
+		utils.ErrorJSON(w, err, http.StatusBadRequest)
+		return
+	}
+	if newsletterLogoPath != "" {
+		settings.NewsletterLogo = newsletterLogoPath
 	}
 
 	// Save settings to database

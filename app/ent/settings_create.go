@@ -678,6 +678,20 @@ func (_c *SettingsCreate) SetNillableNewsletterSuccessText(v *string) *SettingsC
 	return _c
 }
 
+// SetNewsletterLogo sets the "NewsletterLogo" field.
+func (_c *SettingsCreate) SetNewsletterLogo(v string) *SettingsCreate {
+	_c.mutation.SetNewsletterLogo(v)
+	return _c
+}
+
+// SetNillableNewsletterLogo sets the "NewsletterLogo" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillableNewsletterLogo(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetNewsletterLogo(*v)
+	}
+	return _c
+}
+
 // SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
 func (_c *SettingsCreate) SetNewsletterCustomCSS(v string) *SettingsCreate {
 	_c.mutation.SetNewsletterCustomCSS(v)
@@ -1108,6 +1122,10 @@ func (_c *SettingsCreate) defaults() {
 		v := settings.DefaultNewsletterSuccessText
 		_c.mutation.SetNewsletterSuccessText(v)
 	}
+	if _, ok := _c.mutation.NewsletterLogo(); !ok {
+		v := settings.DefaultNewsletterLogo
+		_c.mutation.SetNewsletterLogo(v)
+	}
 	if _, ok := _c.mutation.NewsletterCustomCSS(); !ok {
 		v := settings.DefaultNewsletterCustomCSS
 		_c.mutation.SetNewsletterCustomCSS(v)
@@ -1304,6 +1322,9 @@ func (_c *SettingsCreate) check() error {
 	}
 	if _, ok := _c.mutation.NewsletterSuccessText(); !ok {
 		return &ValidationError{Name: "NewsletterSuccessText", err: errors.New(`ent: missing required field "Settings.NewsletterSuccessText"`)}
+	}
+	if _, ok := _c.mutation.NewsletterLogo(); !ok {
+		return &ValidationError{Name: "NewsletterLogo", err: errors.New(`ent: missing required field "Settings.NewsletterLogo"`)}
 	}
 	if _, ok := _c.mutation.NewsletterCustomCSS(); !ok {
 		return &ValidationError{Name: "NewsletterCustomCSS", err: errors.New(`ent: missing required field "Settings.NewsletterCustomCSS"`)}
@@ -1568,6 +1589,10 @@ func (_c *SettingsCreate) createSpec() (*Settings, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.NewsletterSuccessText(); ok {
 		_spec.SetField(settings.FieldNewsletterSuccessText, field.TypeString, value)
 		_node.NewsletterSuccessText = value
+	}
+	if value, ok := _c.mutation.NewsletterLogo(); ok {
+		_spec.SetField(settings.FieldNewsletterLogo, field.TypeString, value)
+		_node.NewsletterLogo = value
 	}
 	if value, ok := _c.mutation.NewsletterCustomCSS(); ok {
 		_spec.SetField(settings.FieldNewsletterCustomCSS, field.TypeString, value)

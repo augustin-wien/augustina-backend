@@ -17798,6 +17798,7 @@ type SettingsMutation struct {
 	_NewsletterFreeIssueText    *string
 	_NewsletterConsentText      *string
 	_NewsletterSuccessText      *string
+	_NewsletterLogo             *string
 	_NewsletterCustomCSS        *string
 	_IDScanEnabled              *bool
 	_NextcloudEnabled           *bool
@@ -19695,6 +19696,42 @@ func (m *SettingsMutation) ResetNewsletterSuccessText() {
 	m._NewsletterSuccessText = nil
 }
 
+// SetNewsletterLogo sets the "NewsletterLogo" field.
+func (m *SettingsMutation) SetNewsletterLogo(s string) {
+	m._NewsletterLogo = &s
+}
+
+// NewsletterLogo returns the value of the "NewsletterLogo" field in the mutation.
+func (m *SettingsMutation) NewsletterLogo() (r string, exists bool) {
+	v := m._NewsletterLogo
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterLogo returns the old "NewsletterLogo" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterLogo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterLogo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterLogo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterLogo: %w", err)
+	}
+	return oldValue.NewsletterLogo, nil
+}
+
+// ResetNewsletterLogo resets all changes to the "NewsletterLogo" field.
+func (m *SettingsMutation) ResetNewsletterLogo() {
+	m._NewsletterLogo = nil
+}
+
 // SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
 func (m *SettingsMutation) SetNewsletterCustomCSS(s string) {
 	m._NewsletterCustomCSS = &s
@@ -20236,7 +20273,7 @@ func (m *SettingsMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SettingsMutation) Fields() []string {
-	fields := make([]string, 0, 60)
+	fields := make([]string, 0, 61)
 	if m._AGBUrl != nil {
 		fields = append(fields, settings.FieldAGBUrl)
 	}
@@ -20377,6 +20414,9 @@ func (m *SettingsMutation) Fields() []string {
 	}
 	if m._NewsletterSuccessText != nil {
 		fields = append(fields, settings.FieldNewsletterSuccessText)
+	}
+	if m._NewsletterLogo != nil {
+		fields = append(fields, settings.FieldNewsletterLogo)
 	}
 	if m._NewsletterCustomCSS != nil {
 		fields = append(fields, settings.FieldNewsletterCustomCSS)
@@ -20519,6 +20559,8 @@ func (m *SettingsMutation) Field(name string) (ent.Value, bool) {
 		return m.NewsletterConsentText()
 	case settings.FieldNewsletterSuccessText:
 		return m.NewsletterSuccessText()
+	case settings.FieldNewsletterLogo:
+		return m.NewsletterLogo()
 	case settings.FieldNewsletterCustomCSS:
 		return m.NewsletterCustomCSS()
 	case settings.FieldIDScanEnabled:
@@ -20648,6 +20690,8 @@ func (m *SettingsMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldNewsletterConsentText(ctx)
 	case settings.FieldNewsletterSuccessText:
 		return m.OldNewsletterSuccessText(ctx)
+	case settings.FieldNewsletterLogo:
+		return m.OldNewsletterLogo(ctx)
 	case settings.FieldNewsletterCustomCSS:
 		return m.OldNewsletterCustomCSS(ctx)
 	case settings.FieldIDScanEnabled:
@@ -21012,6 +21056,13 @@ func (m *SettingsMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetNewsletterSuccessText(v)
 		return nil
+	case settings.FieldNewsletterLogo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterLogo(v)
+		return nil
 	case settings.FieldNewsletterCustomCSS:
 		v, ok := value.(string)
 		if !ok {
@@ -21343,6 +21394,9 @@ func (m *SettingsMutation) ResetField(name string) error {
 		return nil
 	case settings.FieldNewsletterSuccessText:
 		m.ResetNewsletterSuccessText()
+		return nil
+	case settings.FieldNewsletterLogo:
+		m.ResetNewsletterLogo()
 		return nil
 	case settings.FieldNewsletterCustomCSS:
 		m.ResetNewsletterCustomCSS()

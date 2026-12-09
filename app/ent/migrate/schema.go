@@ -550,6 +550,7 @@ var (
 		{Name: "newsletterfreeissuetext", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "newsletterconsenttext", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "newslettersuccesstext", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "newsletterlogo", Type: field.TypeString, Default: ""},
 		{Name: "newslettercustomcss", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "idscanenabled", Type: field.TypeBool, Default: false},
 		{Name: "nextcloudenabled", Type: field.TypeBool, Default: false},
@@ -573,7 +574,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "settings_item_MainItem",
-				Columns:    []*schema.Column{SettingsColumns[61]},
+				Columns:    []*schema.Column{SettingsColumns[62]},
 				RefColumns: []*schema.Column{ItemColumns[0]},
 				OnDelete:   schema.SetNull,
 			},

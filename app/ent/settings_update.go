@@ -714,6 +714,20 @@ func (_u *SettingsUpdate) SetNillableNewsletterSuccessText(v *string) *SettingsU
 	return _u
 }
 
+// SetNewsletterLogo sets the "NewsletterLogo" field.
+func (_u *SettingsUpdate) SetNewsletterLogo(v string) *SettingsUpdate {
+	_u.mutation.SetNewsletterLogo(v)
+	return _u
+}
+
+// SetNillableNewsletterLogo sets the "NewsletterLogo" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillableNewsletterLogo(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetNewsletterLogo(*v)
+	}
+	return _u
+}
+
 // SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
 func (_u *SettingsUpdate) SetNewsletterCustomCSS(v string) *SettingsUpdate {
 	_u.mutation.SetNewsletterCustomCSS(v)
@@ -1114,6 +1128,9 @@ func (_u *SettingsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.NewsletterSuccessText(); ok {
 		_spec.SetField(settings.FieldNewsletterSuccessText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterLogo(); ok {
+		_spec.SetField(settings.FieldNewsletterLogo, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.NewsletterCustomCSS(); ok {
 		_spec.SetField(settings.FieldNewsletterCustomCSS, field.TypeString, value)
@@ -1889,6 +1906,20 @@ func (_u *SettingsUpdateOne) SetNillableNewsletterSuccessText(v *string) *Settin
 	return _u
 }
 
+// SetNewsletterLogo sets the "NewsletterLogo" field.
+func (_u *SettingsUpdateOne) SetNewsletterLogo(v string) *SettingsUpdateOne {
+	_u.mutation.SetNewsletterLogo(v)
+	return _u
+}
+
+// SetNillableNewsletterLogo sets the "NewsletterLogo" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillableNewsletterLogo(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetNewsletterLogo(*v)
+	}
+	return _u
+}
+
 // SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
 func (_u *SettingsUpdateOne) SetNewsletterCustomCSS(v string) *SettingsUpdateOne {
 	_u.mutation.SetNewsletterCustomCSS(v)
@@ -2319,6 +2350,9 @@ func (_u *SettingsUpdateOne) sqlSave(ctx context.Context) (_node *Settings, err 
 	}
 	if value, ok := _u.mutation.NewsletterSuccessText(); ok {
 		_spec.SetField(settings.FieldNewsletterSuccessText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NewsletterLogo(); ok {
+		_spec.SetField(settings.FieldNewsletterLogo, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.NewsletterCustomCSS(); ok {
 		_spec.SetField(settings.FieldNewsletterCustomCSS, field.TypeString, value)

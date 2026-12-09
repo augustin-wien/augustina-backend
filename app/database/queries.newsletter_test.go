@@ -227,7 +227,7 @@ func TestListAndDeleteNewsletterSubscribers(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, all.Subscribers, 3)
 	require.Equal(t, map[string]int{NewsletterPending: 1, NewsletterConfirmed: 1, NewsletterUnsubscribed: 1}, all.Counts)
-	require.Equal(t, "cora@example.com", all.Subscribers[0].Email, "newest first")
+	require.Equal(t, "cora@example.com", all.Subscribers[0].Email, "most recently changed first")
 	require.Equal(t, NewsletterUnsubscribeURL(newsletterSubscriber(t, "cora@example.com").Token), all.Subscribers[0].UnsubscribeURL)
 
 	confirmed, err := Db.ListNewsletterSubscribers(NewsletterSubscriberFilter{Status: NewsletterConfirmed})
@@ -240,6 +240,11 @@ func TestListAndDeleteNewsletterSubscribers(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, found.Subscribers, 1)
 	require.Equal(t, "anna@example.com", found.Subscribers[0].Email)
+
+	require.NoError(t, Db.UnsubscribeNewsletterByEmail("anna@example.com"))
+	recent, err := Db.ListNewsletterSubscribers(NewsletterSubscriberFilter{})
+	require.NoError(t, err)
+	require.Equal(t, "anna@example.com", recent.Subscribers[0].Email, "an unsubscription moves the address to the top")
 
 	require.NoError(t, Db.DeleteNewsletterSubscriber(found.Subscribers[0].ID))
 	require.True(t, ent.IsNotFound(Db.DeleteNewsletterSubscriber(found.Subscribers[0].ID)))

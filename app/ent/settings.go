@@ -111,6 +111,8 @@ type Settings struct {
 	NewsletterConsentText string `json:"NewsletterConsentText"`
 	// NewsletterSuccessText holds the value of the "NewsletterSuccessText" field.
 	NewsletterSuccessText string `json:"NewsletterSuccessText"`
+	// NewsletterLogo holds the value of the "NewsletterLogo" field.
+	NewsletterLogo string `json:"NewsletterLogo"`
 	// NewsletterCustomCSS holds the value of the "NewsletterCustomCSS" field.
 	NewsletterCustomCSS string `json:"NewsletterCustomCSS"`
 	// IDScanEnabled holds the value of the "IDScanEnabled" field.
@@ -175,7 +177,7 @@ func (*Settings) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case settings.FieldID, settings.FieldMaxOrderAmount, settings.FieldWordPressInviteTTL:
 			values[i] = new(sql.NullInt64)
-		case settings.FieldAGBUrl, settings.FieldColor, settings.FieldFontColor, settings.FieldLogo, settings.FieldVendorNotFoundHelpUrl, settings.FieldMaintainanceModeHelpUrl, settings.FieldVendorEmailPostfix, settings.FieldNewspaperName, settings.FieldQRCodeUrl, settings.FieldQRCodeLogoImgUrl, settings.FieldFavicon, settings.FieldQRCodeSettings, settings.FieldDigitalItemsUrl, settings.FieldAbonementUrl, settings.FieldWordPressInviteURL, settings.FieldWordPressInviteAPIKey, settings.FieldPrivacyPolicyUrl, settings.FieldMatomoUrl, settings.FieldMatomoSiteId, settings.FieldOnlinePaperUrl, settings.FieldMailSenderName, settings.FieldFeedbackEmail, settings.FieldNewsletterFormTitle, settings.FieldNewsletterFormIntro, settings.FieldNewsletterFreeIssueText, settings.FieldNewsletterConsentText, settings.FieldNewsletterSuccessText, settings.FieldNewsletterCustomCSS, settings.FieldNextcloudURL, settings.FieldNextcloudPublicURL, settings.FieldNextcloudUsername, settings.FieldNextcloudAppPassword, settings.FieldNextcloudVendorRoot, settings.FieldOdooWebhookURL, settings.FieldOdooWebhookToken, settings.FieldOdooDBFilter, settings.FieldAccountingReportEmail:
+		case settings.FieldAGBUrl, settings.FieldColor, settings.FieldFontColor, settings.FieldLogo, settings.FieldVendorNotFoundHelpUrl, settings.FieldMaintainanceModeHelpUrl, settings.FieldVendorEmailPostfix, settings.FieldNewspaperName, settings.FieldQRCodeUrl, settings.FieldQRCodeLogoImgUrl, settings.FieldFavicon, settings.FieldQRCodeSettings, settings.FieldDigitalItemsUrl, settings.FieldAbonementUrl, settings.FieldWordPressInviteURL, settings.FieldWordPressInviteAPIKey, settings.FieldPrivacyPolicyUrl, settings.FieldMatomoUrl, settings.FieldMatomoSiteId, settings.FieldOnlinePaperUrl, settings.FieldMailSenderName, settings.FieldFeedbackEmail, settings.FieldNewsletterFormTitle, settings.FieldNewsletterFormIntro, settings.FieldNewsletterFreeIssueText, settings.FieldNewsletterConsentText, settings.FieldNewsletterSuccessText, settings.FieldNewsletterLogo, settings.FieldNewsletterCustomCSS, settings.FieldNextcloudURL, settings.FieldNextcloudPublicURL, settings.FieldNextcloudUsername, settings.FieldNextcloudAppPassword, settings.FieldNextcloudVendorRoot, settings.FieldOdooWebhookURL, settings.FieldOdooWebhookToken, settings.FieldOdooDBFilter, settings.FieldAccountingReportEmail:
 			values[i] = new(sql.NullString)
 		case settings.ForeignKeys[0]: // mainitem
 			values[i] = new(sql.NullInt64)
@@ -482,6 +484,12 @@ func (_m *Settings) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.NewsletterSuccessText = value.String
 			}
+		case settings.FieldNewsletterLogo:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterLogo", values[i])
+			} else if value.Valid {
+				_m.NewsletterLogo = value.String
+			}
 		case settings.FieldNewsletterCustomCSS:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field NewsletterCustomCSS", values[i])
@@ -748,6 +756,9 @@ func (_m *Settings) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("NewsletterSuccessText=")
 	builder.WriteString(_m.NewsletterSuccessText)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterLogo=")
+	builder.WriteString(_m.NewsletterLogo)
 	builder.WriteString(", ")
 	builder.WriteString("NewsletterCustomCSS=")
 	builder.WriteString(_m.NewsletterCustomCSS)

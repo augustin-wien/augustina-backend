@@ -106,6 +106,8 @@ const (
 	FieldNewsletterConsentText = "newsletterconsenttext"
 	// FieldNewsletterSuccessText holds the string denoting the newslettersuccesstext field in the database.
 	FieldNewsletterSuccessText = "newslettersuccesstext"
+	// FieldNewsletterLogo holds the string denoting the newsletterlogo field in the database.
+	FieldNewsletterLogo = "newsletterlogo"
 	// FieldNewsletterCustomCSS holds the string denoting the newslettercustomcss field in the database.
 	FieldNewsletterCustomCSS = "newslettercustomcss"
 	// FieldIDScanEnabled holds the string denoting the idscanenabled field in the database.
@@ -195,6 +197,7 @@ var Columns = []string{
 	FieldNewsletterFreeIssueText,
 	FieldNewsletterConsentText,
 	FieldNewsletterSuccessText,
+	FieldNewsletterLogo,
 	FieldNewsletterCustomCSS,
 	FieldIDScanEnabled,
 	FieldNextcloudEnabled,
@@ -326,6 +329,8 @@ var (
 	DefaultNewsletterConsentText string
 	// DefaultNewsletterSuccessText holds the default value on creation for the "NewsletterSuccessText" field.
 	DefaultNewsletterSuccessText string
+	// DefaultNewsletterLogo holds the default value on creation for the "NewsletterLogo" field.
+	DefaultNewsletterLogo string
 	// DefaultNewsletterCustomCSS holds the default value on creation for the "NewsletterCustomCSS" field.
 	DefaultNewsletterCustomCSS string
 	// DefaultIDScanEnabled holds the default value on creation for the "IDScanEnabled" field.
@@ -597,6 +602,11 @@ func ByNewsletterConsentText(opts ...sql.OrderTermOption) OrderOption {
 // ByNewsletterSuccessText orders the results by the NewsletterSuccessText field.
 func ByNewsletterSuccessText(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNewsletterSuccessText, opts...).ToFunc()
+}
+
+// ByNewsletterLogo orders the results by the NewsletterLogo field.
+func ByNewsletterLogo(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNewsletterLogo, opts...).ToFunc()
 }
 
 // ByNewsletterCustomCSS orders the results by the NewsletterCustomCSS field.

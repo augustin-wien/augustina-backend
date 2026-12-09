@@ -354,7 +354,7 @@ func (db *Database) UnsubscribeNewsletterByID(id int) error {
 	return db.unsubscribe(ctx, sub)
 }
 
-// ListNewsletterSubscribers returns the subscribers, newest first, and the number per status
+// ListNewsletterSubscribers returns the subscribers, most recently changed first, and the number per status
 func (db *Database) ListNewsletterSubscribers(f NewsletterSubscriberFilter) (NewsletterSubscriberList, error) {
 	ctx := context.Background()
 	list := NewsletterSubscriberList{Subscribers: []NewsletterSubscriber{}, Counts: map[string]int{
@@ -386,7 +386,7 @@ func (db *Database) ListNewsletterSubscribers(f NewsletterSubscriberFilter) (New
 			entsubscriber.LastnameContainsFold(s),
 		))
 	}
-	subs, err := q.Order(ent.Desc(entsubscriber.FieldRequestedAt), ent.Desc(entsubscriber.FieldID)).All(ctx)
+	subs, err := q.Order(ent.Desc(entsubscriber.FieldUpdatedAt), ent.Desc(entsubscriber.FieldID)).All(ctx)
 	if err != nil {
 		return list, err
 	}

@@ -173,6 +173,10 @@ func (Settings) Fields() []ent.Field {
 		field.Text("NewsletterSuccessText").
 			StorageKey("newslettersuccesstext").
 			Default(""),
+		// Logo shown above the newsletter sign-up form; empty shows none
+		field.String("NewsletterLogo").
+			StorageKey("newsletterlogo").
+			Default(""),
 		// Stylesheet added to the embeddable newsletter sign-up form
 		field.Text("NewsletterCustomCSS").
 			StorageKey("newslettercustomcss").
