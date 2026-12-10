@@ -27,7 +27,7 @@ var checkMailServer = mailer.Check
 // getSystemHealth godoc
 //
 //	@Summary 		Check the connected services
-//	@Description	Checks Keycloak (connection, service account roles, roles and groups), the WordPress integration and the mail server, without changing anything or sending mails
+//	@Description	Checks Keycloak (connection, service account roles, roles and groups), the WordPress integration if its module is on (an invite URL is set) and the mail server, without changing anything or sending mails
 //	@Tags			Settings
 //	@Produce		json
 //	@Success		200 {object} health.Report
@@ -39,7 +39,10 @@ func getSystemHealth(w http.ResponseWriter, r *http.Request) {
 
 	report := health.NewReport()
 	report.Add(keycloak.KeycloakClient.Health(licenseGroups, licenseGroupsErr))
-	report.Add(wordPressHealth(settings, settingsErr, licenseGroups, licenseGroupsErr))
+	// Without readable settings it is unknown whether the module is on, so the error is shown
+	if settingsErr != nil || settings.WordPressInviteURL != "" {
+		report.Add(wordPressHealth(settings, settingsErr, licenseGroups, licenseGroupsErr))
+	}
 	report.Add(mailServerHealth())
 
 	if report.Status != health.OK {
@@ -68,18 +71,13 @@ func wordPressHealth(settings *ent.Settings, settingsErr error, licenseGroups []
 	}
 
 	inviteURL, apiKey := settings.WordPressInviteURL, settings.WordPressInviteAPIKey
-	if inviteURL == "" || apiKey == "" {
-		c := health.Check{ID: "config", Title: "Einstellungen", Status: health.OK,
-			Message: "Die WordPress-Integration ist nicht eingerichtet (API-URL und API-Schlüssel unter Module)."}
-		if len(licenseGroups) > 0 {
-			c.Status = health.Warning
-			c.Message = "Die WordPress-Integration ist nicht eingerichtet, obwohl es digitale Ausgaben gibt: Käufer*innen erhalten keinen Login-Link zur Onlineausgabe. API-URL und API-Schlüssel unter Module eintragen."
-		}
-		s.Add(c)
-		return s
-	}
 	if u, err := url.Parse(inviteURL); err == nil {
 		s.Summary = u.Scheme + "://" + u.Host + u.Path
+	}
+	if apiKey == "" {
+		s.Add(health.Check{ID: "config", Title: "Einstellungen", Status: health.Error,
+			Message: "Das WordPress-Modul ist aktiv, aber es ist kein API-Schlüssel eingetragen. Ohne ihn erhalten Käufer*innen keinen Login-Link zur Onlineausgabe."})
+		return s
 	}
 
 	if _, err := wordpress.LookupIssue(inviteURL, apiKey, wordPressHealthIssue); err != nil {

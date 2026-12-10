@@ -121,14 +121,11 @@ func TestWordPressHealthAllOK(t *testing.T) {
 	require.Contains(t, sectionCheck(t, s, "online-paper").Message, "ist erreichbar")
 }
 
-func TestWordPressHealthNotConfigured(t *testing.T) {
-	s := wordPressHealth(&ent.Settings{}, nil, nil, nil)
-	require.Equal(t, health.OK, s.Status)
-	require.Contains(t, sectionCheck(t, s, "config").Message, "nicht eingerichtet")
-
-	s = wordPressHealth(&ent.Settings{WordPressInviteURL: "https://wp.example.com"}, nil, []string{"digital_edition"}, nil)
-	require.Equal(t, health.Warning, s.Status)
-	require.Contains(t, sectionCheck(t, s, "config").Message, "keinen Login-Link")
+func TestWordPressHealthWithoutAPIKey(t *testing.T) {
+	s := wordPressHealth(&ent.Settings{WordPressInviteURL: "https://wp.example.com/wp-json/augustin/v1/shop/create-invite"}, nil, nil, nil)
+	require.Equal(t, health.Error, s.Status)
+	require.Equal(t, "https://wp.example.com/wp-json/augustin/v1/shop/create-invite", s.Summary)
+	require.Contains(t, sectionCheck(t, s, "config").Message, "kein API-Schlüssel")
 	require.Len(t, s.Checks, 1)
 }
 
@@ -289,6 +286,15 @@ func TestSystemHealth(t *testing.T) {
 	require.Contains(t, sectionCheck(t, wp, "issues").Details, "health_check_unknown_group: gibt es in WordPress nicht")
 
 	require.Equal(t, health.OK, reportSection(t, report, "mail").Status)
+
+	// Switching the module off empties the invite URL; WordPress is then not checked
+	settings.WordPressInviteURL = ""
+	require.NoError(t, database.Db.UpdateSettings(settings))
+	report = getSystemHealthReport(t)
+	require.Len(t, report.Sections, 2)
+	for _, s := range report.Sections {
+		require.NotEqual(t, "wordpress", s.ID)
+	}
 }
 
 func TestSystemHealthAccess(t *testing.T) {
