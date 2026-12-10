@@ -13,7 +13,7 @@
     "requiredActions" : [ ],
     "realmRoles" : [ "default-roles-augustin", "openid" ],
     "clientRoles" : {
-      "realm-management" : [ "realm-admin", "manage-realm", "manage-users", "query-users", "query-groups", "view-realm", "view-users" ],
+      "realm-management" : [ "manage-users", "view-users", "query-users", "query-groups", "view-realm", "view-clients" ],
       "GoClient" : [ "uma_protection", "go-admin", "go-vendor", "go-customer" ],
       "account" : [ "manage-account", "manage-account-links", "manage-consent", "view-profile", "view-groups", "delete-account" ]
     },

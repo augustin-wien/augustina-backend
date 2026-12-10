@@ -13,10 +13,12 @@ import (
 )
 
 // fakeSMTP is a minimal SMTP server that advertises authMech (none if empty)
-// and rejects the command named by failAt.
+// and rejects the command named by failAt. With startTLS it offers STARTTLS,
+// but cannot complete it.
 type fakeSMTP struct {
 	authMech string
 	failAt   string
+	startTLS bool
 }
 
 func (f fakeSMTP) serve(conn net.Conn) {
@@ -43,12 +45,17 @@ func (f fakeSMTP) serve(conn net.Conn) {
 		cmd := strings.ToUpper(strings.TrimSpace(line))
 		switch {
 		case strings.HasPrefix(cmd, "EHLO"), strings.HasPrefix(cmd, "HELO"):
-			if f.authMech != "" {
+			if f.startTLS {
+				reply("250-localhost")
+				reply("250 STARTTLS")
+			} else if f.authMech != "" {
 				reply("250-localhost")
 				reply("250 AUTH " + f.authMech)
 			} else {
 				reply("250 localhost")
 			}
+		case cmd == "STARTTLS":
+			reply("454 TLS not available")
 		case strings.HasPrefix(cmd, "AUTH LOGIN"):
 			if f.failAt == "AUTH" {
 				reply("535 authentication failed")
