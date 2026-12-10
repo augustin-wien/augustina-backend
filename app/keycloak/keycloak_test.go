@@ -61,11 +61,8 @@ func TestKeycloak(t *testing.T) {
 		keycloak.KeycloakClient.DeleteUser("testuser@example.com")
 
 	}()
-	role_name := "testrole"
-	err = keycloak.KeycloakClient.CreateRole(role_name)
-	if err != nil {
-		t.Error("TestKeycloak: Create role failed:", err)
-	}
+	// A role of the realm import: the service account may assign roles, but not create them
+	role_name := "magazin-1"
 	role, err := keycloak.KeycloakClient.GetRole(role_name)
 	if err != nil {
 		t.Error("TestKeycloak: Get role failed:", err)
@@ -109,11 +106,6 @@ func TestKeycloak(t *testing.T) {
 	err = keycloak.KeycloakClient.DeleteUser(*user.Email)
 	if err != nil {
 		t.Error("TestKeycloak: Delete user failed:", err)
-	}
-
-	err = keycloak.KeycloakClient.DeleteRole(role_name)
-	if err != nil {
-		t.Error("TestKeycloak: Delete role failed:", err)
 	}
 
 	// Create Group
