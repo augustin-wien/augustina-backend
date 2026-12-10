@@ -55,8 +55,6 @@ func TestKeycloakErrorsArePassedOn(t *testing.T) {
 
 	cases := map[string]func() error{
 		"GetRole":                      func() error { return errOf(k.GetRole("admin")) },
-		"CreateRole":                   func() error { return k.CreateRole("x") },
-		"DeleteRole":                   func() error { return k.DeleteRole("x") },
 		"AssignRole":                   func() error { return k.AssignRole("user", "x") },
 		"UnassignRole":                 func() error { return k.UnassignRole("user", "x") },
 		"AssignGroup":                  func() error { return k.AssignGroup("user", "vendors") },

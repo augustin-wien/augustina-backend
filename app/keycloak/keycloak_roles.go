@@ -24,21 +24,6 @@ func (k *Keycloak) GetRole(name string) (*gocloak.Role, error) {
 	return k.Client.GetRealmRole(k.Context, k.adminAccessToken(), k.Realm, name)
 }
 
-// CreateRole function creates a role given by name
-func (k *Keycloak) CreateRole(name string) error {
-	var role = gocloak.Role{
-		Name: &name,
-	}
-	_, err := k.Client.CreateRealmRole(k.Context, k.adminAccessToken(), k.Realm, role)
-	return err
-}
-
-// DeleteRole function deletes a role given by name
-func (k *Keycloak) DeleteRole(name string) error {
-	k.checkAdminToken()
-	return k.Client.DeleteRealmRole(k.Context, k.adminAccessToken(), k.Realm, name)
-}
-
 // AssignRole function assigns a role to a user by userID
 func (k *Keycloak) AssignRole(userID string, roleName string) error {
 	k.checkAdminToken()
