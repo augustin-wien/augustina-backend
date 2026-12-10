@@ -258,7 +258,7 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 			return sweepRequest{method: "GET", path: "/api/newsletter/captcha/"}
 		}},
 		{"newsletter subscribe", 200, func(t *testing.T, _ int) sweepRequest {
-			body, _ := json.Marshal(newsletterSubscribeRequest{Email: fmt.Sprintf("sweep-nl-%d@example.com", sweepSeq.Add(1)), Captcha: solvedCaptcha(t)})
+			body, _ := json.Marshal(newsletterSubscribeRequest{Email: fmt.Sprintf("sweep-nl-%d@example.com", sweepSeq.Add(1)), FirstName: "Sweep", LastName: "Test", Captcha: solvedCaptcha(t)})
 			return sweepRequest{method: "POST", path: "/api/newsletter/subscribe/", body: string(body)}
 		}},
 		{"newsletter confirm", 200, func(t *testing.T, _ int) sweepRequest {
