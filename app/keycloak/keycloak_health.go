@@ -13,23 +13,11 @@ import (
 	"github.com/augustin-wien/augustina-backend/health"
 )
 
-type adminRole struct {
-	name    string
-	purpose string
-}
-
 // requiredAdminRoles are the realm-management roles the service account needs for the backend
-var requiredAdminRoles = []adminRole{
-	{"manage-users", "Benutzer anlegen und ändern, Gruppen anlegen und zuweisen, Aktions-Mails senden"},
-	{"view-users", "Benutzer, ihre Rollen und Gruppen lesen (Anmeldung im Backend)"},
-	{"query-users", "Benutzer nach E-Mail suchen"},
-	{"query-groups", "Gruppen suchen"},
-}
+var requiredAdminRoles = []string{"manage-users", "view-users", "query-users", "query-groups"}
 
 // optionalAdminRoles are only needed for the checks on this page
-var optionalAdminRoles = []adminRole{
-	{"view-realm", "Realm-Rollen und E-Mail-Einstellungen des Realms für diese Prüfung lesen"},
-}
+var optionalAdminRoles = []string{"view-realm"}
 
 // excessAdminRoles give the service account more than the backend needs
 var excessAdminRoles = []string{
@@ -46,21 +34,21 @@ func (k *Keycloak) Health(licenseGroups []string, licenseGroupsErr error) health
 		fmt.Sprintf("%s · Realm „%s“ · Client „%s“", k.hostname, k.Realm, k.ClientID))
 	if k.Client == nil {
 		report.Add(health.Check{ID: "connection", Title: "Verbindung", Status: health.Error,
-			Message: "Der Keycloak-Client ist nicht initialisiert. KEYCLOAK_HOST, KEYCLOAK_REALM, KEYCLOAK_CLIENT_ID und KEYCLOAK_CLIENT_SECRET prüfen."})
+			Message: "Client nicht initialisiert, KEYCLOAK_* prüfen."})
 		return report
 	}
 
 	token, err := k.LoginClient()
 	if err != nil {
-		msg := "Der Service-Account kann sich nicht anmelden: " + err.Error()
+		msg := "Anmeldung fehlgeschlagen: " + err.Error()
 		if isUnreachable(err) {
-			msg = "Keycloak ist nicht erreichbar: " + err.Error()
+			msg = "Nicht erreichbar: " + err.Error()
 		}
-		report.Add(health.Check{ID: "connection", Title: "Verbindung und Anmeldung", Status: health.Error, Message: msg})
+		report.Add(health.Check{ID: "connection", Title: "Anmeldung", Status: health.Error, Message: msg})
 		return report
 	}
-	report.Add(health.Check{ID: "connection", Title: "Verbindung und Anmeldung", Status: health.OK,
-		Message: fmt.Sprintf("Der Service-Account „%s“ hat sich angemeldet, das Token ist %d Sekunden gültig.", k.ClientID, token.ExpiresIn)})
+	report.Add(health.Check{ID: "connection", Title: "Anmeldung", Status: health.OK,
+		Message: fmt.Sprintf("Service-Account „%s“ angemeldet.", k.ClientID)})
 
 	report.Add(checkServiceAccountRoles(token.AccessToken))
 
@@ -103,24 +91,24 @@ func checkServiceAccountRoles(accessToken string) health.Check {
 	roles, ok, err := tokenClientRoles(accessToken, "realm-management")
 	if err != nil {
 		c.Status = health.Warning
-		c.Message = "Die Rollen des Service-Accounts sind nicht lesbar (" + err.Error() + "). Die folgenden Prüfungen zeigen, was der Service-Account tatsächlich darf."
+		c.Message = "Rollen nicht lesbar: " + err.Error()
 		return c
 	}
 	if !ok {
 		c.Status = health.Warning
-		c.Message = "Das Token enthält keine Client-Rollen (Client-Scope „roles“ fehlt). Die folgenden Prüfungen zeigen, was der Service-Account tatsächlich darf."
+		c.Message = "Token enthält keine Client-Rollen."
 		return c
 	}
 
 	var missing, missingOptional, excess []string
 	for _, r := range requiredAdminRoles {
-		if !slices.Contains(roles, r.name) {
-			missing = append(missing, r.name+": "+r.purpose)
+		if !slices.Contains(roles, r) {
+			missing = append(missing, r)
 		}
 	}
 	for _, r := range optionalAdminRoles {
-		if !slices.Contains(roles, r.name) {
-			missingOptional = append(missingOptional, r.name+": "+r.purpose)
+		if !slices.Contains(roles, r) {
+			missingOptional = append(missingOptional, r)
 		}
 	}
 	for _, r := range excessAdminRoles {
@@ -132,21 +120,18 @@ func checkServiceAccountRoles(accessToken string) health.Check {
 	switch {
 	case len(missing) > 0:
 		c.Status = health.Error
-		c.Message = "Dem Service-Account fehlen Rollen des Clients „realm-management“:"
+		c.Message = "Fehlende Rollen (realm-management):"
 		c.Details = append(missing, missingOptional...)
 	case len(missingOptional) > 0:
 		c.Status = health.Warning
-		c.Message = "Der Service-Account hat alle Rollen für den Betrieb, für diese Prüfung fehlt:"
+		c.Message = "Für diese Seite fehlt:"
 		c.Details = missingOptional
 	case len(excess) > 0:
 		c.Status = health.Warning
-		c.Message = "Der Service-Account hat alle nötigen Rollen, aber auch mehr Rechte als das Backend braucht. Diese Rollen können entfernt werden:"
+		c.Message = "Mehr Rechte als nötig:"
 		c.Details = excess
 	default:
-		c.Message = "Der Service-Account hat alle nötigen Rollen."
-	}
-	if c.Status == health.OK {
-		c.Details = []string{"Rollen: " + strings.Join(roles, ", ")}
+		c.Message = "Alle nötigen Rollen vorhanden."
 	}
 	return c
 }
@@ -157,18 +142,18 @@ func describeAPIError(err error, role string) string {
 	if errors.As(err, &apiErr) {
 		switch apiErr.Code {
 		case http.StatusForbidden:
-			return fmt.Sprintf("Keycloak verweigert den Zugriff (403). Dem Service-Account fehlt die Rolle „%s“.", role)
+			return fmt.Sprintf("Zugriff verweigert, Rolle „%s“ fehlt.", role)
 		case http.StatusUnauthorized:
-			return "Keycloak lehnt das Token des Service-Accounts ab (401)."
+			return "Token abgelehnt (401)."
 		case 0:
-			return "Keycloak ist nicht erreichbar: " + err.Error()
+			return "Nicht erreichbar: " + err.Error()
 		}
 	}
 	return err.Error()
 }
 
 func (k *Keycloak) checkUsersReadable() health.Check {
-	c := health.Check{ID: "users", Title: "Benutzer lesen", Status: health.OK}
+	c := health.Check{ID: "users", Title: "Benutzer", Status: health.OK}
 	one := 1
 	if _, err := k.Client.GetUsers(k.Context, k.adminAccessToken(), k.Realm, gocloak.GetUsersParams{Max: &one}); err != nil {
 		c.Status = health.Error
@@ -177,19 +162,19 @@ func (k *Keycloak) checkUsersReadable() health.Check {
 	}
 	count, err := k.Client.GetUserCount(k.Context, k.adminAccessToken(), k.Realm, gocloak.GetUsersParams{})
 	if err != nil {
-		c.Message = "Benutzer können gelesen werden."
+		c.Message = "Lesbar."
 		return c
 	}
-	c.Message = fmt.Sprintf("Benutzer können gelesen werden (%d Benutzer im Realm).", count)
+	c.Message = fmt.Sprintf("%d Benutzer.", count)
 	return c
 }
 
 func (k *Keycloak) checkRealmRoles() health.Check {
-	c := health.Check{ID: "realm-roles", Title: "Realm-Rollen für das Backoffice", Status: health.OK}
+	c := health.Check{ID: "realm-roles", Title: "Realm-Rollen", Status: health.OK}
 	roles, err := k.Client.GetRealmRoles(k.Context, k.adminAccessToken(), k.Realm, gocloak.GetRoleParams{})
 	if err != nil {
 		c.Status = health.Warning
-		c.Message = "Die Realm-Rollen können nicht geprüft werden: " + describeAPIError(err, "view-realm")
+		c.Message = "Nicht prüfbar: " + describeAPIError(err, "view-realm")
 		return c
 	}
 	names := make([]string, 0, len(roles))
@@ -206,13 +191,13 @@ func (k *Keycloak) checkRealmRoles() health.Check {
 	}
 	switch len(missing) {
 	case 0:
-		c.Message = "Die Rollen „admin“ und „backoffice“ für den Zugang zum Backoffice existieren."
+		c.Message = "„admin“ und „backoffice“ vorhanden."
 	case 1:
 		c.Status = health.Warning
-		c.Message = "Die Rolle „" + missing[0] + "“ fehlt. Das Backoffice ist nur mit der anderen Rolle zugänglich."
+		c.Message = "„" + missing[0] + "“ fehlt."
 	default:
 		c.Status = health.Error
-		c.Message = "Die Rollen „admin“ und „backoffice“ fehlen. Ohne eine davon kommt niemand ins Backoffice."
+		c.Message = "„admin“ und „backoffice“ fehlen."
 	}
 	return c
 }
@@ -239,28 +224,27 @@ func (k *Keycloak) checkGroups() health.Check {
 	}
 	if len(missing) > 0 {
 		c.Status = health.Error
-		c.Message = "Diese Gruppen fehlen. Das Backend legt sie beim Start an; fehlen sie trotzdem, darf der Service-Account keine Gruppen anlegen (manage-users):"
+		c.Message = "Fehlen:"
 		c.Details = missing
 		return c
 	}
-	c.Message = "Alle Gruppen existieren."
-	c.Details = paths
+	c.Message = "Alle vorhanden."
 	return c
 }
 
 func (k *Keycloak) checkLicenseGroups(licenseGroups []string, readErr error) health.Check {
-	c := health.Check{ID: "license-groups", Title: "Lizenzgruppen der Ausgaben", Status: health.OK}
+	c := health.Check{ID: "license-groups", Title: "Lizenzgruppen", Status: health.OK}
 	if readErr != nil {
 		c.Status = health.Error
-		c.Message = "Die Lizenzgruppen der Ausgaben können nicht aus der Datenbank gelesen werden: " + readErr.Error()
+		c.Message = "Nicht aus der Datenbank lesbar: " + readErr.Error()
 		return c
 	}
 	if len(licenseGroups) == 0 {
-		c.Message = "Keine Ausgabe hat eine Lizenzgruppe."
+		c.Message = "Keine."
 		return c
 	}
 	parent := "/" + k.CustomerGroup + "/" + k.NewspaperGroup + "/"
-	var missing, present []string
+	var missing []string
 	for _, lg := range licenseGroups {
 		id, err := k.groupIDByPath(parent + lg)
 		if err != nil {
@@ -270,27 +254,24 @@ func (k *Keycloak) checkLicenseGroups(licenseGroups []string, readErr error) hea
 		}
 		if id == "" {
 			missing = append(missing, parent+lg)
-		} else {
-			present = append(present, parent+lg)
 		}
 	}
 	if len(missing) > 0 {
 		c.Status = health.Warning
-		c.Message = "Diese Lizenzgruppen gibt es in Keycloak noch nicht. Sie werden beim ersten Kauf angelegt; ist der Name falsch geschrieben, erhalten Kund*innen keinen Zugang:"
+		c.Message = "Fehlen in Keycloak:"
 		c.Details = missing
 		return c
 	}
-	c.Message = "Alle Lizenzgruppen existieren."
-	c.Details = present
+	c.Message = "Alle vorhanden."
 	return c
 }
 
 func (k *Keycloak) checkSMTP() health.Check {
-	c := health.Check{ID: "smtp", Title: "E-Mail-Versand von Keycloak", Status: health.OK}
+	c := health.Check{ID: "smtp", Title: "Mailversand von Keycloak", Status: health.OK}
 	realm, err := k.Client.GetRealm(k.Context, k.adminAccessToken(), k.Realm)
 	if err != nil {
 		c.Status = health.Warning
-		c.Message = "Die E-Mail-Einstellungen können nicht geprüft werden: " + describeAPIError(err, "view-realm")
+		c.Message = "Nicht prüfbar: " + describeAPIError(err, "view-realm")
 		return c
 	}
 	var smtp map[string]string
@@ -299,9 +280,9 @@ func (k *Keycloak) checkSMTP() health.Check {
 	}
 	if smtp["host"] == "" || smtp["from"] == "" {
 		c.Status = health.Error
-		c.Message = "Im Realm ist kein SMTP-Server mit Absender eingetragen. Mails zum Zurücksetzen des Passworts und zur Bestätigung der E-Mail-Adresse können nicht gesendet werden."
+		c.Message = "Kein SMTP-Server mit Absender im Realm."
 		return c
 	}
-	c.Message = fmt.Sprintf("Keycloak sendet Mails über %s als %s.", smtp["host"], smtp["from"])
+	c.Message = fmt.Sprintf("%s, Absender %s", smtp["host"], smtp["from"])
 	return c
 }

@@ -138,15 +138,15 @@ func TestHealthAllOK(t *testing.T) {
 	}
 	require.Contains(t, checkByID(t, r, "users").Message, "42 Benutzer")
 	require.Contains(t, checkByID(t, r, "smtp").Message, "mail.example.com")
-	require.Equal(t, []string{"Rollen: manage-users, view-users, query-users, query-groups, view-realm"}, checkByID(t, r, "service-account-roles").Details)
-	require.Equal(t, []string{"/customer/newspapers/digital_edition"}, checkByID(t, r, "license-groups").Details)
+	require.Empty(t, checkByID(t, r, "service-account-roles").Details)
+	require.Empty(t, checkByID(t, r, "license-groups").Details)
 }
 
 func TestHealthWithoutClient(t *testing.T) {
 	r := (&Keycloak{Realm: "augustin"}).Health(nil, nil)
 	require.Equal(t, health.Error, r.Status)
 	require.Len(t, r.Checks, 1)
-	require.Contains(t, r.Checks[0].Message, "KEYCLOAK_CLIENT_SECRET")
+	require.Contains(t, r.Checks[0].Message, "KEYCLOAK_*")
 }
 
 func TestHealthLoginFails(t *testing.T) {
@@ -156,7 +156,7 @@ func TestHealthLoginFails(t *testing.T) {
 
 	require.Equal(t, health.Error, r.Status)
 	require.Len(t, r.Checks, 1, "nothing else is checked without a login")
-	require.Contains(t, r.Checks[0].Message, "kann sich nicht anmelden")
+	require.Contains(t, r.Checks[0].Message, "Anmeldung fehlgeschlagen")
 	require.Zero(t, h.userRequests)
 }
 
@@ -166,7 +166,7 @@ func TestHealthKeycloakUnreachable(t *testing.T) {
 	r := k.Health(nil, nil)
 
 	require.Equal(t, health.Error, r.Status)
-	require.Contains(t, r.Checks[0].Message, "nicht erreichbar")
+	require.Contains(t, r.Checks[0].Message, "Nicht erreichbar")
 }
 
 func TestHealthServiceAccountRoles(t *testing.T) {
@@ -177,12 +177,12 @@ func TestHealthServiceAccountRoles(t *testing.T) {
 		message string
 		details []string
 	}{
-		{"missing required", []string{"view-users", "view-realm"}, health.Error, "fehlen Rollen",
+		{"missing required", []string{"view-users", "view-realm"}, health.Error, "Fehlende Rollen",
 			[]string{"manage-users", "query-users", "query-groups"}},
 		{"missing optional", []string{"manage-users", "view-users", "query-users", "query-groups"}, health.Warning,
-			"für diese Prüfung fehlt", []string{"view-realm"}},
+			"Für diese Seite fehlt", []string{"view-realm"}},
 		{"excess", []string{"realm-admin", "manage-realm", "manage-users", "view-users", "query-users", "query-groups", "view-realm"},
-			health.Warning, "mehr Rechte", []string{"realm-admin", "manage-realm"}},
+			health.Warning, "Mehr Rechte", []string{"realm-admin", "manage-realm"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -211,7 +211,7 @@ func TestHealthUnreadableToken(t *testing.T) {
 			h.token = token
 			c := checkByID(t, h.start(t).Health(nil, nil), "service-account-roles")
 			require.Equal(t, health.Warning, c.Status)
-			require.Contains(t, c.Message, "tatsächlich darf")
+			require.True(t, strings.HasPrefix(c.Message, "Rollen nicht lesbar") || c.Message == "Token enthält keine Client-Rollen.", c.Message)
 		})
 	}
 }
@@ -249,7 +249,7 @@ func TestHealthOtherRequestErrors(t *testing.T) {
 	r = h.start(t).Health(nil, nil)
 	users := checkByID(t, r, "users")
 	require.Equal(t, health.OK, users.Status, "the user count is only extra information")
-	require.Equal(t, "Benutzer können gelesen werden.", users.Message)
+	require.Equal(t, "Lesbar.", users.Message)
 	require.Contains(t, checkByID(t, r, "realm-roles").Message, "500")
 }
 
@@ -280,7 +280,7 @@ func TestHealthLicenseGroups(t *testing.T) {
 
 	c := checkByID(t, k.Health(nil, nil), "license-groups")
 	require.Equal(t, health.OK, c.Status)
-	require.Contains(t, c.Message, "Keine Ausgabe")
+	require.Equal(t, "Keine.", c.Message)
 
 	r := k.Health([]string{"digital_edition", "digital_editon"}, nil)
 	c = checkByID(t, r, "license-groups")
@@ -304,12 +304,12 @@ func TestHealthSMTP(t *testing.T) {
 			h.smtp = smtp
 			c := checkByID(t, h.start(t).Health(nil, nil), "smtp")
 			require.Equal(t, health.Error, c.Status)
-			require.Contains(t, c.Message, "kein SMTP-Server")
+			require.Contains(t, c.Message, "Kein SMTP-Server")
 		})
 	}
 }
 
 func TestDescribeAPIError(t *testing.T) {
-	require.Contains(t, describeAPIError(&gocloak.APIError{Code: 0, Message: "dial tcp"}, "view-users"), "nicht erreichbar")
+	require.Contains(t, describeAPIError(&gocloak.APIError{Code: 0, Message: "dial tcp"}, "view-users"), "Nicht erreichbar")
 	require.Equal(t, "plain", describeAPIError(errors.New("plain"), "view-users"))
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/augustin-wien/augustina-backend/config"
@@ -66,7 +67,7 @@ func wordPressHealth(settings *ent.Settings, settingsErr error, licenseGroups []
 	s := health.NewSection("wordpress", "WordPress-Integration", "")
 	if settingsErr != nil {
 		s.Add(health.Check{ID: "config", Title: "Einstellungen", Status: health.Error,
-			Message: "Die Einstellungen können nicht aus der Datenbank gelesen werden: " + settingsErr.Error()})
+			Message: "Nicht aus der Datenbank lesbar: " + settingsErr.Error()})
 		return s
 	}
 
@@ -76,7 +77,7 @@ func wordPressHealth(settings *ent.Settings, settingsErr error, licenseGroups []
 	}
 	if apiKey == "" {
 		s.Add(health.Check{ID: "config", Title: "Einstellungen", Status: health.Error,
-			Message: "Das WordPress-Modul ist aktiv, aber es ist kein API-Schlüssel eingetragen. Ohne ihn erhalten Käufer*innen keinen Login-Link zur Onlineausgabe."})
+			Message: "Kein API-Schlüssel eingetragen."})
 		return s
 	}
 
@@ -85,7 +86,7 @@ func wordPressHealth(settings *ent.Settings, settingsErr error, licenseGroups []
 		return s
 	}
 	s.Add(health.Check{ID: "api", Title: "Plugin und API-Schlüssel", Status: health.OK,
-		Message: "Das augustin-ki-Plugin ist erreichbar und akzeptiert den API-Schlüssel."})
+		Message: "Erreichbar, Schlüssel gültig."})
 
 	s.Add(wordPressIssuesCheck(inviteURL, apiKey, licenseGroups, licenseGroupsErr))
 	s.Add(onlinePaperCheck(settings.OnlinePaperUrl))
@@ -96,17 +97,17 @@ func wordPressIssuesCheck(inviteURL, apiKey string, licenseGroups []string, lice
 	c := health.Check{ID: "issues", Title: "Ausgaben in WordPress", Status: health.OK}
 	if licenseGroupsErr != nil {
 		c.Status = health.Error
-		c.Message = "Die Lizenzgruppen der Ausgaben können nicht aus der Datenbank gelesen werden: " + licenseGroupsErr.Error()
+		c.Message = "Lizenzgruppen nicht aus der Datenbank lesbar: " + licenseGroupsErr.Error()
 		return c
 	}
 	if len(licenseGroups) == 0 {
-		c.Message = "Keine Ausgabe hat eine Lizenzgruppe."
+		c.Message = "Keine Lizenzgruppen."
 		return c
 	}
 	for _, lg := range licenseGroups {
 		if wordpress.IssueNumber(lg) == "" {
 			c.Status = health.Worst(c.Status, health.Warning)
-			c.Details = append(c.Details, lg+": kein gültiger Name für WordPress (nur Buchstaben, Ziffern, _ und -, höchstens 32 Zeichen)")
+			c.Details = append(c.Details, lg+": ungültiger Name")
 			continue
 		}
 		issue, err := wordpress.LookupIssue(inviteURL, apiKey, lg)
@@ -116,23 +117,23 @@ func wordPressIssuesCheck(inviteURL, apiKey string, licenseGroups []string, lice
 			c.Details = append(c.Details, lg+": "+wordPressAPIMessage(err))
 		case !issue.Exists:
 			c.Status = health.Worst(c.Status, health.Warning)
-			c.Details = append(c.Details, lg+": gibt es in WordPress nicht")
+			c.Details = append(c.Details, lg+": fehlt")
 		case !issue.Published:
 			c.Status = health.Worst(c.Status, health.Warning)
-			c.Details = append(c.Details, fmt.Sprintf("%s: „%s“ ist nicht veröffentlicht", lg, issue.Title))
+			c.Details = append(c.Details, fmt.Sprintf("%s: „%s“ nicht veröffentlicht", lg, issue.Title))
 		case issue.IsDemo:
-			c.Details = append(c.Details, fmt.Sprintf("%s: „%s“ (Demo-Ausgabe)", lg, issue.Title))
+			c.Details = append(c.Details, fmt.Sprintf("%s: „%s“ (Demo)", lg, issue.Title))
 		default:
 			c.Details = append(c.Details, fmt.Sprintf("%s: „%s“", lg, issue.Title))
 		}
 	}
 	switch c.Status {
 	case health.OK:
-		c.Message = "Zu allen Lizenzgruppen gibt es eine veröffentlichte Ausgabe in WordPress."
+		c.Message = "Alle veröffentlicht."
 	case health.Warning:
-		c.Message = "Nicht zu allen Lizenzgruppen gibt es eine veröffentlichte Ausgabe in WordPress:"
+		c.Message = "Nicht alle veröffentlicht:"
 	default:
-		c.Message = "Nicht alle Ausgaben konnten in WordPress nachgeschlagen werden:"
+		c.Message = "Nachschlagen fehlgeschlagen:"
 	}
 	return c
 }
@@ -141,13 +142,13 @@ func onlinePaperCheck(onlinePaperURL string) health.Check {
 	c := health.Check{ID: "online-paper", Title: "Onlineausgabe", Status: health.OK}
 	if onlinePaperURL == "" {
 		c.Status = health.Warning
-		c.Message = "Es ist keine URL der Onlineausgabe eingetragen; Mails an Käufer*innen enthalten keinen Link dorthin."
+		c.Message = "Keine URL eingetragen."
 		return c
 	}
 	req, err := http.NewRequest(http.MethodGet, onlinePaperURL, nil)
 	if err != nil {
 		c.Status = health.Error
-		c.Message = "Die URL der Onlineausgabe ist ungültig: " + err.Error()
+		c.Message = "Ungültige URL: " + err.Error()
 		return c
 	}
 	req.Header.Set("User-Agent", "augustina-backend")
@@ -155,16 +156,16 @@ func onlinePaperCheck(onlinePaperURL string) health.Check {
 	resp, err := client.Do(req)
 	if err != nil {
 		c.Status = health.Error
-		c.Message = "Die Onlineausgabe ist nicht erreichbar: " + err.Error()
+		c.Message = "Nicht erreichbar: " + err.Error()
 		return c
 	}
 	_ = resp.Body.Close()
 	if resp.StatusCode >= 400 {
 		c.Status = health.Error
-		c.Message = fmt.Sprintf("Die Onlineausgabe unter %s antwortet mit Status %d.", onlinePaperURL, resp.StatusCode)
+		c.Message = fmt.Sprintf("%s antwortet mit Status %d.", onlinePaperURL, resp.StatusCode)
 		return c
 	}
-	c.Message = fmt.Sprintf("Die Onlineausgabe unter %s ist erreichbar.", onlinePaperURL)
+	c.Message = onlinePaperURL
 	return c
 }
 
@@ -175,47 +176,47 @@ func mailServerHealth() health.Section {
 		s.Summary = fmt.Sprintf("%s:%s · Absender %s", cfg.SMTPServer, cfg.SMTPPort, cfg.SMTPSenderAddress)
 	}
 
-	c := health.Check{ID: "connection", Title: "Verbindung, Anmeldung und Absender", Status: health.Error}
+	c := health.Check{ID: "connection", Title: "Verbindung", Status: health.Error}
 	res, err := checkMailServer()
 	var checkErr *mailer.CheckError
 	if errors.As(err, &checkErr) {
 		switch checkErr.Step {
 		case mailer.CheckStepConfig:
-			c.Message = "Der Mailserver ist nicht vollständig eingerichtet. Fehlende Umgebungsvariablen: " + checkErr.Err.Error()
+			c.Message = "Nicht eingerichtet, " + strings.TrimPrefix(checkErr.Err.Error(), "not set: ") + " fehlt."
 		case mailer.CheckStepConnect:
-			c.Message = fmt.Sprintf("Der Mailserver %s ist nicht erreichbar: %v", res.Address, checkErr.Err)
+			c.Message = fmt.Sprintf("%s nicht erreichbar: %v", res.Address, checkErr.Err)
 		case mailer.CheckStepTLS:
-			c.Message = "Die verschlüsselte Verbindung (STARTTLS) zum Mailserver ist fehlgeschlagen: " + checkErr.Err.Error()
+			c.Message = "STARTTLS fehlgeschlagen: " + checkErr.Err.Error()
 		case mailer.CheckStepAuth:
-			c.Message = fmt.Sprintf("Der Mailserver lehnt die Anmeldung als %s ab: %v", cfg.SMTPUsername, checkErr.Err)
+			c.Message = fmt.Sprintf("Anmeldung als %s abgelehnt: %v", cfg.SMTPUsername, checkErr.Err)
 		case mailer.CheckStepSender:
-			c.Message = fmt.Sprintf("Der Mailserver lehnt den Absender %s ab: %v", cfg.SMTPSenderAddress, checkErr.Err)
+			c.Message = fmt.Sprintf("Absender %s abgelehnt: %v", cfg.SMTPSenderAddress, checkErr.Err)
 		default:
 			c.Status = health.Warning
-			c.Message = "Der Mailserver akzeptiert Anmeldung und Absender, aber die Verbindung wurde nicht sauber beendet: " + checkErr.Err.Error()
+			c.Message = "Nicht sauber beendet: " + checkErr.Err.Error()
 		}
 		s.Add(c)
 		return s
 	}
 	if err != nil {
-		c.Message = "Der Mailserver kann nicht geprüft werden: " + err.Error()
+		c.Message = "Nicht prüfbar: " + err.Error()
 		s.Add(c)
 		return s
 	}
 
 	login := "ohne Anmeldung"
 	if res.Authenticated {
-		login = "mit Anmeldung als " + cfg.SMTPUsername
+		login = "angemeldet als " + cfg.SMTPUsername
 	}
 	c.Status = health.OK
 	switch res.Encryption {
 	case mailer.EncryptionTLS:
-		c.Message = fmt.Sprintf("Der Mailserver %s ist über TLS erreichbar (%s) und akzeptiert den Absender. Es wurde keine Mail gesendet.", res.Address, login)
+		c.Message = fmt.Sprintf("TLS, %s.", login)
 	case mailer.EncryptionSTARTTLS:
-		c.Message = fmt.Sprintf("Der Mailserver %s ist über STARTTLS erreichbar (%s) und akzeptiert den Absender. Es wurde keine Mail gesendet.", res.Address, login)
+		c.Message = fmt.Sprintf("STARTTLS, %s.", login)
 	default:
 		c.Status = health.Warning
-		c.Message = fmt.Sprintf("Der Mailserver %s ist erreichbar (%s) und akzeptiert den Absender, aber die Verbindung ist nicht verschlüsselt.", res.Address, login)
+		c.Message = fmt.Sprintf("Unverschlüsselt, %s.", login)
 	}
 	s.Add(c)
 	return s

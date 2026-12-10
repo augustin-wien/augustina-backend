@@ -117,15 +117,15 @@ func TestWordPressHealthAllOK(t *testing.T) {
 	require.Equal(t, srv.URL+"/wp-json/augustin/v1/shop/create-invite", s.Summary)
 	require.Len(t, s.Checks, 3)
 	issues := sectionCheck(t, s, "issues")
-	require.Equal(t, []string{"digital_edition: „Ausgabe 600“", "demo: „Demo“ (Demo-Ausgabe)"}, issues.Details)
-	require.Contains(t, sectionCheck(t, s, "online-paper").Message, "ist erreichbar")
+	require.Equal(t, []string{"digital_edition: „Ausgabe 600“", "demo: „Demo“ (Demo)"}, issues.Details)
+	require.Equal(t, srv.URL+"/online", sectionCheck(t, s, "online-paper").Message)
 }
 
 func TestWordPressHealthWithoutAPIKey(t *testing.T) {
 	s := wordPressHealth(&ent.Settings{WordPressInviteURL: "https://wp.example.com/wp-json/augustin/v1/shop/create-invite"}, nil, nil, nil)
 	require.Equal(t, health.Error, s.Status)
 	require.Equal(t, "https://wp.example.com/wp-json/augustin/v1/shop/create-invite", s.Summary)
-	require.Contains(t, sectionCheck(t, s, "config").Message, "kein API-Schlüssel")
+	require.Contains(t, sectionCheck(t, s, "config").Message, "Kein API-Schlüssel")
 	require.Len(t, s.Checks, 1)
 }
 
@@ -165,21 +165,21 @@ func TestWordPressHealthIssues(t *testing.T) {
 
 	c := wordPressIssuesCheck(settings.WordPressInviteURL, "key", []string{"missing", "draft", "not valid!"}, nil)
 	require.Equal(t, health.Warning, c.Status)
-	require.Contains(t, c.Message, "Nicht zu allen")
+	require.Equal(t, "Nicht alle veröffentlicht:", c.Message)
 	require.Equal(t, []string{
-		"missing: gibt es in WordPress nicht",
-		"draft: „Entwurf“ ist nicht veröffentlicht",
-		"not valid!: kein gültiger Name für WordPress (nur Buchstaben, Ziffern, _ und -, höchstens 32 Zeichen)",
+		"missing: fehlt",
+		"draft: „Entwurf“ nicht veröffentlicht",
+		"not valid!: ungültiger Name",
 	}, c.Details)
 
 	c = wordPressIssuesCheck(settings.WordPressInviteURL, "key", []string{"missing", "broken"}, nil)
 	require.Equal(t, health.Error, c.Status)
-	require.Contains(t, c.Message, "nachgeschlagen")
+	require.Equal(t, "Nachschlagen fehlgeschlagen:", c.Message)
 	require.Contains(t, c.Details[1], "Status 500")
 
 	c = wordPressIssuesCheck(settings.WordPressInviteURL, "key", nil, nil)
 	require.Equal(t, health.OK, c.Status)
-	require.Contains(t, c.Message, "Keine Ausgabe")
+	require.Equal(t, "Keine Lizenzgruppen.", c.Message)
 
 	c = wordPressIssuesCheck(settings.WordPressInviteURL, "key", nil, errors.New("db down"))
 	require.Equal(t, health.Error, c.Status)
@@ -198,11 +198,11 @@ func TestOnlinePaperCheck(t *testing.T) {
 
 	c = onlinePaperCheck("http://[::1")
 	require.Equal(t, health.Error, c.Status)
-	require.Contains(t, c.Message, "ungültig")
+	require.Contains(t, c.Message, "Ungültige URL")
 
 	c = onlinePaperCheck("http://127.0.0.1:1/")
 	require.Equal(t, health.Error, c.Status)
-	require.Contains(t, c.Message, "nicht erreichbar")
+	require.Contains(t, c.Message, "Nicht erreichbar")
 }
 
 func TestMailServerHealth(t *testing.T) {
@@ -222,16 +222,16 @@ func TestMailServerHealth(t *testing.T) {
 		message string
 	}{
 		{"starttls", mailer.CheckResult{Address: addr, Encryption: mailer.EncryptionSTARTTLS, Authenticated: true}, nil,
-			health.OK, "über STARTTLS erreichbar (mit Anmeldung als user@example.com)"},
-		{"tls", mailer.CheckResult{Address: addr, Encryption: mailer.EncryptionTLS}, nil, health.OK, "über TLS erreichbar (ohne Anmeldung)"},
-		{"unencrypted", mailer.CheckResult{Address: addr, Encryption: mailer.EncryptionNone}, nil, health.Warning, "nicht verschlüsselt"},
-		{"config", mailer.CheckResult{}, &mailer.CheckError{Step: mailer.CheckStepConfig, Err: errors.New("not set: SMTP_PORT")}, health.Error, "SMTP_PORT"},
-		{"connect", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepConnect, Err: errors.New("timeout")}, health.Error, addr + " ist nicht erreichbar"},
-		{"tls fails", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepTLS, Err: errors.New("bad cert")}, health.Error, "STARTTLS"},
-		{"auth", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepAuth, Err: errors.New("535")}, health.Error, "Anmeldung als user@example.com ab"},
-		{"sender", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepSender, Err: errors.New("550")}, health.Error, "Absender noreply@example.com ab"},
-		{"shutdown", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepShutdown, Err: errors.New("500")}, health.Warning, "nicht sauber beendet"},
-		{"other error", mailer.CheckResult{}, errors.New("boom"), health.Error, "nicht geprüft werden: boom"},
+			health.OK, "STARTTLS, angemeldet als user@example.com."},
+		{"tls", mailer.CheckResult{Address: addr, Encryption: mailer.EncryptionTLS}, nil, health.OK, "TLS, ohne Anmeldung."},
+		{"unencrypted", mailer.CheckResult{Address: addr, Encryption: mailer.EncryptionNone}, nil, health.Warning, "Unverschlüsselt, ohne Anmeldung."},
+		{"config", mailer.CheckResult{}, &mailer.CheckError{Step: mailer.CheckStepConfig, Err: errors.New("not set: SMTP_PORT")}, health.Error, "Nicht eingerichtet, SMTP_PORT fehlt."},
+		{"connect", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepConnect, Err: errors.New("timeout")}, health.Error, addr + " nicht erreichbar: timeout"},
+		{"tls fails", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepTLS, Err: errors.New("bad cert")}, health.Error, "STARTTLS fehlgeschlagen: bad cert"},
+		{"auth", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepAuth, Err: errors.New("535")}, health.Error, "Anmeldung als user@example.com abgelehnt: 535"},
+		{"sender", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepSender, Err: errors.New("550")}, health.Error, "Absender noreply@example.com abgelehnt: 550"},
+		{"shutdown", mailer.CheckResult{Address: addr}, &mailer.CheckError{Step: mailer.CheckStepShutdown, Err: errors.New("500")}, health.Warning, "Nicht sauber beendet: 500"},
+		{"other error", mailer.CheckResult{}, errors.New("boom"), health.Error, "Nicht prüfbar: boom"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -240,7 +240,7 @@ func TestMailServerHealth(t *testing.T) {
 			require.Equal(t, "mail.example.com:587 · Absender noreply@example.com", s.Summary)
 			c := sectionCheck(t, s, "connection")
 			require.Equal(t, tc.status, c.Status)
-			require.Contains(t, c.Message, tc.message)
+			require.Equal(t, tc.message, c.Message)
 		})
 	}
 
@@ -283,7 +283,7 @@ func TestSystemHealth(t *testing.T) {
 
 	wp := reportSection(t, report, "wordpress")
 	require.Equal(t, health.OK, sectionCheck(t, wp, "api").Status)
-	require.Contains(t, sectionCheck(t, wp, "issues").Details, "health_check_unknown_group: gibt es in WordPress nicht")
+	require.Contains(t, sectionCheck(t, wp, "issues").Details, "health_check_unknown_group: fehlt")
 
 	require.Equal(t, health.OK, reportSection(t, report, "mail").Status)
 
