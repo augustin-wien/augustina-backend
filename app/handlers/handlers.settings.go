@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/mail"
@@ -13,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/augustin-wien/augustina-backend/config"
 	"github.com/augustin-wien/augustina-backend/database"
@@ -85,6 +87,11 @@ func secretMovedWithoutReentry(previous, updated *ent.Settings, entered map[stri
 	return ""
 }
 
+const (
+	maxNewsletterTextLength = 2000
+	maxNewsletterCSSLength  = 50000
+)
+
 // PublicSettings is the subset of the settings the shop is allowed to see.
 //
 // The shop needs these before anyone logs in, so /api/settings/ is unauthenticated — which means
@@ -130,6 +137,14 @@ type PublicSettings struct {
 	MatomoTrackCart            bool
 	FeedbackEnabled            bool
 	NewsletterEnabled          bool
+	NewsletterFreeIssueEnabled bool
+	NewsletterFormTitle        string
+	NewsletterFormIntro        string
+	NewsletterFreeIssueText    string
+	NewsletterConsentText      string
+	NewsletterSuccessText      string
+	NewsletterCustomCSS        string
+	NewsletterLogo             string
 	IDScanEnabled              bool
 	NextcloudEnabled           bool
 	SteckbriefEnabled          bool
@@ -182,6 +197,14 @@ func toPublicSettings(s *ent.Settings) PublicSettings {
 		MatomoTrackCart:            s.MatomoTrackCart,
 		FeedbackEnabled:            s.FeedbackEnabled,
 		NewsletterEnabled:          s.NewsletterEnabled,
+		NewsletterFreeIssueEnabled: s.NewsletterFreeIssueEnabled,
+		NewsletterFormTitle:        s.NewsletterFormTitle,
+		NewsletterFormIntro:        s.NewsletterFormIntro,
+		NewsletterFreeIssueText:    s.NewsletterFreeIssueText,
+		NewsletterConsentText:      s.NewsletterConsentText,
+		NewsletterSuccessText:      s.NewsletterSuccessText,
+		NewsletterCustomCSS:        s.NewsletterCustomCSS,
+		NewsletterLogo:             s.NewsletterLogo,
 		IDScanEnabled:              s.IDScanEnabled,
 		NextcloudEnabled:           s.NextcloudEnabled,
 		SteckbriefEnabled:          s.SteckbriefEnabled,
@@ -258,6 +281,8 @@ const (
 	ImagetypeLogo    Imagetype = "Logo"
 	ImagetypeFavicon Imagetype = "Favicon"
 	ImagetypeQrCode  Imagetype = "QRCodeLogoImgUrl"
+
+	ImagetypeNewsletterLogo Imagetype = "NewsletterLogo"
 )
 
 func updateSettingsImg(r *http.Request, fileType Imagetype) (path string, err error) {
@@ -293,6 +318,8 @@ func updateSettingsImg(r *http.Request, fileType Imagetype) (path string, err er
 		path = "/img/favicon.png"
 	case ImagetypeQrCode:
 		path = "/img/qrcode.png"
+	case ImagetypeNewsletterLogo:
+		path = "/img/newsletter-logo.png"
 	}
 	dir, err := os.Getwd()
 	if err != nil {
@@ -455,12 +482,31 @@ func updateSettings(w http.ResponseWriter, r *http.Request) {
 				utils.ErrorJSON(w, errors.New("DonationTrackingEnabled is not a boolean"), http.StatusBadRequest)
 				return
 			}
-		case "AGBRequired", "DonationPageEnabled", "MatomoTrackCart", "FeedbackEnabled", "NewsletterEnabled", "IDScanEnabled", "NextcloudEnabled", "SteckbriefEnabled", "VoucherEnabled":
+		case "AGBRequired", "DonationPageEnabled", "MatomoTrackCart", "FeedbackEnabled", "NewsletterEnabled", "NewsletterFreeIssueEnabled", "IDScanEnabled", "NextcloudEnabled", "SteckbriefEnabled", "VoucherEnabled":
 			fieldsClean[key], err = strconv.ParseBool(value[0])
 			if err != nil {
 				log.Error(key + " is not a boolean")
 				utils.ErrorJSON(w, errors.New(key+" is not a boolean"), http.StatusBadRequest)
 				return
+			}
+		case "NewsletterFormTitle", "NewsletterFormIntro", "NewsletterFreeIssueText", "NewsletterConsentText", "NewsletterSuccessText":
+			text := strings.TrimSpace(value[0])
+			if utf8.RuneCountInString(text) > maxNewsletterTextLength {
+				utils.ErrorJSON(w, fmt.Errorf("%s must not be longer than %d characters", key, maxNewsletterTextLength), http.StatusBadRequest)
+				return
+			}
+			fieldsClean[key] = text
+		case "NewsletterCustomCSS":
+			css := strings.TrimSpace(value[0])
+			if len(css) > maxNewsletterCSSLength {
+				utils.ErrorJSON(w, fmt.Errorf("NewsletterCustomCSS must not be longer than %d bytes", maxNewsletterCSSLength), http.StatusBadRequest)
+				return
+			}
+			fieldsClean[key] = css
+		case "NewsletterLogo":
+			// Only an upload sets the logo; the text value can just remove it
+			if value[0] == "" {
+				fieldsClean[key] = ""
 			}
 		case "WordPressInviteTTL":
 			fieldsClean[key], err = strconv.Atoi(value[0])
@@ -553,6 +599,15 @@ func updateSettings(w http.ResponseWriter, r *http.Request) {
 	if qrcodePath != "" {
 		settings.QRCodeLogoImgUrl = qrcodePath
 		log.Info("updateSettings: settings.QRCodeLogoImgUrl is ", settings.QRCodeLogoImgUrl)
+	}
+
+	newsletterLogoPath, err := updateSettingsImg(r, ImagetypeNewsletterLogo)
+	if err != nil {
+		utils.ErrorJSON(w, err, http.StatusBadRequest)
+		return
+	}
+	if newsletterLogoPath != "" {
+		settings.NewsletterLogo = newsletterLogoPath
 	}
 
 	// Save settings to database

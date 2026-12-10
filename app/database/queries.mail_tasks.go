@@ -35,6 +35,8 @@ const (
 	MailKindAccountingReport      = "accounting_report"
 	MailKindFeedback              = "feedback"
 	MailKindTemplateTest          = "template_test"
+	MailKindNewsletterConfirm     = "newsletter_confirmation"
+	MailKindNewsletterFreeIssue   = "newsletter_free_issue"
 
 	MailKindKeycloakUpdatePassword = "keycloak_update_password"
 	MailKindKeycloakVerifyEmail    = "keycloak_verify_email"
@@ -553,10 +555,10 @@ func (db *Database) MailRecipientsForItem(itemID int, kind string) (map[string]b
 
 // MailDeliveryStatus sums up the mail tasks of one kind for an item
 type MailDeliveryStatus struct {
-	Counts     map[string]int
-	Total      int
+	Counts        map[string]int
+	Total         int
 	FirstQueuedAt null.Time `swaggertype:"string"`
-	LastSentAt   null.Time `swaggertype:"string"`
+	LastSentAt    null.Time `swaggertype:"string"`
 }
 
 // GetMailDeliveryStatusForItem sums up the mail tasks of the given kind for the item

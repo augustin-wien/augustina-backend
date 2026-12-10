@@ -258,6 +258,46 @@ func NewsletterEnabled(v bool) predicate.Settings {
 	return predicate.Settings(sql.FieldEQ(FieldNewsletterEnabled, v))
 }
 
+// NewsletterFreeIssueEnabled applies equality check predicate on the "NewsletterFreeIssueEnabled" field. It's identical to NewsletterFreeIssueEnabledEQ.
+func NewsletterFreeIssueEnabled(v bool) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFreeIssueEnabled, v))
+}
+
+// NewsletterFormTitle applies equality check predicate on the "NewsletterFormTitle" field. It's identical to NewsletterFormTitleEQ.
+func NewsletterFormTitle(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormIntro applies equality check predicate on the "NewsletterFormIntro" field. It's identical to NewsletterFormIntroEQ.
+func NewsletterFormIntro(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFreeIssueText applies equality check predicate on the "NewsletterFreeIssueText" field. It's identical to NewsletterFreeIssueTextEQ.
+func NewsletterFreeIssueText(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterConsentText applies equality check predicate on the "NewsletterConsentText" field. It's identical to NewsletterConsentTextEQ.
+func NewsletterConsentText(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterConsentText, v))
+}
+
+// NewsletterSuccessText applies equality check predicate on the "NewsletterSuccessText" field. It's identical to NewsletterSuccessTextEQ.
+func NewsletterSuccessText(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterLogo applies equality check predicate on the "NewsletterLogo" field. It's identical to NewsletterLogoEQ.
+func NewsletterLogo(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterLogo, v))
+}
+
+// NewsletterCustomCSS applies equality check predicate on the "NewsletterCustomCSS" field. It's identical to NewsletterCustomCSSEQ.
+func NewsletterCustomCSS(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterCustomCSS, v))
+}
+
 // IDScanEnabled applies equality check predicate on the "IDScanEnabled" field. It's identical to IDScanEnabledEQ.
 func IDScanEnabled(v bool) predicate.Settings {
 	return predicate.Settings(sql.FieldEQ(FieldIDScanEnabled, v))
@@ -2056,6 +2096,471 @@ func NewsletterEnabledEQ(v bool) predicate.Settings {
 // NewsletterEnabledNEQ applies the NEQ predicate on the "NewsletterEnabled" field.
 func NewsletterEnabledNEQ(v bool) predicate.Settings {
 	return predicate.Settings(sql.FieldNEQ(FieldNewsletterEnabled, v))
+}
+
+// NewsletterFreeIssueEnabledEQ applies the EQ predicate on the "NewsletterFreeIssueEnabled" field.
+func NewsletterFreeIssueEnabledEQ(v bool) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFreeIssueEnabled, v))
+}
+
+// NewsletterFreeIssueEnabledNEQ applies the NEQ predicate on the "NewsletterFreeIssueEnabled" field.
+func NewsletterFreeIssueEnabledNEQ(v bool) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterFreeIssueEnabled, v))
+}
+
+// NewsletterFormTitleEQ applies the EQ predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleNEQ applies the NEQ predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleIn applies the In predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterFormTitle, vs...))
+}
+
+// NewsletterFormTitleNotIn applies the NotIn predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterFormTitle, vs...))
+}
+
+// NewsletterFormTitleGT applies the GT predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleGTE applies the GTE predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleLT applies the LT predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleLTE applies the LTE predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleContains applies the Contains predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleHasPrefix applies the HasPrefix predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleHasSuffix applies the HasSuffix predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleEqualFold applies the EqualFold predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormTitleContainsFold applies the ContainsFold predicate on the "NewsletterFormTitle" field.
+func NewsletterFormTitleContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterFormTitle, v))
+}
+
+// NewsletterFormIntroEQ applies the EQ predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroNEQ applies the NEQ predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroIn applies the In predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterFormIntro, vs...))
+}
+
+// NewsletterFormIntroNotIn applies the NotIn predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterFormIntro, vs...))
+}
+
+// NewsletterFormIntroGT applies the GT predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroGTE applies the GTE predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroLT applies the LT predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroLTE applies the LTE predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroContains applies the Contains predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroHasPrefix applies the HasPrefix predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroHasSuffix applies the HasSuffix predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroEqualFold applies the EqualFold predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFormIntroContainsFold applies the ContainsFold predicate on the "NewsletterFormIntro" field.
+func NewsletterFormIntroContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterFormIntro, v))
+}
+
+// NewsletterFreeIssueTextEQ applies the EQ predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextNEQ applies the NEQ predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextIn applies the In predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterFreeIssueText, vs...))
+}
+
+// NewsletterFreeIssueTextNotIn applies the NotIn predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterFreeIssueText, vs...))
+}
+
+// NewsletterFreeIssueTextGT applies the GT predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextGTE applies the GTE predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextLT applies the LT predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextLTE applies the LTE predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextContains applies the Contains predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextHasPrefix applies the HasPrefix predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextHasSuffix applies the HasSuffix predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextEqualFold applies the EqualFold predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterFreeIssueTextContainsFold applies the ContainsFold predicate on the "NewsletterFreeIssueText" field.
+func NewsletterFreeIssueTextContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterFreeIssueText, v))
+}
+
+// NewsletterConsentTextEQ applies the EQ predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextNEQ applies the NEQ predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextIn applies the In predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterConsentText, vs...))
+}
+
+// NewsletterConsentTextNotIn applies the NotIn predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterConsentText, vs...))
+}
+
+// NewsletterConsentTextGT applies the GT predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextGTE applies the GTE predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextLT applies the LT predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextLTE applies the LTE predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextContains applies the Contains predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextHasPrefix applies the HasPrefix predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextHasSuffix applies the HasSuffix predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextEqualFold applies the EqualFold predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterConsentText, v))
+}
+
+// NewsletterConsentTextContainsFold applies the ContainsFold predicate on the "NewsletterConsentText" field.
+func NewsletterConsentTextContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterConsentText, v))
+}
+
+// NewsletterSuccessTextEQ applies the EQ predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextNEQ applies the NEQ predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextIn applies the In predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterSuccessText, vs...))
+}
+
+// NewsletterSuccessTextNotIn applies the NotIn predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterSuccessText, vs...))
+}
+
+// NewsletterSuccessTextGT applies the GT predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextGTE applies the GTE predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextLT applies the LT predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextLTE applies the LTE predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextContains applies the Contains predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextHasPrefix applies the HasPrefix predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextHasSuffix applies the HasSuffix predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextEqualFold applies the EqualFold predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterSuccessTextContainsFold applies the ContainsFold predicate on the "NewsletterSuccessText" field.
+func NewsletterSuccessTextContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterSuccessText, v))
+}
+
+// NewsletterLogoEQ applies the EQ predicate on the "NewsletterLogo" field.
+func NewsletterLogoEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoNEQ applies the NEQ predicate on the "NewsletterLogo" field.
+func NewsletterLogoNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoIn applies the In predicate on the "NewsletterLogo" field.
+func NewsletterLogoIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterLogo, vs...))
+}
+
+// NewsletterLogoNotIn applies the NotIn predicate on the "NewsletterLogo" field.
+func NewsletterLogoNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterLogo, vs...))
+}
+
+// NewsletterLogoGT applies the GT predicate on the "NewsletterLogo" field.
+func NewsletterLogoGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoGTE applies the GTE predicate on the "NewsletterLogo" field.
+func NewsletterLogoGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoLT applies the LT predicate on the "NewsletterLogo" field.
+func NewsletterLogoLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoLTE applies the LTE predicate on the "NewsletterLogo" field.
+func NewsletterLogoLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoContains applies the Contains predicate on the "NewsletterLogo" field.
+func NewsletterLogoContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoHasPrefix applies the HasPrefix predicate on the "NewsletterLogo" field.
+func NewsletterLogoHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoHasSuffix applies the HasSuffix predicate on the "NewsletterLogo" field.
+func NewsletterLogoHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoEqualFold applies the EqualFold predicate on the "NewsletterLogo" field.
+func NewsletterLogoEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterLogo, v))
+}
+
+// NewsletterLogoContainsFold applies the ContainsFold predicate on the "NewsletterLogo" field.
+func NewsletterLogoContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterLogo, v))
+}
+
+// NewsletterCustomCSSEQ applies the EQ predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSNEQ applies the NEQ predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSIn applies the In predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldNewsletterCustomCSS, vs...))
+}
+
+// NewsletterCustomCSSNotIn applies the NotIn predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldNewsletterCustomCSS, vs...))
+}
+
+// NewsletterCustomCSSGT applies the GT predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSGTE applies the GTE predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSLT applies the LT predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSLTE applies the LTE predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSContains applies the Contains predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSHasPrefix applies the HasPrefix predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSHasSuffix applies the HasSuffix predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSEqualFold applies the EqualFold predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldNewsletterCustomCSS, v))
+}
+
+// NewsletterCustomCSSContainsFold applies the ContainsFold predicate on the "NewsletterCustomCSS" field.
+func NewsletterCustomCSSContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldNewsletterCustomCSS, v))
 }
 
 // IDScanEnabledEQ applies the EQ predicate on the "IDScanEnabled" field.

@@ -24,6 +24,7 @@ import (
 	"github.com/augustin-wien/augustina-backend/ent/location"
 	"github.com/augustin-wien/augustina-backend/ent/mailtask"
 	"github.com/augustin-wien/augustina-backend/ent/mailtemplate"
+	"github.com/augustin-wien/augustina-backend/ent/newslettersubscriber"
 	"github.com/augustin-wien/augustina-backend/ent/order"
 	"github.com/augustin-wien/augustina-backend/ent/orderentry"
 	"github.com/augustin-wien/augustina-backend/ent/payment"
@@ -44,26 +45,27 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAbonement        = "Abonement"
-	TypeAbonementVoucher = "AbonementVoucher"
-	TypeAccount          = "Account"
-	TypeBlockedIP        = "BlockedIP"
-	TypeCampaign         = "Campaign"
-	TypeComment          = "Comment"
-	TypeCustomer         = "Customer"
-	TypeDBSettings       = "DBSettings"
-	TypeExternalPayment  = "ExternalPayment"
-	TypeItem             = "Item"
-	TypeLocation         = "Location"
-	TypeMailTask         = "MailTask"
-	TypeMailTemplate     = "MailTemplate"
-	TypeOrder            = "Order"
-	TypeOrderEntry       = "OrderEntry"
-	TypePDF              = "PDF"
-	TypePDFDownload      = "PDFDownload"
-	TypePayment          = "Payment"
-	TypeSettings         = "Settings"
-	TypeVendor           = "Vendor"
+	TypeAbonement            = "Abonement"
+	TypeAbonementVoucher     = "AbonementVoucher"
+	TypeAccount              = "Account"
+	TypeBlockedIP            = "BlockedIP"
+	TypeCampaign             = "Campaign"
+	TypeComment              = "Comment"
+	TypeCustomer             = "Customer"
+	TypeDBSettings           = "DBSettings"
+	TypeExternalPayment      = "ExternalPayment"
+	TypeItem                 = "Item"
+	TypeLocation             = "Location"
+	TypeMailTask             = "MailTask"
+	TypeMailTemplate         = "MailTemplate"
+	TypeNewsletterSubscriber = "NewsletterSubscriber"
+	TypeOrder                = "Order"
+	TypeOrderEntry           = "OrderEntry"
+	TypePDF                  = "PDF"
+	TypePDFDownload          = "PDFDownload"
+	TypePayment              = "Payment"
+	TypeSettings             = "Settings"
+	TypeVendor               = "Vendor"
 )
 
 // AbonementMutation represents an operation that mutates the Abonement nodes in the graph.
@@ -4984,8 +4986,6 @@ type CustomerMutation struct {
 	firstname         *string
 	lastname          *string
 	licensegroups     *string
-	newsletter        *bool
-	newsletter_at     *time.Time
 	created_at        *time.Time
 	updated_at        *time.Time
 	clearedFields     map[string]struct{}
@@ -5281,91 +5281,6 @@ func (m *CustomerMutation) ResetLicensegroups() {
 	m.licensegroups = nil
 }
 
-// SetNewsletter sets the "newsletter" field.
-func (m *CustomerMutation) SetNewsletter(b bool) {
-	m.newsletter = &b
-}
-
-// Newsletter returns the value of the "newsletter" field in the mutation.
-func (m *CustomerMutation) Newsletter() (r bool, exists bool) {
-	v := m.newsletter
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNewsletter returns the old "newsletter" field's value of the Customer entity.
-// If the Customer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CustomerMutation) OldNewsletter(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNewsletter is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNewsletter requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNewsletter: %w", err)
-	}
-	return oldValue.Newsletter, nil
-}
-
-// ResetNewsletter resets all changes to the "newsletter" field.
-func (m *CustomerMutation) ResetNewsletter() {
-	m.newsletter = nil
-}
-
-// SetNewsletterAt sets the "newsletter_at" field.
-func (m *CustomerMutation) SetNewsletterAt(t time.Time) {
-	m.newsletter_at = &t
-}
-
-// NewsletterAt returns the value of the "newsletter_at" field in the mutation.
-func (m *CustomerMutation) NewsletterAt() (r time.Time, exists bool) {
-	v := m.newsletter_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNewsletterAt returns the old "newsletter_at" field's value of the Customer entity.
-// If the Customer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CustomerMutation) OldNewsletterAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNewsletterAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNewsletterAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNewsletterAt: %w", err)
-	}
-	return oldValue.NewsletterAt, nil
-}
-
-// ClearNewsletterAt clears the value of the "newsletter_at" field.
-func (m *CustomerMutation) ClearNewsletterAt() {
-	m.newsletter_at = nil
-	m.clearedFields[customer.FieldNewsletterAt] = struct{}{}
-}
-
-// NewsletterAtCleared returns if the "newsletter_at" field was cleared in this mutation.
-func (m *CustomerMutation) NewsletterAtCleared() bool {
-	_, ok := m.clearedFields[customer.FieldNewsletterAt]
-	return ok
-}
-
-// ResetNewsletterAt resets all changes to the "newsletter_at" field.
-func (m *CustomerMutation) ResetNewsletterAt() {
-	m.newsletter_at = nil
-	delete(m.clearedFields, customer.FieldNewsletterAt)
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (m *CustomerMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -5552,7 +5467,7 @@ func (m *CustomerMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CustomerMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 7)
 	if m.keycloakid != nil {
 		fields = append(fields, customer.FieldKeycloakid)
 	}
@@ -5567,12 +5482,6 @@ func (m *CustomerMutation) Fields() []string {
 	}
 	if m.licensegroups != nil {
 		fields = append(fields, customer.FieldLicensegroups)
-	}
-	if m.newsletter != nil {
-		fields = append(fields, customer.FieldNewsletter)
-	}
-	if m.newsletter_at != nil {
-		fields = append(fields, customer.FieldNewsletterAt)
 	}
 	if m.created_at != nil {
 		fields = append(fields, customer.FieldCreatedAt)
@@ -5598,10 +5507,6 @@ func (m *CustomerMutation) Field(name string) (ent.Value, bool) {
 		return m.Lastname()
 	case customer.FieldLicensegroups:
 		return m.Licensegroups()
-	case customer.FieldNewsletter:
-		return m.Newsletter()
-	case customer.FieldNewsletterAt:
-		return m.NewsletterAt()
 	case customer.FieldCreatedAt:
 		return m.CreatedAt()
 	case customer.FieldUpdatedAt:
@@ -5625,10 +5530,6 @@ func (m *CustomerMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldLastname(ctx)
 	case customer.FieldLicensegroups:
 		return m.OldLicensegroups(ctx)
-	case customer.FieldNewsletter:
-		return m.OldNewsletter(ctx)
-	case customer.FieldNewsletterAt:
-		return m.OldNewsletterAt(ctx)
 	case customer.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case customer.FieldUpdatedAt:
@@ -5677,20 +5578,6 @@ func (m *CustomerMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLicensegroups(v)
 		return nil
-	case customer.FieldNewsletter:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNewsletter(v)
-		return nil
-	case customer.FieldNewsletterAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNewsletterAt(v)
-		return nil
 	case customer.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -5735,9 +5622,6 @@ func (m *CustomerMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *CustomerMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(customer.FieldNewsletterAt) {
-		fields = append(fields, customer.FieldNewsletterAt)
-	}
 	if m.FieldCleared(customer.FieldCreatedAt) {
 		fields = append(fields, customer.FieldCreatedAt)
 	}
@@ -5758,9 +5642,6 @@ func (m *CustomerMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *CustomerMutation) ClearField(name string) error {
 	switch name {
-	case customer.FieldNewsletterAt:
-		m.ClearNewsletterAt()
-		return nil
 	case customer.FieldCreatedAt:
 		m.ClearCreatedAt()
 		return nil
@@ -5789,12 +5670,6 @@ func (m *CustomerMutation) ResetField(name string) error {
 		return nil
 	case customer.FieldLicensegroups:
 		m.ResetLicensegroups()
-		return nil
-	case customer.FieldNewsletter:
-		m.ResetNewsletter()
-		return nil
-	case customer.FieldNewsletterAt:
-		m.ResetNewsletterAt()
 		return nil
 	case customer.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -11194,6 +11069,1175 @@ func (m *MailTemplateMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *MailTemplateMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown MailTemplate edge %s", name)
+}
+
+// NewsletterSubscriberMutation represents an operation that mutates the NewsletterSubscriber nodes in the graph.
+type NewsletterSubscriberMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *int
+	email                 *string
+	firstname             *string
+	lastname              *string
+	status                *string
+	source                *string
+	token                 *string
+	requested_at          *time.Time
+	confirmed_at          *time.Time
+	unsubscribed_at       *time.Time
+	synced_at             *time.Time
+	free_issue_item_id    *int
+	addfree_issue_item_id *int
+	free_issue_at         *time.Time
+	created_at            *time.Time
+	updated_at            *time.Time
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*NewsletterSubscriber, error)
+	predicates            []predicate.NewsletterSubscriber
+}
+
+var _ ent.Mutation = (*NewsletterSubscriberMutation)(nil)
+
+// newslettersubscriberOption allows management of the mutation configuration using functional options.
+type newslettersubscriberOption func(*NewsletterSubscriberMutation)
+
+// newNewsletterSubscriberMutation creates new mutation for the NewsletterSubscriber entity.
+func newNewsletterSubscriberMutation(c config, op Op, opts ...newslettersubscriberOption) *NewsletterSubscriberMutation {
+	m := &NewsletterSubscriberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeNewsletterSubscriber,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withNewsletterSubscriberID sets the ID field of the mutation.
+func withNewsletterSubscriberID(id int) newslettersubscriberOption {
+	return func(m *NewsletterSubscriberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *NewsletterSubscriber
+		)
+		m.oldValue = func(ctx context.Context) (*NewsletterSubscriber, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().NewsletterSubscriber.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withNewsletterSubscriber sets the old NewsletterSubscriber of the mutation.
+func withNewsletterSubscriber(node *NewsletterSubscriber) newslettersubscriberOption {
+	return func(m *NewsletterSubscriberMutation) {
+		m.oldValue = func(context.Context) (*NewsletterSubscriber, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m NewsletterSubscriberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m NewsletterSubscriberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of NewsletterSubscriber entities.
+func (m *NewsletterSubscriberMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *NewsletterSubscriberMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *NewsletterSubscriberMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().NewsletterSubscriber.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetEmail sets the "email" field.
+func (m *NewsletterSubscriberMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *NewsletterSubscriberMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *NewsletterSubscriberMutation) ResetEmail() {
+	m.email = nil
+}
+
+// SetFirstname sets the "firstname" field.
+func (m *NewsletterSubscriberMutation) SetFirstname(s string) {
+	m.firstname = &s
+}
+
+// Firstname returns the value of the "firstname" field in the mutation.
+func (m *NewsletterSubscriberMutation) Firstname() (r string, exists bool) {
+	v := m.firstname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstname returns the old "firstname" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldFirstname(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstname: %w", err)
+	}
+	return oldValue.Firstname, nil
+}
+
+// ResetFirstname resets all changes to the "firstname" field.
+func (m *NewsletterSubscriberMutation) ResetFirstname() {
+	m.firstname = nil
+}
+
+// SetLastname sets the "lastname" field.
+func (m *NewsletterSubscriberMutation) SetLastname(s string) {
+	m.lastname = &s
+}
+
+// Lastname returns the value of the "lastname" field in the mutation.
+func (m *NewsletterSubscriberMutation) Lastname() (r string, exists bool) {
+	v := m.lastname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastname returns the old "lastname" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldLastname(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastname: %w", err)
+	}
+	return oldValue.Lastname, nil
+}
+
+// ResetLastname resets all changes to the "lastname" field.
+func (m *NewsletterSubscriberMutation) ResetLastname() {
+	m.lastname = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *NewsletterSubscriberMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *NewsletterSubscriberMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *NewsletterSubscriberMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetSource sets the "source" field.
+func (m *NewsletterSubscriberMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *NewsletterSubscriberMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *NewsletterSubscriberMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetToken sets the "token" field.
+func (m *NewsletterSubscriberMutation) SetToken(s string) {
+	m.token = &s
+}
+
+// Token returns the value of the "token" field in the mutation.
+func (m *NewsletterSubscriberMutation) Token() (r string, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToken returns the old "token" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldToken(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToken: %w", err)
+	}
+	return oldValue.Token, nil
+}
+
+// ResetToken resets all changes to the "token" field.
+func (m *NewsletterSubscriberMutation) ResetToken() {
+	m.token = nil
+}
+
+// SetRequestedAt sets the "requested_at" field.
+func (m *NewsletterSubscriberMutation) SetRequestedAt(t time.Time) {
+	m.requested_at = &t
+}
+
+// RequestedAt returns the value of the "requested_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) RequestedAt() (r time.Time, exists bool) {
+	v := m.requested_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestedAt returns the old "requested_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldRequestedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestedAt: %w", err)
+	}
+	return oldValue.RequestedAt, nil
+}
+
+// ResetRequestedAt resets all changes to the "requested_at" field.
+func (m *NewsletterSubscriberMutation) ResetRequestedAt() {
+	m.requested_at = nil
+}
+
+// SetConfirmedAt sets the "confirmed_at" field.
+func (m *NewsletterSubscriberMutation) SetConfirmedAt(t time.Time) {
+	m.confirmed_at = &t
+}
+
+// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) ConfirmedAt() (r time.Time, exists bool) {
+	v := m.confirmed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfirmedAt returns the old "confirmed_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
+	}
+	return oldValue.ConfirmedAt, nil
+}
+
+// ClearConfirmedAt clears the value of the "confirmed_at" field.
+func (m *NewsletterSubscriberMutation) ClearConfirmedAt() {
+	m.confirmed_at = nil
+	m.clearedFields[newslettersubscriber.FieldConfirmedAt] = struct{}{}
+}
+
+// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) ConfirmedAtCleared() bool {
+	_, ok := m.clearedFields[newslettersubscriber.FieldConfirmedAt]
+	return ok
+}
+
+// ResetConfirmedAt resets all changes to the "confirmed_at" field.
+func (m *NewsletterSubscriberMutation) ResetConfirmedAt() {
+	m.confirmed_at = nil
+	delete(m.clearedFields, newslettersubscriber.FieldConfirmedAt)
+}
+
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (m *NewsletterSubscriberMutation) SetUnsubscribedAt(t time.Time) {
+	m.unsubscribed_at = &t
+}
+
+// UnsubscribedAt returns the value of the "unsubscribed_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) UnsubscribedAt() (r time.Time, exists bool) {
+	v := m.unsubscribed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUnsubscribedAt returns the old "unsubscribed_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldUnsubscribedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUnsubscribedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUnsubscribedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUnsubscribedAt: %w", err)
+	}
+	return oldValue.UnsubscribedAt, nil
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (m *NewsletterSubscriberMutation) ClearUnsubscribedAt() {
+	m.unsubscribed_at = nil
+	m.clearedFields[newslettersubscriber.FieldUnsubscribedAt] = struct{}{}
+}
+
+// UnsubscribedAtCleared returns if the "unsubscribed_at" field was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) UnsubscribedAtCleared() bool {
+	_, ok := m.clearedFields[newslettersubscriber.FieldUnsubscribedAt]
+	return ok
+}
+
+// ResetUnsubscribedAt resets all changes to the "unsubscribed_at" field.
+func (m *NewsletterSubscriberMutation) ResetUnsubscribedAt() {
+	m.unsubscribed_at = nil
+	delete(m.clearedFields, newslettersubscriber.FieldUnsubscribedAt)
+}
+
+// SetSyncedAt sets the "synced_at" field.
+func (m *NewsletterSubscriberMutation) SetSyncedAt(t time.Time) {
+	m.synced_at = &t
+}
+
+// SyncedAt returns the value of the "synced_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) SyncedAt() (r time.Time, exists bool) {
+	v := m.synced_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSyncedAt returns the old "synced_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldSyncedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSyncedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSyncedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSyncedAt: %w", err)
+	}
+	return oldValue.SyncedAt, nil
+}
+
+// ClearSyncedAt clears the value of the "synced_at" field.
+func (m *NewsletterSubscriberMutation) ClearSyncedAt() {
+	m.synced_at = nil
+	m.clearedFields[newslettersubscriber.FieldSyncedAt] = struct{}{}
+}
+
+// SyncedAtCleared returns if the "synced_at" field was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) SyncedAtCleared() bool {
+	_, ok := m.clearedFields[newslettersubscriber.FieldSyncedAt]
+	return ok
+}
+
+// ResetSyncedAt resets all changes to the "synced_at" field.
+func (m *NewsletterSubscriberMutation) ResetSyncedAt() {
+	m.synced_at = nil
+	delete(m.clearedFields, newslettersubscriber.FieldSyncedAt)
+}
+
+// SetFreeIssueItemID sets the "free_issue_item_id" field.
+func (m *NewsletterSubscriberMutation) SetFreeIssueItemID(i int) {
+	m.free_issue_item_id = &i
+	m.addfree_issue_item_id = nil
+}
+
+// FreeIssueItemID returns the value of the "free_issue_item_id" field in the mutation.
+func (m *NewsletterSubscriberMutation) FreeIssueItemID() (r int, exists bool) {
+	v := m.free_issue_item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFreeIssueItemID returns the old "free_issue_item_id" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldFreeIssueItemID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFreeIssueItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFreeIssueItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFreeIssueItemID: %w", err)
+	}
+	return oldValue.FreeIssueItemID, nil
+}
+
+// AddFreeIssueItemID adds i to the "free_issue_item_id" field.
+func (m *NewsletterSubscriberMutation) AddFreeIssueItemID(i int) {
+	if m.addfree_issue_item_id != nil {
+		*m.addfree_issue_item_id += i
+	} else {
+		m.addfree_issue_item_id = &i
+	}
+}
+
+// AddedFreeIssueItemID returns the value that was added to the "free_issue_item_id" field in this mutation.
+func (m *NewsletterSubscriberMutation) AddedFreeIssueItemID() (r int, exists bool) {
+	v := m.addfree_issue_item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFreeIssueItemID clears the value of the "free_issue_item_id" field.
+func (m *NewsletterSubscriberMutation) ClearFreeIssueItemID() {
+	m.free_issue_item_id = nil
+	m.addfree_issue_item_id = nil
+	m.clearedFields[newslettersubscriber.FieldFreeIssueItemID] = struct{}{}
+}
+
+// FreeIssueItemIDCleared returns if the "free_issue_item_id" field was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) FreeIssueItemIDCleared() bool {
+	_, ok := m.clearedFields[newslettersubscriber.FieldFreeIssueItemID]
+	return ok
+}
+
+// ResetFreeIssueItemID resets all changes to the "free_issue_item_id" field.
+func (m *NewsletterSubscriberMutation) ResetFreeIssueItemID() {
+	m.free_issue_item_id = nil
+	m.addfree_issue_item_id = nil
+	delete(m.clearedFields, newslettersubscriber.FieldFreeIssueItemID)
+}
+
+// SetFreeIssueAt sets the "free_issue_at" field.
+func (m *NewsletterSubscriberMutation) SetFreeIssueAt(t time.Time) {
+	m.free_issue_at = &t
+}
+
+// FreeIssueAt returns the value of the "free_issue_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) FreeIssueAt() (r time.Time, exists bool) {
+	v := m.free_issue_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFreeIssueAt returns the old "free_issue_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldFreeIssueAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFreeIssueAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFreeIssueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFreeIssueAt: %w", err)
+	}
+	return oldValue.FreeIssueAt, nil
+}
+
+// ClearFreeIssueAt clears the value of the "free_issue_at" field.
+func (m *NewsletterSubscriberMutation) ClearFreeIssueAt() {
+	m.free_issue_at = nil
+	m.clearedFields[newslettersubscriber.FieldFreeIssueAt] = struct{}{}
+}
+
+// FreeIssueAtCleared returns if the "free_issue_at" field was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) FreeIssueAtCleared() bool {
+	_, ok := m.clearedFields[newslettersubscriber.FieldFreeIssueAt]
+	return ok
+}
+
+// ResetFreeIssueAt resets all changes to the "free_issue_at" field.
+func (m *NewsletterSubscriberMutation) ResetFreeIssueAt() {
+	m.free_issue_at = nil
+	delete(m.clearedFields, newslettersubscriber.FieldFreeIssueAt)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *NewsletterSubscriberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *NewsletterSubscriberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *NewsletterSubscriberMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *NewsletterSubscriberMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the NewsletterSubscriberMutation builder.
+func (m *NewsletterSubscriberMutation) Where(ps ...predicate.NewsletterSubscriber) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the NewsletterSubscriberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *NewsletterSubscriberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.NewsletterSubscriber, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *NewsletterSubscriberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *NewsletterSubscriberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (NewsletterSubscriber).
+func (m *NewsletterSubscriberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *NewsletterSubscriberMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.email != nil {
+		fields = append(fields, newslettersubscriber.FieldEmail)
+	}
+	if m.firstname != nil {
+		fields = append(fields, newslettersubscriber.FieldFirstname)
+	}
+	if m.lastname != nil {
+		fields = append(fields, newslettersubscriber.FieldLastname)
+	}
+	if m.status != nil {
+		fields = append(fields, newslettersubscriber.FieldStatus)
+	}
+	if m.source != nil {
+		fields = append(fields, newslettersubscriber.FieldSource)
+	}
+	if m.token != nil {
+		fields = append(fields, newslettersubscriber.FieldToken)
+	}
+	if m.requested_at != nil {
+		fields = append(fields, newslettersubscriber.FieldRequestedAt)
+	}
+	if m.confirmed_at != nil {
+		fields = append(fields, newslettersubscriber.FieldConfirmedAt)
+	}
+	if m.unsubscribed_at != nil {
+		fields = append(fields, newslettersubscriber.FieldUnsubscribedAt)
+	}
+	if m.synced_at != nil {
+		fields = append(fields, newslettersubscriber.FieldSyncedAt)
+	}
+	if m.free_issue_item_id != nil {
+		fields = append(fields, newslettersubscriber.FieldFreeIssueItemID)
+	}
+	if m.free_issue_at != nil {
+		fields = append(fields, newslettersubscriber.FieldFreeIssueAt)
+	}
+	if m.created_at != nil {
+		fields = append(fields, newslettersubscriber.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, newslettersubscriber.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *NewsletterSubscriberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case newslettersubscriber.FieldEmail:
+		return m.Email()
+	case newslettersubscriber.FieldFirstname:
+		return m.Firstname()
+	case newslettersubscriber.FieldLastname:
+		return m.Lastname()
+	case newslettersubscriber.FieldStatus:
+		return m.Status()
+	case newslettersubscriber.FieldSource:
+		return m.Source()
+	case newslettersubscriber.FieldToken:
+		return m.Token()
+	case newslettersubscriber.FieldRequestedAt:
+		return m.RequestedAt()
+	case newslettersubscriber.FieldConfirmedAt:
+		return m.ConfirmedAt()
+	case newslettersubscriber.FieldUnsubscribedAt:
+		return m.UnsubscribedAt()
+	case newslettersubscriber.FieldSyncedAt:
+		return m.SyncedAt()
+	case newslettersubscriber.FieldFreeIssueItemID:
+		return m.FreeIssueItemID()
+	case newslettersubscriber.FieldFreeIssueAt:
+		return m.FreeIssueAt()
+	case newslettersubscriber.FieldCreatedAt:
+		return m.CreatedAt()
+	case newslettersubscriber.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *NewsletterSubscriberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case newslettersubscriber.FieldEmail:
+		return m.OldEmail(ctx)
+	case newslettersubscriber.FieldFirstname:
+		return m.OldFirstname(ctx)
+	case newslettersubscriber.FieldLastname:
+		return m.OldLastname(ctx)
+	case newslettersubscriber.FieldStatus:
+		return m.OldStatus(ctx)
+	case newslettersubscriber.FieldSource:
+		return m.OldSource(ctx)
+	case newslettersubscriber.FieldToken:
+		return m.OldToken(ctx)
+	case newslettersubscriber.FieldRequestedAt:
+		return m.OldRequestedAt(ctx)
+	case newslettersubscriber.FieldConfirmedAt:
+		return m.OldConfirmedAt(ctx)
+	case newslettersubscriber.FieldUnsubscribedAt:
+		return m.OldUnsubscribedAt(ctx)
+	case newslettersubscriber.FieldSyncedAt:
+		return m.OldSyncedAt(ctx)
+	case newslettersubscriber.FieldFreeIssueItemID:
+		return m.OldFreeIssueItemID(ctx)
+	case newslettersubscriber.FieldFreeIssueAt:
+		return m.OldFreeIssueAt(ctx)
+	case newslettersubscriber.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case newslettersubscriber.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown NewsletterSubscriber field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *NewsletterSubscriberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case newslettersubscriber.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case newslettersubscriber.FieldFirstname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstname(v)
+		return nil
+	case newslettersubscriber.FieldLastname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastname(v)
+		return nil
+	case newslettersubscriber.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case newslettersubscriber.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case newslettersubscriber.FieldToken:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToken(v)
+		return nil
+	case newslettersubscriber.FieldRequestedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestedAt(v)
+		return nil
+	case newslettersubscriber.FieldConfirmedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfirmedAt(v)
+		return nil
+	case newslettersubscriber.FieldUnsubscribedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUnsubscribedAt(v)
+		return nil
+	case newslettersubscriber.FieldSyncedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSyncedAt(v)
+		return nil
+	case newslettersubscriber.FieldFreeIssueItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFreeIssueItemID(v)
+		return nil
+	case newslettersubscriber.FieldFreeIssueAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFreeIssueAt(v)
+		return nil
+	case newslettersubscriber.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case newslettersubscriber.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown NewsletterSubscriber field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *NewsletterSubscriberMutation) AddedFields() []string {
+	var fields []string
+	if m.addfree_issue_item_id != nil {
+		fields = append(fields, newslettersubscriber.FieldFreeIssueItemID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *NewsletterSubscriberMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case newslettersubscriber.FieldFreeIssueItemID:
+		return m.AddedFreeIssueItemID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *NewsletterSubscriberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case newslettersubscriber.FieldFreeIssueItemID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFreeIssueItemID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown NewsletterSubscriber numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *NewsletterSubscriberMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(newslettersubscriber.FieldConfirmedAt) {
+		fields = append(fields, newslettersubscriber.FieldConfirmedAt)
+	}
+	if m.FieldCleared(newslettersubscriber.FieldUnsubscribedAt) {
+		fields = append(fields, newslettersubscriber.FieldUnsubscribedAt)
+	}
+	if m.FieldCleared(newslettersubscriber.FieldSyncedAt) {
+		fields = append(fields, newslettersubscriber.FieldSyncedAt)
+	}
+	if m.FieldCleared(newslettersubscriber.FieldFreeIssueItemID) {
+		fields = append(fields, newslettersubscriber.FieldFreeIssueItemID)
+	}
+	if m.FieldCleared(newslettersubscriber.FieldFreeIssueAt) {
+		fields = append(fields, newslettersubscriber.FieldFreeIssueAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *NewsletterSubscriberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *NewsletterSubscriberMutation) ClearField(name string) error {
+	switch name {
+	case newslettersubscriber.FieldConfirmedAt:
+		m.ClearConfirmedAt()
+		return nil
+	case newslettersubscriber.FieldUnsubscribedAt:
+		m.ClearUnsubscribedAt()
+		return nil
+	case newslettersubscriber.FieldSyncedAt:
+		m.ClearSyncedAt()
+		return nil
+	case newslettersubscriber.FieldFreeIssueItemID:
+		m.ClearFreeIssueItemID()
+		return nil
+	case newslettersubscriber.FieldFreeIssueAt:
+		m.ClearFreeIssueAt()
+		return nil
+	}
+	return fmt.Errorf("unknown NewsletterSubscriber nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *NewsletterSubscriberMutation) ResetField(name string) error {
+	switch name {
+	case newslettersubscriber.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case newslettersubscriber.FieldFirstname:
+		m.ResetFirstname()
+		return nil
+	case newslettersubscriber.FieldLastname:
+		m.ResetLastname()
+		return nil
+	case newslettersubscriber.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case newslettersubscriber.FieldSource:
+		m.ResetSource()
+		return nil
+	case newslettersubscriber.FieldToken:
+		m.ResetToken()
+		return nil
+	case newslettersubscriber.FieldRequestedAt:
+		m.ResetRequestedAt()
+		return nil
+	case newslettersubscriber.FieldConfirmedAt:
+		m.ResetConfirmedAt()
+		return nil
+	case newslettersubscriber.FieldUnsubscribedAt:
+		m.ResetUnsubscribedAt()
+		return nil
+	case newslettersubscriber.FieldSyncedAt:
+		m.ResetSyncedAt()
+		return nil
+	case newslettersubscriber.FieldFreeIssueItemID:
+		m.ResetFreeIssueItemID()
+		return nil
+	case newslettersubscriber.FieldFreeIssueAt:
+		m.ResetFreeIssueAt()
+		return nil
+	case newslettersubscriber.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case newslettersubscriber.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown NewsletterSubscriber field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *NewsletterSubscriberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *NewsletterSubscriberMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *NewsletterSubscriberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *NewsletterSubscriberMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *NewsletterSubscriberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *NewsletterSubscriberMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown NewsletterSubscriber unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *NewsletterSubscriberMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown NewsletterSubscriber edge %s", name)
 }
 
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
@@ -16821,6 +17865,14 @@ type SettingsMutation struct {
 	_FeedbackEnabled            *bool
 	_FeedbackEmail              *string
 	_NewsletterEnabled          *bool
+	_NewsletterFreeIssueEnabled *bool
+	_NewsletterFormTitle        *string
+	_NewsletterFormIntro        *string
+	_NewsletterFreeIssueText    *string
+	_NewsletterConsentText      *string
+	_NewsletterSuccessText      *string
+	_NewsletterLogo             *string
+	_NewsletterCustomCSS        *string
 	_IDScanEnabled              *bool
 	_NextcloudEnabled           *bool
 	_SteckbriefEnabled          *bool
@@ -18501,6 +19553,294 @@ func (m *SettingsMutation) ResetNewsletterEnabled() {
 	m._NewsletterEnabled = nil
 }
 
+// SetNewsletterFreeIssueEnabled sets the "NewsletterFreeIssueEnabled" field.
+func (m *SettingsMutation) SetNewsletterFreeIssueEnabled(b bool) {
+	m._NewsletterFreeIssueEnabled = &b
+}
+
+// NewsletterFreeIssueEnabled returns the value of the "NewsletterFreeIssueEnabled" field in the mutation.
+func (m *SettingsMutation) NewsletterFreeIssueEnabled() (r bool, exists bool) {
+	v := m._NewsletterFreeIssueEnabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterFreeIssueEnabled returns the old "NewsletterFreeIssueEnabled" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterFreeIssueEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterFreeIssueEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterFreeIssueEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterFreeIssueEnabled: %w", err)
+	}
+	return oldValue.NewsletterFreeIssueEnabled, nil
+}
+
+// ResetNewsletterFreeIssueEnabled resets all changes to the "NewsletterFreeIssueEnabled" field.
+func (m *SettingsMutation) ResetNewsletterFreeIssueEnabled() {
+	m._NewsletterFreeIssueEnabled = nil
+}
+
+// SetNewsletterFormTitle sets the "NewsletterFormTitle" field.
+func (m *SettingsMutation) SetNewsletterFormTitle(s string) {
+	m._NewsletterFormTitle = &s
+}
+
+// NewsletterFormTitle returns the value of the "NewsletterFormTitle" field in the mutation.
+func (m *SettingsMutation) NewsletterFormTitle() (r string, exists bool) {
+	v := m._NewsletterFormTitle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterFormTitle returns the old "NewsletterFormTitle" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterFormTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterFormTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterFormTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterFormTitle: %w", err)
+	}
+	return oldValue.NewsletterFormTitle, nil
+}
+
+// ResetNewsletterFormTitle resets all changes to the "NewsletterFormTitle" field.
+func (m *SettingsMutation) ResetNewsletterFormTitle() {
+	m._NewsletterFormTitle = nil
+}
+
+// SetNewsletterFormIntro sets the "NewsletterFormIntro" field.
+func (m *SettingsMutation) SetNewsletterFormIntro(s string) {
+	m._NewsletterFormIntro = &s
+}
+
+// NewsletterFormIntro returns the value of the "NewsletterFormIntro" field in the mutation.
+func (m *SettingsMutation) NewsletterFormIntro() (r string, exists bool) {
+	v := m._NewsletterFormIntro
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterFormIntro returns the old "NewsletterFormIntro" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterFormIntro(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterFormIntro is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterFormIntro requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterFormIntro: %w", err)
+	}
+	return oldValue.NewsletterFormIntro, nil
+}
+
+// ResetNewsletterFormIntro resets all changes to the "NewsletterFormIntro" field.
+func (m *SettingsMutation) ResetNewsletterFormIntro() {
+	m._NewsletterFormIntro = nil
+}
+
+// SetNewsletterFreeIssueText sets the "NewsletterFreeIssueText" field.
+func (m *SettingsMutation) SetNewsletterFreeIssueText(s string) {
+	m._NewsletterFreeIssueText = &s
+}
+
+// NewsletterFreeIssueText returns the value of the "NewsletterFreeIssueText" field in the mutation.
+func (m *SettingsMutation) NewsletterFreeIssueText() (r string, exists bool) {
+	v := m._NewsletterFreeIssueText
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterFreeIssueText returns the old "NewsletterFreeIssueText" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterFreeIssueText(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterFreeIssueText is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterFreeIssueText requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterFreeIssueText: %w", err)
+	}
+	return oldValue.NewsletterFreeIssueText, nil
+}
+
+// ResetNewsletterFreeIssueText resets all changes to the "NewsletterFreeIssueText" field.
+func (m *SettingsMutation) ResetNewsletterFreeIssueText() {
+	m._NewsletterFreeIssueText = nil
+}
+
+// SetNewsletterConsentText sets the "NewsletterConsentText" field.
+func (m *SettingsMutation) SetNewsletterConsentText(s string) {
+	m._NewsletterConsentText = &s
+}
+
+// NewsletterConsentText returns the value of the "NewsletterConsentText" field in the mutation.
+func (m *SettingsMutation) NewsletterConsentText() (r string, exists bool) {
+	v := m._NewsletterConsentText
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterConsentText returns the old "NewsletterConsentText" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterConsentText(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterConsentText is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterConsentText requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterConsentText: %w", err)
+	}
+	return oldValue.NewsletterConsentText, nil
+}
+
+// ResetNewsletterConsentText resets all changes to the "NewsletterConsentText" field.
+func (m *SettingsMutation) ResetNewsletterConsentText() {
+	m._NewsletterConsentText = nil
+}
+
+// SetNewsletterSuccessText sets the "NewsletterSuccessText" field.
+func (m *SettingsMutation) SetNewsletterSuccessText(s string) {
+	m._NewsletterSuccessText = &s
+}
+
+// NewsletterSuccessText returns the value of the "NewsletterSuccessText" field in the mutation.
+func (m *SettingsMutation) NewsletterSuccessText() (r string, exists bool) {
+	v := m._NewsletterSuccessText
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterSuccessText returns the old "NewsletterSuccessText" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterSuccessText(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterSuccessText is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterSuccessText requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterSuccessText: %w", err)
+	}
+	return oldValue.NewsletterSuccessText, nil
+}
+
+// ResetNewsletterSuccessText resets all changes to the "NewsletterSuccessText" field.
+func (m *SettingsMutation) ResetNewsletterSuccessText() {
+	m._NewsletterSuccessText = nil
+}
+
+// SetNewsletterLogo sets the "NewsletterLogo" field.
+func (m *SettingsMutation) SetNewsletterLogo(s string) {
+	m._NewsletterLogo = &s
+}
+
+// NewsletterLogo returns the value of the "NewsletterLogo" field in the mutation.
+func (m *SettingsMutation) NewsletterLogo() (r string, exists bool) {
+	v := m._NewsletterLogo
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterLogo returns the old "NewsletterLogo" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterLogo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterLogo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterLogo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterLogo: %w", err)
+	}
+	return oldValue.NewsletterLogo, nil
+}
+
+// ResetNewsletterLogo resets all changes to the "NewsletterLogo" field.
+func (m *SettingsMutation) ResetNewsletterLogo() {
+	m._NewsletterLogo = nil
+}
+
+// SetNewsletterCustomCSS sets the "NewsletterCustomCSS" field.
+func (m *SettingsMutation) SetNewsletterCustomCSS(s string) {
+	m._NewsletterCustomCSS = &s
+}
+
+// NewsletterCustomCSS returns the value of the "NewsletterCustomCSS" field in the mutation.
+func (m *SettingsMutation) NewsletterCustomCSS() (r string, exists bool) {
+	v := m._NewsletterCustomCSS
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewsletterCustomCSS returns the old "NewsletterCustomCSS" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldNewsletterCustomCSS(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewsletterCustomCSS is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewsletterCustomCSS requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewsletterCustomCSS: %w", err)
+	}
+	return oldValue.NewsletterCustomCSS, nil
+}
+
+// ResetNewsletterCustomCSS resets all changes to the "NewsletterCustomCSS" field.
+func (m *SettingsMutation) ResetNewsletterCustomCSS() {
+	m._NewsletterCustomCSS = nil
+}
+
 // SetIDScanEnabled sets the "IDScanEnabled" field.
 func (m *SettingsMutation) SetIDScanEnabled(b bool) {
 	m._IDScanEnabled = &b
@@ -19006,7 +20346,7 @@ func (m *SettingsMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SettingsMutation) Fields() []string {
-	fields := make([]string, 0, 53)
+	fields := make([]string, 0, 61)
 	if m._AGBUrl != nil {
 		fields = append(fields, settings.FieldAGBUrl)
 	}
@@ -19129,6 +20469,30 @@ func (m *SettingsMutation) Fields() []string {
 	}
 	if m._NewsletterEnabled != nil {
 		fields = append(fields, settings.FieldNewsletterEnabled)
+	}
+	if m._NewsletterFreeIssueEnabled != nil {
+		fields = append(fields, settings.FieldNewsletterFreeIssueEnabled)
+	}
+	if m._NewsletterFormTitle != nil {
+		fields = append(fields, settings.FieldNewsletterFormTitle)
+	}
+	if m._NewsletterFormIntro != nil {
+		fields = append(fields, settings.FieldNewsletterFormIntro)
+	}
+	if m._NewsletterFreeIssueText != nil {
+		fields = append(fields, settings.FieldNewsletterFreeIssueText)
+	}
+	if m._NewsletterConsentText != nil {
+		fields = append(fields, settings.FieldNewsletterConsentText)
+	}
+	if m._NewsletterSuccessText != nil {
+		fields = append(fields, settings.FieldNewsletterSuccessText)
+	}
+	if m._NewsletterLogo != nil {
+		fields = append(fields, settings.FieldNewsletterLogo)
+	}
+	if m._NewsletterCustomCSS != nil {
+		fields = append(fields, settings.FieldNewsletterCustomCSS)
 	}
 	if m._IDScanEnabled != nil {
 		fields = append(fields, settings.FieldIDScanEnabled)
@@ -19256,6 +20620,22 @@ func (m *SettingsMutation) Field(name string) (ent.Value, bool) {
 		return m.FeedbackEmail()
 	case settings.FieldNewsletterEnabled:
 		return m.NewsletterEnabled()
+	case settings.FieldNewsletterFreeIssueEnabled:
+		return m.NewsletterFreeIssueEnabled()
+	case settings.FieldNewsletterFormTitle:
+		return m.NewsletterFormTitle()
+	case settings.FieldNewsletterFormIntro:
+		return m.NewsletterFormIntro()
+	case settings.FieldNewsletterFreeIssueText:
+		return m.NewsletterFreeIssueText()
+	case settings.FieldNewsletterConsentText:
+		return m.NewsletterConsentText()
+	case settings.FieldNewsletterSuccessText:
+		return m.NewsletterSuccessText()
+	case settings.FieldNewsletterLogo:
+		return m.NewsletterLogo()
+	case settings.FieldNewsletterCustomCSS:
+		return m.NewsletterCustomCSS()
 	case settings.FieldIDScanEnabled:
 		return m.IDScanEnabled()
 	case settings.FieldNextcloudEnabled:
@@ -19371,6 +20751,22 @@ func (m *SettingsMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldFeedbackEmail(ctx)
 	case settings.FieldNewsletterEnabled:
 		return m.OldNewsletterEnabled(ctx)
+	case settings.FieldNewsletterFreeIssueEnabled:
+		return m.OldNewsletterFreeIssueEnabled(ctx)
+	case settings.FieldNewsletterFormTitle:
+		return m.OldNewsletterFormTitle(ctx)
+	case settings.FieldNewsletterFormIntro:
+		return m.OldNewsletterFormIntro(ctx)
+	case settings.FieldNewsletterFreeIssueText:
+		return m.OldNewsletterFreeIssueText(ctx)
+	case settings.FieldNewsletterConsentText:
+		return m.OldNewsletterConsentText(ctx)
+	case settings.FieldNewsletterSuccessText:
+		return m.OldNewsletterSuccessText(ctx)
+	case settings.FieldNewsletterLogo:
+		return m.OldNewsletterLogo(ctx)
+	case settings.FieldNewsletterCustomCSS:
+		return m.OldNewsletterCustomCSS(ctx)
 	case settings.FieldIDScanEnabled:
 		return m.OldIDScanEnabled(ctx)
 	case settings.FieldNextcloudEnabled:
@@ -19691,6 +21087,62 @@ func (m *SettingsMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetNewsletterEnabled(v)
 		return nil
+	case settings.FieldNewsletterFreeIssueEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterFreeIssueEnabled(v)
+		return nil
+	case settings.FieldNewsletterFormTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterFormTitle(v)
+		return nil
+	case settings.FieldNewsletterFormIntro:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterFormIntro(v)
+		return nil
+	case settings.FieldNewsletterFreeIssueText:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterFreeIssueText(v)
+		return nil
+	case settings.FieldNewsletterConsentText:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterConsentText(v)
+		return nil
+	case settings.FieldNewsletterSuccessText:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterSuccessText(v)
+		return nil
+	case settings.FieldNewsletterLogo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterLogo(v)
+		return nil
+	case settings.FieldNewsletterCustomCSS:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewsletterCustomCSS(v)
+		return nil
 	case settings.FieldIDScanEnabled:
 		v, ok := value.(bool)
 		if !ok {
@@ -19997,6 +21449,30 @@ func (m *SettingsMutation) ResetField(name string) error {
 		return nil
 	case settings.FieldNewsletterEnabled:
 		m.ResetNewsletterEnabled()
+		return nil
+	case settings.FieldNewsletterFreeIssueEnabled:
+		m.ResetNewsletterFreeIssueEnabled()
+		return nil
+	case settings.FieldNewsletterFormTitle:
+		m.ResetNewsletterFormTitle()
+		return nil
+	case settings.FieldNewsletterFormIntro:
+		m.ResetNewsletterFormIntro()
+		return nil
+	case settings.FieldNewsletterFreeIssueText:
+		m.ResetNewsletterFreeIssueText()
+		return nil
+	case settings.FieldNewsletterConsentText:
+		m.ResetNewsletterConsentText()
+		return nil
+	case settings.FieldNewsletterSuccessText:
+		m.ResetNewsletterSuccessText()
+		return nil
+	case settings.FieldNewsletterLogo:
+		m.ResetNewsletterLogo()
+		return nil
+	case settings.FieldNewsletterCustomCSS:
+		m.ResetNewsletterCustomCSS()
 		return nil
 	case settings.FieldIDScanEnabled:
 		m.ResetIDScanEnabled()

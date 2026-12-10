@@ -38,6 +38,8 @@ type Tx struct {
 	MailTask *MailTaskClient
 	// MailTemplate is the client for interacting with the MailTemplate builders.
 	MailTemplate *MailTemplateClient
+	// NewsletterSubscriber is the client for interacting with the NewsletterSubscriber builders.
+	NewsletterSubscriber *NewsletterSubscriberClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderEntry is the client for interacting with the OrderEntry builders.
@@ -196,6 +198,7 @@ func (tx *Tx) init() {
 	tx.Location = NewLocationClient(tx.config)
 	tx.MailTask = NewMailTaskClient(tx.config)
 	tx.MailTemplate = NewMailTemplateClient(tx.config)
+	tx.NewsletterSubscriber = NewNewsletterSubscriberClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderEntry = NewOrderEntryClient(tx.config)
 	tx.PDF = NewPDFClient(tx.config)

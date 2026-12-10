@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/augustin-wien/augustina-backend/config"
 	"github.com/augustin-wien/augustina-backend/database"
+	"github.com/augustin-wien/augustina-backend/ent"
 	"github.com/augustin-wien/augustina-backend/mailer"
 	"github.com/augustin-wien/augustina-backend/paymentprovider"
 	"github.com/augustin-wien/augustina-backend/utils"
@@ -114,6 +116,7 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 	_, err := database.Db.GetItemByName(config.Config.TransactionCostsName)
 	require.NoError(t, err, "the test database has the transaction costs item")
 	require.NoError(t, database.Db.CreateOrUpdateMailTemplate("PDFLicenceItemTemplate.html", "Dein PDF", `<a href="{{.URL}}">PDF</a>`))
+	require.NoError(t, database.Db.EntClient.Settings.Update().SetNewsletterEnabled(true).Exec(context.Background()))
 
 	cases := []struct {
 		name  string
@@ -195,7 +198,7 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 		{"update customer", 200, func(t *testing.T, _ int) sweepRequest {
 			c, err := database.Db.CreateCustomer(&database.Customer{Email: fmt.Sprintf("sweep-upd-%d@example.com", sweepSeq.Add(1))})
 			require.NoError(t, err)
-			return sweepRequest{method: "PUT", path: fmt.Sprintf("/api/customers/%d/", c.ID), body: fmt.Sprintf(`{"email":%q,"firstname":"Neu","newsletter":true}`, c.Email)}
+			return sweepRequest{method: "PUT", path: fmt.Sprintf("/api/customers/%d/", c.ID), body: fmt.Sprintf(`{"email":%q,"firstname":"Neu"}`, c.Email)}
 		}},
 		{"update abonement", 200, func(t *testing.T, _ int) sweepRequest {
 			c, err := database.Db.CreateCustomer(&database.Customer{Email: fmt.Sprintf("sweep-aboupd-%d@example.com", sweepSeq.Add(1))})
@@ -251,6 +254,35 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 			_, code := sweepUnverifiedOrder(t, v, a, sweepItem(t, "normal_item"))
 			return sweepRequest{method: "POST", path: fmt.Sprintf("/api/orders/failure/%d/retry/", code)}
 		}},
+		{"newsletter captcha", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "GET", path: "/api/newsletter/captcha/"}
+		}},
+		{"newsletter subscribe", 200, func(t *testing.T, _ int) sweepRequest {
+			body, _ := json.Marshal(newsletterSubscribeRequest{Email: fmt.Sprintf("sweep-nl-%d@example.com", sweepSeq.Add(1)), Captcha: solvedCaptcha(t)})
+			return sweepRequest{method: "POST", path: "/api/newsletter/subscribe/", body: string(body)}
+		}},
+		{"newsletter confirm", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "POST", path: "/api/newsletter/confirm/", body: fmt.Sprintf(`{"Token":%q}`, sweepNewsletterSubscriber(t).Token)}
+		}},
+		{"newsletter unsubscribe by address", 200, func(t *testing.T, _ int) sweepRequest {
+			body, _ := json.Marshal(newsletterUnsubscribeRequest{Email: sweepNewsletterSubscriber(t).Email, Captcha: solvedCaptcha(t)})
+			return sweepRequest{method: "POST", path: "/api/newsletter/unsubscribe/", body: string(body)}
+		}},
+		{"newsletter list", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "GET", path: "/api/newsletter/subscribers/?status=pending&search=sweep"}
+		}},
+		{"newsletter add", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "POST", path: "/api/newsletter/subscribers/", body: fmt.Sprintf(`{"Email":"sweep-nla-%d@example.com"}`, sweepSeq.Add(1))}
+		}},
+		{"newsletter resend", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "POST", path: fmt.Sprintf("/api/newsletter/subscribers/%d/resend/", sweepNewsletterSubscriber(t).ID)}
+		}},
+		{"newsletter unsubscribe", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "POST", path: fmt.Sprintf("/api/newsletter/subscribers/%d/unsubscribe/", sweepNewsletterSubscriber(t).ID)}
+		}},
+		{"newsletter delete", 200, func(t *testing.T, _ int) sweepRequest {
+			return sweepRequest{method: "DELETE", path: fmt.Sprintf("/api/newsletter/subscribers/%d/", sweepNewsletterSubscriber(t).ID)}
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -259,4 +291,14 @@ func TestHandlerFlowsSurviveEachDatabaseFailure(t *testing.T) {
 			sweepHandler(t, tc.want, tc.setup)
 		})
 	}
+}
+
+// sweepNewsletterSubscriber signs up a new address directly in the database
+func sweepNewsletterSubscriber(t *testing.T) *ent.NewsletterSubscriber {
+	t.Helper()
+	email := fmt.Sprintf("sweep-nls-%d@example.com", sweepSeq.Add(1))
+	require.NoError(t, database.Db.SubscribeToNewsletter(email, "", "", database.NewsletterSourceForm))
+	sub, err := newsletterSubscriberByEmail(email)
+	require.NoError(t, err)
+	return sub
 }

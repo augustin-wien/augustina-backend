@@ -99,6 +99,22 @@ type Settings struct {
 	FeedbackEmail string `json:"FeedbackEmail"`
 	// NewsletterEnabled holds the value of the "NewsletterEnabled" field.
 	NewsletterEnabled bool `json:"NewsletterEnabled"`
+	// NewsletterFreeIssueEnabled holds the value of the "NewsletterFreeIssueEnabled" field.
+	NewsletterFreeIssueEnabled bool `json:"NewsletterFreeIssueEnabled"`
+	// NewsletterFormTitle holds the value of the "NewsletterFormTitle" field.
+	NewsletterFormTitle string `json:"NewsletterFormTitle"`
+	// NewsletterFormIntro holds the value of the "NewsletterFormIntro" field.
+	NewsletterFormIntro string `json:"NewsletterFormIntro"`
+	// NewsletterFreeIssueText holds the value of the "NewsletterFreeIssueText" field.
+	NewsletterFreeIssueText string `json:"NewsletterFreeIssueText"`
+	// NewsletterConsentText holds the value of the "NewsletterConsentText" field.
+	NewsletterConsentText string `json:"NewsletterConsentText"`
+	// NewsletterSuccessText holds the value of the "NewsletterSuccessText" field.
+	NewsletterSuccessText string `json:"NewsletterSuccessText"`
+	// NewsletterLogo holds the value of the "NewsletterLogo" field.
+	NewsletterLogo string `json:"NewsletterLogo"`
+	// NewsletterCustomCSS holds the value of the "NewsletterCustomCSS" field.
+	NewsletterCustomCSS string `json:"NewsletterCustomCSS"`
 	// IDScanEnabled holds the value of the "IDScanEnabled" field.
 	IDScanEnabled bool `json:"IDScanEnabled"`
 	// NextcloudEnabled holds the value of the "NextcloudEnabled" field.
@@ -155,13 +171,13 @@ func (*Settings) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case settings.FieldOrgaCoversTransactionCosts, settings.FieldWebshopIsClosed, settings.FieldUseVendorLicenseIdInShop, settings.FieldQRCodeEnableLogo, settings.FieldUseTipInsteadOfDonation, settings.FieldShopLanding, settings.FieldAbonementEnabled, settings.FieldVoucherEnabled, settings.FieldPOSEnabled, settings.FieldDonationTrackingEnabled, settings.FieldAGBRequired, settings.FieldDonationPageEnabled, settings.FieldMatomoTrackCart, settings.FieldFeedbackEnabled, settings.FieldNewsletterEnabled, settings.FieldIDScanEnabled, settings.FieldNextcloudEnabled, settings.FieldSteckbriefEnabled:
+		case settings.FieldOrgaCoversTransactionCosts, settings.FieldWebshopIsClosed, settings.FieldUseVendorLicenseIdInShop, settings.FieldQRCodeEnableLogo, settings.FieldUseTipInsteadOfDonation, settings.FieldShopLanding, settings.FieldAbonementEnabled, settings.FieldVoucherEnabled, settings.FieldPOSEnabled, settings.FieldDonationTrackingEnabled, settings.FieldAGBRequired, settings.FieldDonationPageEnabled, settings.FieldMatomoTrackCart, settings.FieldFeedbackEnabled, settings.FieldNewsletterEnabled, settings.FieldNewsletterFreeIssueEnabled, settings.FieldIDScanEnabled, settings.FieldNextcloudEnabled, settings.FieldSteckbriefEnabled:
 			values[i] = new(sql.NullBool)
 		case settings.FieldMapCenterLat, settings.FieldMapCenterLong:
 			values[i] = new(sql.NullFloat64)
 		case settings.FieldID, settings.FieldMaxOrderAmount, settings.FieldWordPressInviteTTL:
 			values[i] = new(sql.NullInt64)
-		case settings.FieldAGBUrl, settings.FieldColor, settings.FieldFontColor, settings.FieldLogo, settings.FieldVendorNotFoundHelpUrl, settings.FieldMaintainanceModeHelpUrl, settings.FieldVendorEmailPostfix, settings.FieldNewspaperName, settings.FieldQRCodeUrl, settings.FieldQRCodeLogoImgUrl, settings.FieldFavicon, settings.FieldQRCodeSettings, settings.FieldDigitalItemsUrl, settings.FieldAbonementUrl, settings.FieldWordPressInviteURL, settings.FieldWordPressInviteAPIKey, settings.FieldPrivacyPolicyUrl, settings.FieldMatomoUrl, settings.FieldMatomoSiteId, settings.FieldOnlinePaperUrl, settings.FieldMailSenderName, settings.FieldFeedbackEmail, settings.FieldNextcloudURL, settings.FieldNextcloudPublicURL, settings.FieldNextcloudUsername, settings.FieldNextcloudAppPassword, settings.FieldNextcloudVendorRoot, settings.FieldOdooWebhookURL, settings.FieldOdooWebhookToken, settings.FieldOdooDBFilter, settings.FieldAccountingReportEmail:
+		case settings.FieldAGBUrl, settings.FieldColor, settings.FieldFontColor, settings.FieldLogo, settings.FieldVendorNotFoundHelpUrl, settings.FieldMaintainanceModeHelpUrl, settings.FieldVendorEmailPostfix, settings.FieldNewspaperName, settings.FieldQRCodeUrl, settings.FieldQRCodeLogoImgUrl, settings.FieldFavicon, settings.FieldQRCodeSettings, settings.FieldDigitalItemsUrl, settings.FieldAbonementUrl, settings.FieldWordPressInviteURL, settings.FieldWordPressInviteAPIKey, settings.FieldPrivacyPolicyUrl, settings.FieldMatomoUrl, settings.FieldMatomoSiteId, settings.FieldOnlinePaperUrl, settings.FieldMailSenderName, settings.FieldFeedbackEmail, settings.FieldNewsletterFormTitle, settings.FieldNewsletterFormIntro, settings.FieldNewsletterFreeIssueText, settings.FieldNewsletterConsentText, settings.FieldNewsletterSuccessText, settings.FieldNewsletterLogo, settings.FieldNewsletterCustomCSS, settings.FieldNextcloudURL, settings.FieldNextcloudPublicURL, settings.FieldNextcloudUsername, settings.FieldNextcloudAppPassword, settings.FieldNextcloudVendorRoot, settings.FieldOdooWebhookURL, settings.FieldOdooWebhookToken, settings.FieldOdooDBFilter, settings.FieldAccountingReportEmail:
 			values[i] = new(sql.NullString)
 		case settings.ForeignKeys[0]: // mainitem
 			values[i] = new(sql.NullInt64)
@@ -432,6 +448,54 @@ func (_m *Settings) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.NewsletterEnabled = value.Bool
 			}
+		case settings.FieldNewsletterFreeIssueEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterFreeIssueEnabled", values[i])
+			} else if value.Valid {
+				_m.NewsletterFreeIssueEnabled = value.Bool
+			}
+		case settings.FieldNewsletterFormTitle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterFormTitle", values[i])
+			} else if value.Valid {
+				_m.NewsletterFormTitle = value.String
+			}
+		case settings.FieldNewsletterFormIntro:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterFormIntro", values[i])
+			} else if value.Valid {
+				_m.NewsletterFormIntro = value.String
+			}
+		case settings.FieldNewsletterFreeIssueText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterFreeIssueText", values[i])
+			} else if value.Valid {
+				_m.NewsletterFreeIssueText = value.String
+			}
+		case settings.FieldNewsletterConsentText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterConsentText", values[i])
+			} else if value.Valid {
+				_m.NewsletterConsentText = value.String
+			}
+		case settings.FieldNewsletterSuccessText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterSuccessText", values[i])
+			} else if value.Valid {
+				_m.NewsletterSuccessText = value.String
+			}
+		case settings.FieldNewsletterLogo:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterLogo", values[i])
+			} else if value.Valid {
+				_m.NewsletterLogo = value.String
+			}
+		case settings.FieldNewsletterCustomCSS:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field NewsletterCustomCSS", values[i])
+			} else if value.Valid {
+				_m.NewsletterCustomCSS = value.String
+			}
 		case settings.FieldIDScanEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field IDScanEnabled", values[i])
@@ -674,6 +738,30 @@ func (_m *Settings) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("NewsletterEnabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.NewsletterEnabled))
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterFreeIssueEnabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.NewsletterFreeIssueEnabled))
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterFormTitle=")
+	builder.WriteString(_m.NewsletterFormTitle)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterFormIntro=")
+	builder.WriteString(_m.NewsletterFormIntro)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterFreeIssueText=")
+	builder.WriteString(_m.NewsletterFreeIssueText)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterConsentText=")
+	builder.WriteString(_m.NewsletterConsentText)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterSuccessText=")
+	builder.WriteString(_m.NewsletterSuccessText)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterLogo=")
+	builder.WriteString(_m.NewsletterLogo)
+	builder.WriteString(", ")
+	builder.WriteString("NewsletterCustomCSS=")
+	builder.WriteString(_m.NewsletterCustomCSS)
 	builder.WriteString(", ")
 	builder.WriteString("IDScanEnabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IDScanEnabled))

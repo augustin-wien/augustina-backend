@@ -159,8 +159,6 @@ var (
 		{Name: "firstname", Type: field.TypeString, Default: ""},
 		{Name: "lastname", Type: field.TypeString, Default: ""},
 		{Name: "licensegroups", Type: field.TypeString, Default: ""},
-		{Name: "newsletter", Type: field.TypeBool, Default: false},
-		{Name: "newsletter_at", Type: field.TypeTime, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime, Nullable: true},
 		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
 	}
@@ -331,6 +329,37 @@ var (
 		Name:       "mail_templates",
 		Columns:    MailTemplatesColumns,
 		PrimaryKey: []*schema.Column{MailTemplatesColumns[0]},
+	}
+	// NewsletterSubscriberColumns holds the columns for the "newsletter_subscriber" table.
+	NewsletterSubscriberColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "email", Type: field.TypeString, Unique: true},
+		{Name: "firstname", Type: field.TypeString, Default: ""},
+		{Name: "lastname", Type: field.TypeString, Default: ""},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "source", Type: field.TypeString, Default: ""},
+		{Name: "token", Type: field.TypeString, Unique: true},
+		{Name: "requested_at", Type: field.TypeTime},
+		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "synced_at", Type: field.TypeTime, Nullable: true},
+		{Name: "free_issue_item_id", Type: field.TypeInt, Nullable: true},
+		{Name: "free_issue_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// NewsletterSubscriberTable holds the schema information for the "newsletter_subscriber" table.
+	NewsletterSubscriberTable = &schema.Table{
+		Name:       "newsletter_subscriber",
+		Columns:    NewsletterSubscriberColumns,
+		PrimaryKey: []*schema.Column{NewsletterSubscriberColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "newslettersubscriber_status",
+				Unique:  false,
+				Columns: []*schema.Column{NewsletterSubscriberColumns[4]},
+			},
+		},
 	}
 	// PaymentorderColumns holds the columns for the "paymentorder" table.
 	PaymentorderColumns = []*schema.Column{
@@ -516,6 +545,14 @@ var (
 		{Name: "feedbackenabled", Type: field.TypeBool, Default: false},
 		{Name: "feedbackemail", Type: field.TypeString, Default: ""},
 		{Name: "newsletterenabled", Type: field.TypeBool, Default: false},
+		{Name: "newsletterfreeissueenabled", Type: field.TypeBool, Default: false},
+		{Name: "newsletterformtitle", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "newsletterformintro", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "newsletterfreeissuetext", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "newsletterconsenttext", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "newslettersuccesstext", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "newsletterlogo", Type: field.TypeString, Default: ""},
+		{Name: "newslettercustomcss", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "idscanenabled", Type: field.TypeBool, Default: false},
 		{Name: "nextcloudenabled", Type: field.TypeBool, Default: false},
 		{Name: "steckbriefenabled", Type: field.TypeBool, Default: false},
@@ -538,7 +575,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "settings_item_MainItem",
-				Columns:    []*schema.Column{SettingsColumns[54]},
+				Columns:    []*schema.Column{SettingsColumns[62]},
 				RefColumns: []*schema.Column{ItemColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -598,6 +635,7 @@ var (
 		LocationsTable,
 		MailTaskTable,
 		MailTemplatesTable,
+		NewsletterSubscriberTable,
 		PaymentorderTable,
 		OrderentryTable,
 		PdfTable,
@@ -636,6 +674,9 @@ func init() {
 	LocationsTable.ForeignKeys[0].RefTable = VendorTable
 	MailTaskTable.Annotation = &entsql.Annotation{
 		Table: "mail_task",
+	}
+	NewsletterSubscriberTable.Annotation = &entsql.Annotation{
+		Table: "newsletter_subscriber",
 	}
 	PaymentorderTable.Annotation = &entsql.Annotation{
 		Table: "paymentorder",

@@ -164,7 +164,7 @@ func TestQueriesSurviveEachDatabaseFailure(t *testing.T) {
 			if _, err := db.AddLicenseGroupToCustomer(f.customerID, "sweep_group"); err != nil {
 				return err
 			}
-			return db.SubscribeCustomerToNewsletter(f.customerID)
+			return db.SubscribeToNewsletter(fmt.Sprintf("sweep%d@example.com", f.customerID), "", "", NewsletterSourceCheckout)
 		}},
 		"ListCustomers": {verifiedFixture, func(db *Database, d any) error {
 			return errOf(db.ListCustomers())

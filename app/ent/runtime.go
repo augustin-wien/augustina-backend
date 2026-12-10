@@ -16,6 +16,7 @@ import (
 	"github.com/augustin-wien/augustina-backend/ent/item"
 	"github.com/augustin-wien/augustina-backend/ent/location"
 	"github.com/augustin-wien/augustina-backend/ent/mailtask"
+	"github.com/augustin-wien/augustina-backend/ent/newslettersubscriber"
 	"github.com/augustin-wien/augustina-backend/ent/order"
 	"github.com/augustin-wien/augustina-backend/ent/orderentry"
 	"github.com/augustin-wien/augustina-backend/ent/payment"
@@ -134,10 +135,6 @@ func init() {
 	customerDescLicensegroups := customerFields[5].Descriptor()
 	// customer.DefaultLicensegroups holds the default value on creation for the licensegroups field.
 	customer.DefaultLicensegroups = customerDescLicensegroups.Default.(string)
-	// customerDescNewsletter is the schema descriptor for newsletter field.
-	customerDescNewsletter := customerFields[6].Descriptor()
-	// customer.DefaultNewsletter holds the default value on creation for the newsletter field.
-	customer.DefaultNewsletter = customerDescNewsletter.Default.(bool)
 	// customerDescID is the schema descriptor for id field.
 	customerDescID := customerFields[0].Descriptor()
 	// customer.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -306,6 +303,36 @@ func init() {
 	mailtaskDescID := mailtaskFields[0].Descriptor()
 	// mailtask.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	mailtask.IDValidator = mailtaskDescID.Validators[0].(func(int) error)
+	newslettersubscriberFields := schema.NewsletterSubscriber{}.Fields()
+	_ = newslettersubscriberFields
+	// newslettersubscriberDescEmail is the schema descriptor for email field.
+	newslettersubscriberDescEmail := newslettersubscriberFields[1].Descriptor()
+	// newslettersubscriber.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	newslettersubscriber.EmailValidator = newslettersubscriberDescEmail.Validators[0].(func(string) error)
+	// newslettersubscriberDescFirstname is the schema descriptor for firstname field.
+	newslettersubscriberDescFirstname := newslettersubscriberFields[2].Descriptor()
+	// newslettersubscriber.DefaultFirstname holds the default value on creation for the firstname field.
+	newslettersubscriber.DefaultFirstname = newslettersubscriberDescFirstname.Default.(string)
+	// newslettersubscriberDescLastname is the schema descriptor for lastname field.
+	newslettersubscriberDescLastname := newslettersubscriberFields[3].Descriptor()
+	// newslettersubscriber.DefaultLastname holds the default value on creation for the lastname field.
+	newslettersubscriber.DefaultLastname = newslettersubscriberDescLastname.Default.(string)
+	// newslettersubscriberDescStatus is the schema descriptor for status field.
+	newslettersubscriberDescStatus := newslettersubscriberFields[4].Descriptor()
+	// newslettersubscriber.DefaultStatus holds the default value on creation for the status field.
+	newslettersubscriber.DefaultStatus = newslettersubscriberDescStatus.Default.(string)
+	// newslettersubscriberDescSource is the schema descriptor for source field.
+	newslettersubscriberDescSource := newslettersubscriberFields[5].Descriptor()
+	// newslettersubscriber.DefaultSource holds the default value on creation for the source field.
+	newslettersubscriber.DefaultSource = newslettersubscriberDescSource.Default.(string)
+	// newslettersubscriberDescToken is the schema descriptor for token field.
+	newslettersubscriberDescToken := newslettersubscriberFields[6].Descriptor()
+	// newslettersubscriber.TokenValidator is a validator for the "token" field. It is called by the builders before save.
+	newslettersubscriber.TokenValidator = newslettersubscriberDescToken.Validators[0].(func(string) error)
+	// newslettersubscriberDescID is the schema descriptor for id field.
+	newslettersubscriberDescID := newslettersubscriberFields[0].Descriptor()
+	// newslettersubscriber.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	newslettersubscriber.IDValidator = newslettersubscriberDescID.Validators[0].(func(int) error)
 	orderFields := schema.Order{}.Fields()
 	_ = orderFields
 	// orderDescNewsletter is the schema descriptor for newsletter field.
@@ -530,52 +557,84 @@ func init() {
 	settingsDescNewsletterEnabled := settingsFields[41].Descriptor()
 	// settings.DefaultNewsletterEnabled holds the default value on creation for the NewsletterEnabled field.
 	settings.DefaultNewsletterEnabled = settingsDescNewsletterEnabled.Default.(bool)
+	// settingsDescNewsletterFreeIssueEnabled is the schema descriptor for NewsletterFreeIssueEnabled field.
+	settingsDescNewsletterFreeIssueEnabled := settingsFields[42].Descriptor()
+	// settings.DefaultNewsletterFreeIssueEnabled holds the default value on creation for the NewsletterFreeIssueEnabled field.
+	settings.DefaultNewsletterFreeIssueEnabled = settingsDescNewsletterFreeIssueEnabled.Default.(bool)
+	// settingsDescNewsletterFormTitle is the schema descriptor for NewsletterFormTitle field.
+	settingsDescNewsletterFormTitle := settingsFields[43].Descriptor()
+	// settings.DefaultNewsletterFormTitle holds the default value on creation for the NewsletterFormTitle field.
+	settings.DefaultNewsletterFormTitle = settingsDescNewsletterFormTitle.Default.(string)
+	// settingsDescNewsletterFormIntro is the schema descriptor for NewsletterFormIntro field.
+	settingsDescNewsletterFormIntro := settingsFields[44].Descriptor()
+	// settings.DefaultNewsletterFormIntro holds the default value on creation for the NewsletterFormIntro field.
+	settings.DefaultNewsletterFormIntro = settingsDescNewsletterFormIntro.Default.(string)
+	// settingsDescNewsletterFreeIssueText is the schema descriptor for NewsletterFreeIssueText field.
+	settingsDescNewsletterFreeIssueText := settingsFields[45].Descriptor()
+	// settings.DefaultNewsletterFreeIssueText holds the default value on creation for the NewsletterFreeIssueText field.
+	settings.DefaultNewsletterFreeIssueText = settingsDescNewsletterFreeIssueText.Default.(string)
+	// settingsDescNewsletterConsentText is the schema descriptor for NewsletterConsentText field.
+	settingsDescNewsletterConsentText := settingsFields[46].Descriptor()
+	// settings.DefaultNewsletterConsentText holds the default value on creation for the NewsletterConsentText field.
+	settings.DefaultNewsletterConsentText = settingsDescNewsletterConsentText.Default.(string)
+	// settingsDescNewsletterSuccessText is the schema descriptor for NewsletterSuccessText field.
+	settingsDescNewsletterSuccessText := settingsFields[47].Descriptor()
+	// settings.DefaultNewsletterSuccessText holds the default value on creation for the NewsletterSuccessText field.
+	settings.DefaultNewsletterSuccessText = settingsDescNewsletterSuccessText.Default.(string)
+	// settingsDescNewsletterLogo is the schema descriptor for NewsletterLogo field.
+	settingsDescNewsletterLogo := settingsFields[48].Descriptor()
+	// settings.DefaultNewsletterLogo holds the default value on creation for the NewsletterLogo field.
+	settings.DefaultNewsletterLogo = settingsDescNewsletterLogo.Default.(string)
+	// settingsDescNewsletterCustomCSS is the schema descriptor for NewsletterCustomCSS field.
+	settingsDescNewsletterCustomCSS := settingsFields[49].Descriptor()
+	// settings.DefaultNewsletterCustomCSS holds the default value on creation for the NewsletterCustomCSS field.
+	settings.DefaultNewsletterCustomCSS = settingsDescNewsletterCustomCSS.Default.(string)
 	// settingsDescIDScanEnabled is the schema descriptor for IDScanEnabled field.
-	settingsDescIDScanEnabled := settingsFields[42].Descriptor()
+	settingsDescIDScanEnabled := settingsFields[50].Descriptor()
 	// settings.DefaultIDScanEnabled holds the default value on creation for the IDScanEnabled field.
 	settings.DefaultIDScanEnabled = settingsDescIDScanEnabled.Default.(bool)
 	// settingsDescNextcloudEnabled is the schema descriptor for NextcloudEnabled field.
-	settingsDescNextcloudEnabled := settingsFields[43].Descriptor()
+	settingsDescNextcloudEnabled := settingsFields[51].Descriptor()
 	// settings.DefaultNextcloudEnabled holds the default value on creation for the NextcloudEnabled field.
 	settings.DefaultNextcloudEnabled = settingsDescNextcloudEnabled.Default.(bool)
 	// settingsDescSteckbriefEnabled is the schema descriptor for SteckbriefEnabled field.
-	settingsDescSteckbriefEnabled := settingsFields[44].Descriptor()
+	settingsDescSteckbriefEnabled := settingsFields[52].Descriptor()
 	// settings.DefaultSteckbriefEnabled holds the default value on creation for the SteckbriefEnabled field.
 	settings.DefaultSteckbriefEnabled = settingsDescSteckbriefEnabled.Default.(bool)
 	// settingsDescNextcloudURL is the schema descriptor for NextcloudURL field.
-	settingsDescNextcloudURL := settingsFields[45].Descriptor()
+	settingsDescNextcloudURL := settingsFields[53].Descriptor()
 	// settings.DefaultNextcloudURL holds the default value on creation for the NextcloudURL field.
 	settings.DefaultNextcloudURL = settingsDescNextcloudURL.Default.(string)
 	// settingsDescNextcloudPublicURL is the schema descriptor for NextcloudPublicURL field.
-	settingsDescNextcloudPublicURL := settingsFields[46].Descriptor()
+	settingsDescNextcloudPublicURL := settingsFields[54].Descriptor()
 	// settings.DefaultNextcloudPublicURL holds the default value on creation for the NextcloudPublicURL field.
 	settings.DefaultNextcloudPublicURL = settingsDescNextcloudPublicURL.Default.(string)
 	// settingsDescNextcloudUsername is the schema descriptor for NextcloudUsername field.
-	settingsDescNextcloudUsername := settingsFields[47].Descriptor()
+	settingsDescNextcloudUsername := settingsFields[55].Descriptor()
 	// settings.DefaultNextcloudUsername holds the default value on creation for the NextcloudUsername field.
 	settings.DefaultNextcloudUsername = settingsDescNextcloudUsername.Default.(string)
 	// settingsDescNextcloudAppPassword is the schema descriptor for NextcloudAppPassword field.
-	settingsDescNextcloudAppPassword := settingsFields[48].Descriptor()
+	settingsDescNextcloudAppPassword := settingsFields[56].Descriptor()
 	// settings.DefaultNextcloudAppPassword holds the default value on creation for the NextcloudAppPassword field.
 	settings.DefaultNextcloudAppPassword = settingsDescNextcloudAppPassword.Default.(string)
 	// settingsDescNextcloudVendorRoot is the schema descriptor for NextcloudVendorRoot field.
-	settingsDescNextcloudVendorRoot := settingsFields[49].Descriptor()
+	settingsDescNextcloudVendorRoot := settingsFields[57].Descriptor()
 	// settings.DefaultNextcloudVendorRoot holds the default value on creation for the NextcloudVendorRoot field.
 	settings.DefaultNextcloudVendorRoot = settingsDescNextcloudVendorRoot.Default.(string)
 	// settingsDescOdooWebhookURL is the schema descriptor for OdooWebhookURL field.
-	settingsDescOdooWebhookURL := settingsFields[50].Descriptor()
+	settingsDescOdooWebhookURL := settingsFields[58].Descriptor()
 	// settings.DefaultOdooWebhookURL holds the default value on creation for the OdooWebhookURL field.
 	settings.DefaultOdooWebhookURL = settingsDescOdooWebhookURL.Default.(string)
 	// settingsDescOdooWebhookToken is the schema descriptor for OdooWebhookToken field.
-	settingsDescOdooWebhookToken := settingsFields[51].Descriptor()
+	settingsDescOdooWebhookToken := settingsFields[59].Descriptor()
 	// settings.DefaultOdooWebhookToken holds the default value on creation for the OdooWebhookToken field.
 	settings.DefaultOdooWebhookToken = settingsDescOdooWebhookToken.Default.(string)
 	// settingsDescOdooDBFilter is the schema descriptor for OdooDBFilter field.
-	settingsDescOdooDBFilter := settingsFields[52].Descriptor()
+	settingsDescOdooDBFilter := settingsFields[60].Descriptor()
 	// settings.DefaultOdooDBFilter holds the default value on creation for the OdooDBFilter field.
 	settings.DefaultOdooDBFilter = settingsDescOdooDBFilter.Default.(string)
 	// settingsDescAccountingReportEmail is the schema descriptor for AccountingReportEmail field.
-	settingsDescAccountingReportEmail := settingsFields[53].Descriptor()
+	settingsDescAccountingReportEmail := settingsFields[61].Descriptor()
 	// settings.DefaultAccountingReportEmail holds the default value on creation for the AccountingReportEmail field.
 	settings.DefaultAccountingReportEmail = settingsDescAccountingReportEmail.Default.(string)
 	// settingsDescID is the schema descriptor for id field.

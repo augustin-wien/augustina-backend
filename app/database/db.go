@@ -132,8 +132,6 @@ func (db *Database) InitEmptyTestDb() (err error) {
 		`ALTER TABLE "vendor" ADD COLUMN IF NOT EXISTS "steckbriefsupport" TEXT NOT NULL DEFAULT '';`,
 		`ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "steckbriefenabled" BOOLEAN NOT NULL DEFAULT FALSE;`,
 		`ALTER TABLE "paymentorder" ADD COLUMN IF NOT EXISTS "newsletter" BOOLEAN NOT NULL DEFAULT FALSE;`,
-		`ALTER TABLE "customer" ADD COLUMN IF NOT EXISTS "newsletter" BOOLEAN NOT NULL DEFAULT FALSE;`,
-		`ALTER TABLE "customer" ADD COLUMN IF NOT EXISTS "newsletter_at" TIMESTAMPTZ;`,
 		`CREATE TABLE IF NOT EXISTS "external_payments" (
 			"id" SERIAL PRIMARY KEY,
 			"transaction_id" TEXT NOT NULL UNIQUE,

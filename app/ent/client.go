@@ -28,6 +28,7 @@ import (
 	"github.com/augustin-wien/augustina-backend/ent/location"
 	"github.com/augustin-wien/augustina-backend/ent/mailtask"
 	"github.com/augustin-wien/augustina-backend/ent/mailtemplate"
+	"github.com/augustin-wien/augustina-backend/ent/newslettersubscriber"
 	"github.com/augustin-wien/augustina-backend/ent/order"
 	"github.com/augustin-wien/augustina-backend/ent/orderentry"
 	"github.com/augustin-wien/augustina-backend/ent/payment"
@@ -68,6 +69,8 @@ type Client struct {
 	MailTask *MailTaskClient
 	// MailTemplate is the client for interacting with the MailTemplate builders.
 	MailTemplate *MailTemplateClient
+	// NewsletterSubscriber is the client for interacting with the NewsletterSubscriber builders.
+	NewsletterSubscriber *NewsletterSubscriberClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderEntry is the client for interacting with the OrderEntry builders.
@@ -106,6 +109,7 @@ func (c *Client) init() {
 	c.Location = NewLocationClient(c.config)
 	c.MailTask = NewMailTaskClient(c.config)
 	c.MailTemplate = NewMailTemplateClient(c.config)
+	c.NewsletterSubscriber = NewNewsletterSubscriberClient(c.config)
 	c.Order = NewOrderClient(c.config)
 	c.OrderEntry = NewOrderEntryClient(c.config)
 	c.PDF = NewPDFClient(c.config)
@@ -203,28 +207,29 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:              ctx,
-		config:           cfg,
-		Abonement:        NewAbonementClient(cfg),
-		AbonementVoucher: NewAbonementVoucherClient(cfg),
-		Account:          NewAccountClient(cfg),
-		BlockedIP:        NewBlockedIPClient(cfg),
-		Campaign:         NewCampaignClient(cfg),
-		Comment:          NewCommentClient(cfg),
-		Customer:         NewCustomerClient(cfg),
-		DBSettings:       NewDBSettingsClient(cfg),
-		ExternalPayment:  NewExternalPaymentClient(cfg),
-		Item:             NewItemClient(cfg),
-		Location:         NewLocationClient(cfg),
-		MailTask:         NewMailTaskClient(cfg),
-		MailTemplate:     NewMailTemplateClient(cfg),
-		Order:            NewOrderClient(cfg),
-		OrderEntry:       NewOrderEntryClient(cfg),
-		PDF:              NewPDFClient(cfg),
-		PDFDownload:      NewPDFDownloadClient(cfg),
-		Payment:          NewPaymentClient(cfg),
-		Settings:         NewSettingsClient(cfg),
-		Vendor:           NewVendorClient(cfg),
+		ctx:                  ctx,
+		config:               cfg,
+		Abonement:            NewAbonementClient(cfg),
+		AbonementVoucher:     NewAbonementVoucherClient(cfg),
+		Account:              NewAccountClient(cfg),
+		BlockedIP:            NewBlockedIPClient(cfg),
+		Campaign:             NewCampaignClient(cfg),
+		Comment:              NewCommentClient(cfg),
+		Customer:             NewCustomerClient(cfg),
+		DBSettings:           NewDBSettingsClient(cfg),
+		ExternalPayment:      NewExternalPaymentClient(cfg),
+		Item:                 NewItemClient(cfg),
+		Location:             NewLocationClient(cfg),
+		MailTask:             NewMailTaskClient(cfg),
+		MailTemplate:         NewMailTemplateClient(cfg),
+		NewsletterSubscriber: NewNewsletterSubscriberClient(cfg),
+		Order:                NewOrderClient(cfg),
+		OrderEntry:           NewOrderEntryClient(cfg),
+		PDF:                  NewPDFClient(cfg),
+		PDFDownload:          NewPDFDownloadClient(cfg),
+		Payment:              NewPaymentClient(cfg),
+		Settings:             NewSettingsClient(cfg),
+		Vendor:               NewVendorClient(cfg),
 	}, nil
 }
 
@@ -242,28 +247,29 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:              ctx,
-		config:           cfg,
-		Abonement:        NewAbonementClient(cfg),
-		AbonementVoucher: NewAbonementVoucherClient(cfg),
-		Account:          NewAccountClient(cfg),
-		BlockedIP:        NewBlockedIPClient(cfg),
-		Campaign:         NewCampaignClient(cfg),
-		Comment:          NewCommentClient(cfg),
-		Customer:         NewCustomerClient(cfg),
-		DBSettings:       NewDBSettingsClient(cfg),
-		ExternalPayment:  NewExternalPaymentClient(cfg),
-		Item:             NewItemClient(cfg),
-		Location:         NewLocationClient(cfg),
-		MailTask:         NewMailTaskClient(cfg),
-		MailTemplate:     NewMailTemplateClient(cfg),
-		Order:            NewOrderClient(cfg),
-		OrderEntry:       NewOrderEntryClient(cfg),
-		PDF:              NewPDFClient(cfg),
-		PDFDownload:      NewPDFDownloadClient(cfg),
-		Payment:          NewPaymentClient(cfg),
-		Settings:         NewSettingsClient(cfg),
-		Vendor:           NewVendorClient(cfg),
+		ctx:                  ctx,
+		config:               cfg,
+		Abonement:            NewAbonementClient(cfg),
+		AbonementVoucher:     NewAbonementVoucherClient(cfg),
+		Account:              NewAccountClient(cfg),
+		BlockedIP:            NewBlockedIPClient(cfg),
+		Campaign:             NewCampaignClient(cfg),
+		Comment:              NewCommentClient(cfg),
+		Customer:             NewCustomerClient(cfg),
+		DBSettings:           NewDBSettingsClient(cfg),
+		ExternalPayment:      NewExternalPaymentClient(cfg),
+		Item:                 NewItemClient(cfg),
+		Location:             NewLocationClient(cfg),
+		MailTask:             NewMailTaskClient(cfg),
+		MailTemplate:         NewMailTemplateClient(cfg),
+		NewsletterSubscriber: NewNewsletterSubscriberClient(cfg),
+		Order:                NewOrderClient(cfg),
+		OrderEntry:           NewOrderEntryClient(cfg),
+		PDF:                  NewPDFClient(cfg),
+		PDFDownload:          NewPDFDownloadClient(cfg),
+		Payment:              NewPaymentClient(cfg),
+		Settings:             NewSettingsClient(cfg),
+		Vendor:               NewVendorClient(cfg),
 	}, nil
 }
 
@@ -295,8 +301,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Abonement, c.AbonementVoucher, c.Account, c.BlockedIP, c.Campaign, c.Comment,
 		c.Customer, c.DBSettings, c.ExternalPayment, c.Item, c.Location, c.MailTask,
-		c.MailTemplate, c.Order, c.OrderEntry, c.PDF, c.PDFDownload, c.Payment,
-		c.Settings, c.Vendor,
+		c.MailTemplate, c.NewsletterSubscriber, c.Order, c.OrderEntry, c.PDF,
+		c.PDFDownload, c.Payment, c.Settings, c.Vendor,
 	} {
 		n.Use(hooks...)
 	}
@@ -308,8 +314,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Abonement, c.AbonementVoucher, c.Account, c.BlockedIP, c.Campaign, c.Comment,
 		c.Customer, c.DBSettings, c.ExternalPayment, c.Item, c.Location, c.MailTask,
-		c.MailTemplate, c.Order, c.OrderEntry, c.PDF, c.PDFDownload, c.Payment,
-		c.Settings, c.Vendor,
+		c.MailTemplate, c.NewsletterSubscriber, c.Order, c.OrderEntry, c.PDF,
+		c.PDFDownload, c.Payment, c.Settings, c.Vendor,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -344,6 +350,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MailTask.mutate(ctx, m)
 	case *MailTemplateMutation:
 		return c.MailTemplate.mutate(ctx, m)
+	case *NewsletterSubscriberMutation:
+		return c.NewsletterSubscriber.mutate(ctx, m)
 	case *OrderMutation:
 		return c.Order.mutate(ctx, m)
 	case *OrderEntryMutation:
@@ -2220,6 +2228,139 @@ func (c *MailTemplateClient) mutate(ctx context.Context, m *MailTemplateMutation
 	}
 }
 
+// NewsletterSubscriberClient is a client for the NewsletterSubscriber schema.
+type NewsletterSubscriberClient struct {
+	config
+}
+
+// NewNewsletterSubscriberClient returns a client for the NewsletterSubscriber from the given config.
+func NewNewsletterSubscriberClient(c config) *NewsletterSubscriberClient {
+	return &NewsletterSubscriberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `newslettersubscriber.Hooks(f(g(h())))`.
+func (c *NewsletterSubscriberClient) Use(hooks ...Hook) {
+	c.hooks.NewsletterSubscriber = append(c.hooks.NewsletterSubscriber, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `newslettersubscriber.Intercept(f(g(h())))`.
+func (c *NewsletterSubscriberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NewsletterSubscriber = append(c.inters.NewsletterSubscriber, interceptors...)
+}
+
+// Create returns a builder for creating a NewsletterSubscriber entity.
+func (c *NewsletterSubscriberClient) Create() *NewsletterSubscriberCreate {
+	mutation := newNewsletterSubscriberMutation(c.config, OpCreate)
+	return &NewsletterSubscriberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NewsletterSubscriber entities.
+func (c *NewsletterSubscriberClient) CreateBulk(builders ...*NewsletterSubscriberCreate) *NewsletterSubscriberCreateBulk {
+	return &NewsletterSubscriberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NewsletterSubscriberClient) MapCreateBulk(slice any, setFunc func(*NewsletterSubscriberCreate, int)) *NewsletterSubscriberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NewsletterSubscriberCreateBulk{err: fmt.Errorf("calling to NewsletterSubscriberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NewsletterSubscriberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NewsletterSubscriberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NewsletterSubscriber.
+func (c *NewsletterSubscriberClient) Update() *NewsletterSubscriberUpdate {
+	mutation := newNewsletterSubscriberMutation(c.config, OpUpdate)
+	return &NewsletterSubscriberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NewsletterSubscriberClient) UpdateOne(_m *NewsletterSubscriber) *NewsletterSubscriberUpdateOne {
+	mutation := newNewsletterSubscriberMutation(c.config, OpUpdateOne, withNewsletterSubscriber(_m))
+	return &NewsletterSubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NewsletterSubscriberClient) UpdateOneID(id int) *NewsletterSubscriberUpdateOne {
+	mutation := newNewsletterSubscriberMutation(c.config, OpUpdateOne, withNewsletterSubscriberID(id))
+	return &NewsletterSubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NewsletterSubscriber.
+func (c *NewsletterSubscriberClient) Delete() *NewsletterSubscriberDelete {
+	mutation := newNewsletterSubscriberMutation(c.config, OpDelete)
+	return &NewsletterSubscriberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NewsletterSubscriberClient) DeleteOne(_m *NewsletterSubscriber) *NewsletterSubscriberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NewsletterSubscriberClient) DeleteOneID(id int) *NewsletterSubscriberDeleteOne {
+	builder := c.Delete().Where(newslettersubscriber.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NewsletterSubscriberDeleteOne{builder}
+}
+
+// Query returns a query builder for NewsletterSubscriber.
+func (c *NewsletterSubscriberClient) Query() *NewsletterSubscriberQuery {
+	return &NewsletterSubscriberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNewsletterSubscriber},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NewsletterSubscriber entity by its id.
+func (c *NewsletterSubscriberClient) Get(ctx context.Context, id int) (*NewsletterSubscriber, error) {
+	return c.Query().Where(newslettersubscriber.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NewsletterSubscriberClient) GetX(ctx context.Context, id int) *NewsletterSubscriber {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NewsletterSubscriberClient) Hooks() []Hook {
+	return c.hooks.NewsletterSubscriber
+}
+
+// Interceptors returns the client interceptors.
+func (c *NewsletterSubscriberClient) Interceptors() []Interceptor {
+	return c.inters.NewsletterSubscriber
+}
+
+func (c *NewsletterSubscriberClient) mutate(ctx context.Context, m *NewsletterSubscriberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NewsletterSubscriberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NewsletterSubscriberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NewsletterSubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NewsletterSubscriberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NewsletterSubscriber mutation op: %q", m.Op())
+	}
+}
+
 // OrderClient is a client for the Order schema.
 type OrderClient struct {
 	config
@@ -3363,12 +3504,14 @@ func (c *VendorClient) mutate(ctx context.Context, m *VendorMutation) (Value, er
 type (
 	hooks struct {
 		Abonement, AbonementVoucher, Account, BlockedIP, Campaign, Comment, Customer,
-		DBSettings, ExternalPayment, Item, Location, MailTask, MailTemplate, Order,
-		OrderEntry, PDF, PDFDownload, Payment, Settings, Vendor []ent.Hook
+		DBSettings, ExternalPayment, Item, Location, MailTask, MailTemplate,
+		NewsletterSubscriber, Order, OrderEntry, PDF, PDFDownload, Payment, Settings,
+		Vendor []ent.Hook
 	}
 	inters struct {
 		Abonement, AbonementVoucher, Account, BlockedIP, Campaign, Comment, Customer,
-		DBSettings, ExternalPayment, Item, Location, MailTask, MailTemplate, Order,
-		OrderEntry, PDF, PDFDownload, Payment, Settings, Vendor []ent.Interceptor
+		DBSettings, ExternalPayment, Item, Location, MailTask, MailTemplate,
+		NewsletterSubscriber, Order, OrderEntry, PDF, PDFDownload, Payment, Settings,
+		Vendor []ent.Interceptor
 	}
 )

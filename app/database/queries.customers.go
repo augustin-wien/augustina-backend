@@ -18,8 +18,6 @@ type Customer struct {
 	FirstName     string     `json:"firstname"`
 	LastName      string     `json:"lastname"`
 	LicenseGroups []string   `json:"licensegroups"`
-	Newsletter    bool       `json:"newsletter"`
-	NewsletterAt  *time.Time `json:"newsletter_at,omitempty"`
 	CreatedAt     *time.Time `json:"created_at,omitempty"`
 	UpdatedAt     *time.Time `json:"updated_at,omitempty"`
 	// Set by ListCustomers only: verified orders under the customer's email
@@ -47,8 +45,6 @@ func (db *Database) CustomerEntIntoCustomer(c *ent.Customer) Customer {
 		FirstName:     c.Firstname,
 		LastName:      c.Lastname,
 		LicenseGroups: licenseGroupsFromString(c.Licensegroups),
-		Newsletter:    c.Newsletter,
-		NewsletterAt:  c.NewsletterAt,
 		CreatedAt:     c.CreatedAt,
 		UpdatedAt:     c.UpdatedAt,
 	}
@@ -64,12 +60,8 @@ func (db *Database) CreateCustomer(customer *Customer) (*Customer, error) {
 		SetFirstname(customer.FirstName).
 		SetLastname(customer.LastName).
 		SetLicensegroups(licenseGroupsToString(customer.LicenseGroups)).
-		SetNewsletter(customer.Newsletter).
 		SetCreatedAt(time.Now()).
 		SetUpdatedAt(time.Now())
-	if customer.Newsletter {
-		create.SetNewsletterAt(time.Now())
-	}
 
 	entCustomer, err := create.Save(ctx)
 
@@ -213,13 +205,7 @@ func (db *Database) UpdateCustomer(customer *Customer) (*Customer, error) {
 		SetFirstname(customer.FirstName).
 		SetLastname(customer.LastName).
 		SetLicensegroups(licenseGroupsToString(customer.LicenseGroups)).
-		SetNewsletter(customer.Newsletter).
 		SetUpdatedAt(time.Now())
-	if customer.Newsletter && !current.Newsletter {
-		update.SetNewsletterAt(time.Now())
-	} else if !customer.Newsletter {
-		update.ClearNewsletterAt()
-	}
 
 	entCustomer, err := update.Save(ctx)
 	if err != nil {
@@ -346,15 +332,4 @@ func (db *Database) AddLicenseGroupToCustomer(customerID int, licenseGroup strin
 
 	result := db.CustomerEntIntoCustomer(entCustomer)
 	return &result, nil
-}
-
-// SubscribeCustomerToNewsletter marks a customer as newsletter subscriber.
-// The original opt-in date is kept if the customer is already subscribed.
-func (db *Database) SubscribeCustomerToNewsletter(customerID int) error {
-	return db.EntClient.Customer.Update().
-		Where(entcustomer.ID(customerID), entcustomer.Newsletter(false)).
-		SetNewsletter(true).
-		SetNewsletterAt(time.Now()).
-		SetUpdatedAt(time.Now()).
-		Exec(context.Background())
 }
