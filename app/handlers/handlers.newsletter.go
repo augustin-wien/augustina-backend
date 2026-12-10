@@ -66,6 +66,7 @@ func requireNewsletterEnabled(next http.Handler) http.Handler {
 func newsletterErrorStatus(err error) int {
 	switch {
 	case errors.Is(err, database.ErrNewsletterInvalidEmail),
+		errors.Is(err, database.ErrNewsletterNoSubscribers),
 		errors.Is(err, captcha.ErrInvalid),
 		errors.Is(err, captcha.ErrReused):
 		return http.StatusBadRequest
@@ -326,4 +327,43 @@ func ResendNewsletterConfirmation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, nil, NewsletterOKResponse{OK: true})
+}
+
+type newsletterSyncedRequest struct {
+	IDs    []int
+	Synced bool
+}
+
+// NewsletterSyncedResponse tells how many subscribers were marked
+type NewsletterSyncedResponse struct {
+	Updated int
+}
+
+// SetNewsletterSynced godoc
+//
+//	@Summary		Mark subscribers as taken over into another tool
+//	@Description	Sets or removes the mark; pending sign-ups are left out. A confirmation or unsubscription removes the mark again.
+//	@Tags			Newsletter
+//	@Accept			json
+//	@Produce		json
+//	@Param			data body newsletterSyncedRequest true "Subscriber IDs and whether they are synced"
+//	@Success		200	{object}	NewsletterSyncedResponse
+//	@Security		KeycloakAuth
+//	@Router			/newsletter/subscribers/synced/ [put]
+func SetNewsletterSynced(w http.ResponseWriter, r *http.Request) {
+	var req newsletterSyncedRequest
+	if err := utils.ReadJSON(w, r, &req); err != nil {
+		utils.ErrorJSON(w, err, http.StatusBadRequest)
+		return
+	}
+	if len(req.IDs) > database.MaxNewsletterSyncBatch {
+		utils.ErrorJSON(w, errors.New("too many subscribers"), http.StatusBadRequest)
+		return
+	}
+	updated, err := database.Db.SetNewsletterSynced(req.IDs, req.Synced)
+	if err != nil {
+		newsletterError(w, "SetNewsletterSynced", err)
+		return
+	}
+	respond(w, nil, NewsletterSyncedResponse{Updated: updated})
 }

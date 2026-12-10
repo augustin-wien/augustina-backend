@@ -29,6 +29,8 @@ const (
 	FieldConfirmedAt = "confirmed_at"
 	// FieldUnsubscribedAt holds the string denoting the unsubscribed_at field in the database.
 	FieldUnsubscribedAt = "unsubscribed_at"
+	// FieldSyncedAt holds the string denoting the synced_at field in the database.
+	FieldSyncedAt = "synced_at"
 	// FieldFreeIssueItemID holds the string denoting the free_issue_item_id field in the database.
 	FieldFreeIssueItemID = "free_issue_item_id"
 	// FieldFreeIssueAt holds the string denoting the free_issue_at field in the database.
@@ -53,6 +55,7 @@ var Columns = []string{
 	FieldRequestedAt,
 	FieldConfirmedAt,
 	FieldUnsubscribedAt,
+	FieldSyncedAt,
 	FieldFreeIssueItemID,
 	FieldFreeIssueAt,
 	FieldCreatedAt,
@@ -137,6 +140,11 @@ func ByConfirmedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByUnsubscribedAt orders the results by the unsubscribed_at field.
 func ByUnsubscribedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUnsubscribedAt, opts...).ToFunc()
+}
+
+// BySyncedAt orders the results by the synced_at field.
+func BySyncedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSyncedAt, opts...).ToFunc()
 }
 
 // ByFreeIssueItemID orders the results by the free_issue_item_id field.

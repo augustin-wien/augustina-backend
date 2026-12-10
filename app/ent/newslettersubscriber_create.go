@@ -122,6 +122,20 @@ func (_c *NewsletterSubscriberCreate) SetNillableUnsubscribedAt(v *time.Time) *N
 	return _c
 }
 
+// SetSyncedAt sets the "synced_at" field.
+func (_c *NewsletterSubscriberCreate) SetSyncedAt(v time.Time) *NewsletterSubscriberCreate {
+	_c.mutation.SetSyncedAt(v)
+	return _c
+}
+
+// SetNillableSyncedAt sets the "synced_at" field if the given value is not nil.
+func (_c *NewsletterSubscriberCreate) SetNillableSyncedAt(v *time.Time) *NewsletterSubscriberCreate {
+	if v != nil {
+		_c.SetSyncedAt(*v)
+	}
+	return _c
+}
+
 // SetFreeIssueItemID sets the "free_issue_item_id" field.
 func (_c *NewsletterSubscriberCreate) SetFreeIssueItemID(v int) *NewsletterSubscriberCreate {
 	_c.mutation.SetFreeIssueItemID(v)
@@ -332,6 +346,10 @@ func (_c *NewsletterSubscriberCreate) createSpec() (*NewsletterSubscriber, *sqlg
 	if value, ok := _c.mutation.UnsubscribedAt(); ok {
 		_spec.SetField(newslettersubscriber.FieldUnsubscribedAt, field.TypeTime, value)
 		_node.UnsubscribedAt = &value
+	}
+	if value, ok := _c.mutation.SyncedAt(); ok {
+		_spec.SetField(newslettersubscriber.FieldSyncedAt, field.TypeTime, value)
+		_node.SyncedAt = &value
 	}
 	if value, ok := _c.mutation.FreeIssueItemID(); ok {
 		_spec.SetField(newslettersubscriber.FieldFreeIssueItemID, field.TypeInt, value)

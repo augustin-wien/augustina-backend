@@ -143,6 +143,7 @@ func TestNewsletterAdmin(t *testing.T) {
 	utils.TestRequest(t, r, "GET", "/api/newsletter/subscribers/", nil, 401)
 	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribers/", newsletterAdminCreateRequest{Email: "a@example.com"}, 401)
 	utils.TestRequest(t, r, "DELETE", "/api/newsletter/subscribers/1/", nil, 401)
+	utils.TestRequest(t, r, "PUT", "/api/newsletter/subscribers/synced/", newsletterSyncedRequest{IDs: []int{1}, Synced: true}, 401)
 
 	// Adding works while the newsletter is switched off, and starts the double opt-in
 	utils.TestRequestWithAuth(t, r, "POST", "/api/newsletter/subscribers/", "kein json", 400, adminUserToken)
@@ -409,4 +410,36 @@ func TestNotifyAbonementsNewsletterFreeIssueGrantsAccess(t *testing.T) {
 	accounts.mu.Lock()
 	require.Equal(t, []string{"9704"}, accounts.groups["kc-gast@example.com"])
 	accounts.mu.Unlock()
+}
+
+func TestNewsletterSyncedMark(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+	require.NoError(t, database.Db.InitEmptyTestDb())
+	t.Cleanup(func() { _ = database.Db.InitEmptyTestDb() })
+	recordMails(t)
+
+	require.NoError(t, database.Db.SubscribeToNewsletter("anna@example.com", "", "", database.NewsletterSourceForm))
+	list, err := database.Db.ListNewsletterSubscribers(database.NewsletterSubscriberFilter{})
+	require.NoError(t, err)
+	id := list.Subscribers[0].ID
+	require.NoError(t, database.Db.UnsubscribeNewsletterByID(id))
+
+	utils.TestRequestWithAuth(t, r, "PUT", "/api/newsletter/subscribers/synced/", "kein json", 400, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "PUT", "/api/newsletter/subscribers/synced/", newsletterSyncedRequest{Synced: true}, 400, adminUserToken)
+	utils.TestRequestWithAuth(t, r, "PUT", "/api/newsletter/subscribers/synced/", newsletterSyncedRequest{IDs: make([]int, database.MaxNewsletterSyncBatch+1), Synced: true}, 400, adminUserToken)
+
+	res := utils.TestRequestWithAuth(t, r, "PUT", "/api/newsletter/subscribers/synced/", newsletterSyncedRequest{IDs: []int{id}, Synced: true}, 200, adminUserToken)
+	var answer NewsletterSyncedResponse
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &answer))
+	require.Equal(t, 1, answer.Updated)
+
+	res = utils.TestRequestWithAuth(t, r, "GET", "/api/newsletter/subscribers/", nil, 200, adminUserToken)
+	var listed database.NewsletterSubscriberList
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &listed))
+	require.NotNil(t, listed.Subscribers[0].SyncedAt)
+
+	res = utils.TestRequestWithAuth(t, r, "PUT", "/api/newsletter/subscribers/synced/", newsletterSyncedRequest{IDs: []int{id}, Synced: false}, 200, adminUserToken)
+	require.NoError(t, json.Unmarshal(res.Body.Bytes(), &answer))
+	require.Equal(t, 1, answer.Updated)
 }

@@ -99,6 +99,11 @@ func UnsubscribedAt(v time.Time) predicate.NewsletterSubscriber {
 	return predicate.NewsletterSubscriber(sql.FieldEQ(FieldUnsubscribedAt, v))
 }
 
+// SyncedAt applies equality check predicate on the "synced_at" field. It's identical to SyncedAtEQ.
+func SyncedAt(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldEQ(FieldSyncedAt, v))
+}
+
 // FreeIssueItemID applies equality check predicate on the "free_issue_item_id" field. It's identical to FreeIssueItemIDEQ.
 func FreeIssueItemID(v int) predicate.NewsletterSubscriber {
 	return predicate.NewsletterSubscriber(sql.FieldEQ(FieldFreeIssueItemID, v))
@@ -647,6 +652,56 @@ func UnsubscribedAtIsNil() predicate.NewsletterSubscriber {
 // UnsubscribedAtNotNil applies the NotNil predicate on the "unsubscribed_at" field.
 func UnsubscribedAtNotNil() predicate.NewsletterSubscriber {
 	return predicate.NewsletterSubscriber(sql.FieldNotNull(FieldUnsubscribedAt))
+}
+
+// SyncedAtEQ applies the EQ predicate on the "synced_at" field.
+func SyncedAtEQ(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldEQ(FieldSyncedAt, v))
+}
+
+// SyncedAtNEQ applies the NEQ predicate on the "synced_at" field.
+func SyncedAtNEQ(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldNEQ(FieldSyncedAt, v))
+}
+
+// SyncedAtIn applies the In predicate on the "synced_at" field.
+func SyncedAtIn(vs ...time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldIn(FieldSyncedAt, vs...))
+}
+
+// SyncedAtNotIn applies the NotIn predicate on the "synced_at" field.
+func SyncedAtNotIn(vs ...time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldNotIn(FieldSyncedAt, vs...))
+}
+
+// SyncedAtGT applies the GT predicate on the "synced_at" field.
+func SyncedAtGT(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldGT(FieldSyncedAt, v))
+}
+
+// SyncedAtGTE applies the GTE predicate on the "synced_at" field.
+func SyncedAtGTE(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldGTE(FieldSyncedAt, v))
+}
+
+// SyncedAtLT applies the LT predicate on the "synced_at" field.
+func SyncedAtLT(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldLT(FieldSyncedAt, v))
+}
+
+// SyncedAtLTE applies the LTE predicate on the "synced_at" field.
+func SyncedAtLTE(v time.Time) predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldLTE(FieldSyncedAt, v))
+}
+
+// SyncedAtIsNil applies the IsNil predicate on the "synced_at" field.
+func SyncedAtIsNil() predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldIsNull(FieldSyncedAt))
+}
+
+// SyncedAtNotNil applies the NotNil predicate on the "synced_at" field.
+func SyncedAtNotNil() predicate.NewsletterSubscriber {
+	return predicate.NewsletterSubscriber(sql.FieldNotNull(FieldSyncedAt))
 }
 
 // FreeIssueItemIDEQ applies the EQ predicate on the "free_issue_item_id" field.

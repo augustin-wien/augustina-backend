@@ -342,6 +342,7 @@ var (
 		{Name: "requested_at", Type: field.TypeTime},
 		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "synced_at", Type: field.TypeTime, Nullable: true},
 		{Name: "free_issue_item_id", Type: field.TypeInt, Nullable: true},
 		{Name: "free_issue_at", Type: field.TypeTime, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},

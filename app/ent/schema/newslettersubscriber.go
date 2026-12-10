@@ -45,6 +45,11 @@ func (NewsletterSubscriber) Fields() []ent.Field {
 		field.Time("unsubscribed_at").
 			Optional().
 			Nillable(),
+		// When the backoffice marked the current status as taken over into another tool, e.g.
+		// the mailing software; a confirmation or unsubscription clears it
+		field.Time("synced_at").
+			Optional().
+			Nillable(),
 		// The online issue the subscriber got for free, and when
 		field.Int("free_issue_item_id").
 			Optional().

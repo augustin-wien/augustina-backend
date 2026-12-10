@@ -11086,6 +11086,7 @@ type NewsletterSubscriberMutation struct {
 	requested_at          *time.Time
 	confirmed_at          *time.Time
 	unsubscribed_at       *time.Time
+	synced_at             *time.Time
 	free_issue_item_id    *int
 	addfree_issue_item_id *int
 	free_issue_at         *time.Time
@@ -11551,6 +11552,55 @@ func (m *NewsletterSubscriberMutation) ResetUnsubscribedAt() {
 	delete(m.clearedFields, newslettersubscriber.FieldUnsubscribedAt)
 }
 
+// SetSyncedAt sets the "synced_at" field.
+func (m *NewsletterSubscriberMutation) SetSyncedAt(t time.Time) {
+	m.synced_at = &t
+}
+
+// SyncedAt returns the value of the "synced_at" field in the mutation.
+func (m *NewsletterSubscriberMutation) SyncedAt() (r time.Time, exists bool) {
+	v := m.synced_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSyncedAt returns the old "synced_at" field's value of the NewsletterSubscriber entity.
+// If the NewsletterSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NewsletterSubscriberMutation) OldSyncedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSyncedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSyncedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSyncedAt: %w", err)
+	}
+	return oldValue.SyncedAt, nil
+}
+
+// ClearSyncedAt clears the value of the "synced_at" field.
+func (m *NewsletterSubscriberMutation) ClearSyncedAt() {
+	m.synced_at = nil
+	m.clearedFields[newslettersubscriber.FieldSyncedAt] = struct{}{}
+}
+
+// SyncedAtCleared returns if the "synced_at" field was cleared in this mutation.
+func (m *NewsletterSubscriberMutation) SyncedAtCleared() bool {
+	_, ok := m.clearedFields[newslettersubscriber.FieldSyncedAt]
+	return ok
+}
+
+// ResetSyncedAt resets all changes to the "synced_at" field.
+func (m *NewsletterSubscriberMutation) ResetSyncedAt() {
+	m.synced_at = nil
+	delete(m.clearedFields, newslettersubscriber.FieldSyncedAt)
+}
+
 // SetFreeIssueItemID sets the "free_issue_item_id" field.
 func (m *NewsletterSubscriberMutation) SetFreeIssueItemID(i int) {
 	m.free_issue_item_id = &i
@@ -11776,7 +11826,7 @@ func (m *NewsletterSubscriberMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NewsletterSubscriberMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.email != nil {
 		fields = append(fields, newslettersubscriber.FieldEmail)
 	}
@@ -11803,6 +11853,9 @@ func (m *NewsletterSubscriberMutation) Fields() []string {
 	}
 	if m.unsubscribed_at != nil {
 		fields = append(fields, newslettersubscriber.FieldUnsubscribedAt)
+	}
+	if m.synced_at != nil {
+		fields = append(fields, newslettersubscriber.FieldSyncedAt)
 	}
 	if m.free_issue_item_id != nil {
 		fields = append(fields, newslettersubscriber.FieldFreeIssueItemID)
@@ -11842,6 +11895,8 @@ func (m *NewsletterSubscriberMutation) Field(name string) (ent.Value, bool) {
 		return m.ConfirmedAt()
 	case newslettersubscriber.FieldUnsubscribedAt:
 		return m.UnsubscribedAt()
+	case newslettersubscriber.FieldSyncedAt:
+		return m.SyncedAt()
 	case newslettersubscriber.FieldFreeIssueItemID:
 		return m.FreeIssueItemID()
 	case newslettersubscriber.FieldFreeIssueAt:
@@ -11877,6 +11932,8 @@ func (m *NewsletterSubscriberMutation) OldField(ctx context.Context, name string
 		return m.OldConfirmedAt(ctx)
 	case newslettersubscriber.FieldUnsubscribedAt:
 		return m.OldUnsubscribedAt(ctx)
+	case newslettersubscriber.FieldSyncedAt:
+		return m.OldSyncedAt(ctx)
 	case newslettersubscriber.FieldFreeIssueItemID:
 		return m.OldFreeIssueItemID(ctx)
 	case newslettersubscriber.FieldFreeIssueAt:
@@ -11957,6 +12014,13 @@ func (m *NewsletterSubscriberMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetUnsubscribedAt(v)
 		return nil
+	case newslettersubscriber.FieldSyncedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSyncedAt(v)
+		return nil
 	case newslettersubscriber.FieldFreeIssueItemID:
 		v, ok := value.(int)
 		if !ok {
@@ -12036,6 +12100,9 @@ func (m *NewsletterSubscriberMutation) ClearedFields() []string {
 	if m.FieldCleared(newslettersubscriber.FieldUnsubscribedAt) {
 		fields = append(fields, newslettersubscriber.FieldUnsubscribedAt)
 	}
+	if m.FieldCleared(newslettersubscriber.FieldSyncedAt) {
+		fields = append(fields, newslettersubscriber.FieldSyncedAt)
+	}
 	if m.FieldCleared(newslettersubscriber.FieldFreeIssueItemID) {
 		fields = append(fields, newslettersubscriber.FieldFreeIssueItemID)
 	}
@@ -12061,6 +12128,9 @@ func (m *NewsletterSubscriberMutation) ClearField(name string) error {
 		return nil
 	case newslettersubscriber.FieldUnsubscribedAt:
 		m.ClearUnsubscribedAt()
+		return nil
+	case newslettersubscriber.FieldSyncedAt:
+		m.ClearSyncedAt()
 		return nil
 	case newslettersubscriber.FieldFreeIssueItemID:
 		m.ClearFreeIssueItemID()
@@ -12102,6 +12172,9 @@ func (m *NewsletterSubscriberMutation) ResetField(name string) error {
 		return nil
 	case newslettersubscriber.FieldUnsubscribedAt:
 		m.ResetUnsubscribedAt()
+		return nil
+	case newslettersubscriber.FieldSyncedAt:
+		m.ResetSyncedAt()
 		return nil
 	case newslettersubscriber.FieldFreeIssueItemID:
 		m.ResetFreeIssueItemID()

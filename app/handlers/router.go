@@ -403,6 +403,7 @@ func GetRouter() (r *chi.Mux) {
 				r.Use(middlewares.AdminAuthMiddleware)
 				r.Get("/subscribers/", ListNewsletterSubscribers)
 				r.Post("/subscribers/", CreateNewsletterSubscriber)
+				r.Put("/subscribers/synced/", SetNewsletterSynced)
 				r.Route("/subscribers/{id}", func(r chi.Router) {
 					r.Delete("/", DeleteNewsletterSubscriber)
 					r.Post("/unsubscribe/", UnsubscribeNewsletterSubscriber)

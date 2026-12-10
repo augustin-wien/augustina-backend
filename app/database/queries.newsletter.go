@@ -53,6 +53,8 @@ var (
 	ErrNewsletterTokenExpired = errors.New("newsletter confirmation link expired")
 	// ErrNewsletterNotPending is returned when a confirmation mail is requested for a settled sign-up
 	ErrNewsletterNotPending = errors.New("newsletter subscription is not pending")
+	// ErrNewsletterNoSubscribers is returned when subscribers are to be marked but none are given
+	ErrNewsletterNoSubscribers = errors.New("no newsletter subscribers given")
 )
 
 // NewsletterSubscriber is a newsletter sign-up and its double opt-in state
@@ -68,6 +70,7 @@ type NewsletterSubscriber struct {
 	UnsubscribedAt  *time.Time
 	FreeIssueItemID *int
 	FreeIssueAt     *time.Time
+	SyncedAt        *time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
 	UnsubscribeURL  string
@@ -99,6 +102,7 @@ func convertNewsletterSubscriber(e *ent.NewsletterSubscriber) NewsletterSubscrib
 		UnsubscribedAt:  e.UnsubscribedAt,
 		FreeIssueItemID: e.FreeIssueItemID,
 		FreeIssueAt:     e.FreeIssueAt,
+		SyncedAt:        e.SyncedAt,
 		CreatedAt:       e.CreatedAt,
 		UpdatedAt:       e.UpdatedAt,
 		UnsubscribeURL:  NewsletterUnsubscribeURL(e.Token),
@@ -223,6 +227,7 @@ func (db *Database) subscribeToNewsletter(email, firstName, lastName, source str
 			SetRequestedAt(now).
 			ClearConfirmedAt().
 			ClearUnsubscribedAt().
+			ClearSyncedAt().
 			SetUpdatedAt(now)
 		if firstName != "" || lastName != "" {
 			update.SetFirstname(firstName).SetLastname(lastName)
@@ -284,6 +289,7 @@ func (db *Database) ConfirmNewsletterSubscription(token string) (NewsletterSubsc
 	updated, err := sub.Update().
 		SetStatus(NewsletterConfirmed).
 		SetConfirmedAt(now).
+		ClearSyncedAt().
 		SetUpdatedAt(now).
 		Save(ctx)
 	if err != nil {
@@ -312,6 +318,7 @@ func (db *Database) unsubscribe(ctx context.Context, sub *ent.NewsletterSubscrib
 	return sub.Update().
 		SetStatus(NewsletterUnsubscribed).
 		SetUnsubscribedAt(now).
+		ClearSyncedAt().
 		SetUpdatedAt(now).
 		Exec(ctx)
 }
@@ -394,6 +401,26 @@ func (db *Database) ListNewsletterSubscribers(f NewsletterSubscriberFilter) (New
 		list.Subscribers = append(list.Subscribers, convertNewsletterSubscriber(s))
 	}
 	return list, nil
+}
+
+// MaxNewsletterSyncBatch is the most subscribers marked in one request
+const MaxNewsletterSyncBatch = 10000
+
+// SetNewsletterSynced marks the subscribers as taken over into another tool, or removes the
+// mark. Pending sign-ups have nothing to take over and are left out. The change does not
+// count as a change of the subscriber, so the order of the list stays the same.
+func (db *Database) SetNewsletterSynced(ids []int, synced bool) (int, error) {
+	if len(ids) == 0 {
+		return 0, ErrNewsletterNoSubscribers
+	}
+	update := db.EntClient.NewsletterSubscriber.Update().
+		Where(entsubscriber.IDIn(ids...), entsubscriber.StatusNEQ(NewsletterPending))
+	if synced {
+		update.SetSyncedAt(time.Now())
+	} else {
+		update.ClearSyncedAt()
+	}
+	return update.Save(context.Background())
 }
 
 // DeleteNewsletterSubscriber removes a sign-up completely

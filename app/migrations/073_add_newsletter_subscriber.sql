@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS newsletter_subscriber (
     unsubscribed_at TIMESTAMPTZ,
     free_issue_item_id INTEGER,
     free_issue_at TIMESTAMPTZ,
+    synced_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

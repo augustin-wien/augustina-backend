@@ -377,3 +377,68 @@ func TestGrantNewsletterFreeIssueWithoutAccount(t *testing.T) {
 	require.Empty(t, customer.KeycloakID)
 	require.Equal(t, []string{"601"}, customer.LicenseGroups)
 }
+
+func TestSetNewsletterSynced(t *testing.T) {
+	require.NoError(t, Db.InitEmptyTestDb())
+	stubNewsletterMails(t)
+
+	_, err := Db.SetNewsletterSynced(nil, true)
+	require.ErrorIs(t, err, ErrNewsletterNoSubscribers)
+
+	for _, email := range []string{"anna@example.com", "bert@example.com", "cora@example.com"} {
+		require.NoError(t, Db.SubscribeToNewsletter(email, "", "", NewsletterSourceForm))
+	}
+	_, err = Db.ConfirmNewsletterSubscription(newsletterSubscriber(t, "anna@example.com").Token)
+	require.NoError(t, err)
+	_, err = Db.ConfirmNewsletterSubscription(newsletterSubscriber(t, "cora@example.com").Token)
+	require.NoError(t, err)
+	require.NoError(t, Db.UnsubscribeNewsletterByEmail("cora@example.com"))
+	anna, bert, cora := newsletterSubscriber(t, "anna@example.com"), newsletterSubscriber(t, "bert@example.com"), newsletterSubscriber(t, "cora@example.com")
+
+	updated, err := Db.SetNewsletterSynced([]int{anna.ID, bert.ID, cora.ID, 999999}, true)
+	require.NoError(t, err)
+	require.Equal(t, 2, updated, "pending sign-ups and unknown IDs are left out")
+	require.NotNil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt)
+	require.Nil(t, newsletterSubscriber(t, "bert@example.com").SyncedAt)
+	require.NotNil(t, newsletterSubscriber(t, "cora@example.com").SyncedAt)
+	require.True(t, anna.UpdatedAt.Equal(newsletterSubscriber(t, "anna@example.com").UpdatedAt), "marking keeps the place in the list")
+
+	updated, err = Db.SetNewsletterSynced([]int{cora.ID}, false)
+	require.NoError(t, err)
+	require.Equal(t, 1, updated)
+	require.Nil(t, newsletterSubscriber(t, "cora@example.com").SyncedAt)
+}
+
+func TestNewsletterStatusChangesClearTheSyncedMark(t *testing.T) {
+	require.NoError(t, Db.InitEmptyTestDb())
+	stubNewsletterMails(t)
+
+	require.NoError(t, Db.SubscribeToNewsletter("anna@example.com", "", "", NewsletterSourceForm))
+	_, err := Db.ConfirmNewsletterSubscription(newsletterSubscriber(t, "anna@example.com").Token)
+	require.NoError(t, err)
+	id := newsletterSubscriber(t, "anna@example.com").ID
+	mark := func() {
+		t.Helper()
+		_, err := Db.SetNewsletterSynced([]int{id}, true)
+		require.NoError(t, err)
+		require.NotNil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt)
+	}
+
+	mark()
+	require.NoError(t, Db.UnsubscribeNewsletterByID(id))
+	require.Nil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt, "an unsubscription has to be taken over again")
+
+	mark()
+	require.NoError(t, Db.UnsubscribeNewsletterByID(id))
+	require.NotNil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt, "unsubscribing again changes nothing")
+
+	require.NoError(t, Db.SubscribeToNewsletter("anna@example.com", "", "", NewsletterSourceForm))
+	require.Nil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt, "a new sign-up starts over")
+	_, err = Db.ConfirmNewsletterSubscription(newsletterSubscriber(t, "anna@example.com").Token)
+	require.NoError(t, err)
+	require.Nil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt)
+
+	mark()
+	require.NoError(t, Db.UnsubscribeNewsletterByToken(newsletterSubscriber(t, "anna@example.com").Token))
+	require.Nil(t, newsletterSubscriber(t, "anna@example.com").SyncedAt)
+}

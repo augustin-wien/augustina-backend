@@ -166,6 +166,26 @@ func (_u *NewsletterSubscriberUpdate) ClearUnsubscribedAt() *NewsletterSubscribe
 	return _u
 }
 
+// SetSyncedAt sets the "synced_at" field.
+func (_u *NewsletterSubscriberUpdate) SetSyncedAt(v time.Time) *NewsletterSubscriberUpdate {
+	_u.mutation.SetSyncedAt(v)
+	return _u
+}
+
+// SetNillableSyncedAt sets the "synced_at" field if the given value is not nil.
+func (_u *NewsletterSubscriberUpdate) SetNillableSyncedAt(v *time.Time) *NewsletterSubscriberUpdate {
+	if v != nil {
+		_u.SetSyncedAt(*v)
+	}
+	return _u
+}
+
+// ClearSyncedAt clears the value of the "synced_at" field.
+func (_u *NewsletterSubscriberUpdate) ClearSyncedAt() *NewsletterSubscriberUpdate {
+	_u.mutation.ClearSyncedAt()
+	return _u
+}
+
 // SetFreeIssueItemID sets the "free_issue_item_id" field.
 func (_u *NewsletterSubscriberUpdate) SetFreeIssueItemID(v int) *NewsletterSubscriberUpdate {
 	_u.mutation.ResetFreeIssueItemID()
@@ -332,6 +352,12 @@ func (_u *NewsletterSubscriberUpdate) sqlSave(ctx context.Context) (_node int, e
 	}
 	if _u.mutation.UnsubscribedAtCleared() {
 		_spec.ClearField(newslettersubscriber.FieldUnsubscribedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SyncedAt(); ok {
+		_spec.SetField(newslettersubscriber.FieldSyncedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SyncedAtCleared() {
+		_spec.ClearField(newslettersubscriber.FieldSyncedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.FreeIssueItemID(); ok {
 		_spec.SetField(newslettersubscriber.FieldFreeIssueItemID, field.TypeInt, value)
@@ -509,6 +535,26 @@ func (_u *NewsletterSubscriberUpdateOne) SetNillableUnsubscribedAt(v *time.Time)
 // ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
 func (_u *NewsletterSubscriberUpdateOne) ClearUnsubscribedAt() *NewsletterSubscriberUpdateOne {
 	_u.mutation.ClearUnsubscribedAt()
+	return _u
+}
+
+// SetSyncedAt sets the "synced_at" field.
+func (_u *NewsletterSubscriberUpdateOne) SetSyncedAt(v time.Time) *NewsletterSubscriberUpdateOne {
+	_u.mutation.SetSyncedAt(v)
+	return _u
+}
+
+// SetNillableSyncedAt sets the "synced_at" field if the given value is not nil.
+func (_u *NewsletterSubscriberUpdateOne) SetNillableSyncedAt(v *time.Time) *NewsletterSubscriberUpdateOne {
+	if v != nil {
+		_u.SetSyncedAt(*v)
+	}
+	return _u
+}
+
+// ClearSyncedAt clears the value of the "synced_at" field.
+func (_u *NewsletterSubscriberUpdateOne) ClearSyncedAt() *NewsletterSubscriberUpdateOne {
+	_u.mutation.ClearSyncedAt()
 	return _u
 }
 
@@ -708,6 +754,12 @@ func (_u *NewsletterSubscriberUpdateOne) sqlSave(ctx context.Context) (_node *Ne
 	}
 	if _u.mutation.UnsubscribedAtCleared() {
 		_spec.ClearField(newslettersubscriber.FieldUnsubscribedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SyncedAt(); ok {
+		_spec.SetField(newslettersubscriber.FieldSyncedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SyncedAtCleared() {
+		_spec.ClearField(newslettersubscriber.FieldSyncedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.FreeIssueItemID(); ok {
 		_spec.SetField(newslettersubscriber.FieldFreeIssueItemID, field.TypeInt, value)

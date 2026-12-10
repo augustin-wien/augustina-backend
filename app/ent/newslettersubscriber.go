@@ -35,6 +35,8 @@ type NewsletterSubscriber struct {
 	ConfirmedAt *time.Time `json:"confirmed_at,omitempty"`
 	// UnsubscribedAt holds the value of the "unsubscribed_at" field.
 	UnsubscribedAt *time.Time `json:"unsubscribed_at,omitempty"`
+	// SyncedAt holds the value of the "synced_at" field.
+	SyncedAt *time.Time `json:"synced_at,omitempty"`
 	// FreeIssueItemID holds the value of the "free_issue_item_id" field.
 	FreeIssueItemID *int `json:"free_issue_item_id,omitempty"`
 	// FreeIssueAt holds the value of the "free_issue_at" field.
@@ -55,7 +57,7 @@ func (*NewsletterSubscriber) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case newslettersubscriber.FieldEmail, newslettersubscriber.FieldFirstname, newslettersubscriber.FieldLastname, newslettersubscriber.FieldStatus, newslettersubscriber.FieldSource, newslettersubscriber.FieldToken:
 			values[i] = new(sql.NullString)
-		case newslettersubscriber.FieldRequestedAt, newslettersubscriber.FieldConfirmedAt, newslettersubscriber.FieldUnsubscribedAt, newslettersubscriber.FieldFreeIssueAt, newslettersubscriber.FieldCreatedAt, newslettersubscriber.FieldUpdatedAt:
+		case newslettersubscriber.FieldRequestedAt, newslettersubscriber.FieldConfirmedAt, newslettersubscriber.FieldUnsubscribedAt, newslettersubscriber.FieldSyncedAt, newslettersubscriber.FieldFreeIssueAt, newslettersubscriber.FieldCreatedAt, newslettersubscriber.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -133,6 +135,13 @@ func (_m *NewsletterSubscriber) assignValues(columns []string, values []any) err
 			} else if value.Valid {
 				_m.UnsubscribedAt = new(time.Time)
 				*_m.UnsubscribedAt = value.Time
+			}
+		case newslettersubscriber.FieldSyncedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field synced_at", values[i])
+			} else if value.Valid {
+				_m.SyncedAt = new(time.Time)
+				*_m.SyncedAt = value.Time
 			}
 		case newslettersubscriber.FieldFreeIssueItemID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -224,6 +233,11 @@ func (_m *NewsletterSubscriber) String() string {
 	builder.WriteString(", ")
 	if v := _m.UnsubscribedAt; v != nil {
 		builder.WriteString("unsubscribed_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SyncedAt; v != nil {
+		builder.WriteString("synced_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
