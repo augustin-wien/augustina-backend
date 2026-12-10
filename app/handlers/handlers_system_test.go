@@ -277,6 +277,7 @@ func TestSystemHealth(t *testing.T) {
 	require.Equal(t, health.OK, sectionCheck(t, kc, "connection").Status)
 	require.Equal(t, health.OK, sectionCheck(t, kc, "users").Status)
 	require.Equal(t, health.OK, sectionCheck(t, kc, "groups").Status)
+	require.NotEmpty(t, sectionCheck(t, kc, "frontend-client").Message)
 	lg := sectionCheck(t, kc, "license-groups")
 	require.Equal(t, health.Warning, lg.Status)
 	require.Contains(t, lg.Details, "/customer/newspapers/health_check_unknown_group")
@@ -330,4 +331,22 @@ func TestSystemHealthKeycloakAdminAPIFails(t *testing.T) {
 	require.Equal(t, health.Error, report.Status)
 	kc := reportSection(t, report, "keycloak")
 	require.Equal(t, health.Error, sectionCheck(t, kc, "users").Status)
+}
+
+func TestFrontendRedirects(t *testing.T) {
+	origConfig := config.Config
+	t.Cleanup(func() { config.Config = origConfig })
+
+	config.Config.FrontendURL = ""
+	require.Nil(t, frontendRedirects(&ent.Settings{OnlinePaperUrl: "https://zeitung.example.com"}))
+
+	config.Config.FrontendURL = "https://shop.example.com/"
+	require.Equal(t, []keycloak.RedirectTarget{
+		{Name: "Login Backoffice", URI: "https://shop.example.com/backoffice"},
+		{Name: "Mails an Verkäufer*innen", URI: "https://shop.example.com/me"},
+	}, frontendRedirects(nil))
+
+	redirects := frontendRedirects(&ent.Settings{OnlinePaperUrl: "https://zeitung.example.com"})
+	require.Len(t, redirects, 3)
+	require.Equal(t, "https://zeitung.example.com", redirects[2].URI)
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -17,7 +18,7 @@ import (
 var requiredAdminRoles = []string{"manage-users", "view-users", "query-users", "query-groups"}
 
 // optionalAdminRoles are only needed for the checks on this page
-var optionalAdminRoles = []string{"view-realm"}
+var optionalAdminRoles = []string{"view-realm", "view-clients"}
 
 // excessAdminRoles give the service account more than the backend needs
 var excessAdminRoles = []string{
@@ -25,11 +26,25 @@ var excessAdminRoles = []string{
 	"manage-events", "manage-identity-providers", "create-client", "impersonation",
 }
 
+// vendorRole is the realm role the frontend requires for vendors; the vendor group grants it
+const vendorRole = "vendor"
+
+// frontendClientID is the client the frontend logs in with and action mails redirect through
+const frontendClientID = "frontend"
+
+// RedirectTarget is a URI Keycloak has to accept as redirect URI of the frontend client
+type RedirectTarget struct {
+	Name string
+	URI  string
+}
+
 // Health checks the connection to Keycloak, the permissions of the service account
-// and the roles and groups the backend relies on. It changes nothing in Keycloak.
-// licenseGroups are the license groups of the items, which should exist below the
-// newspaper group; licenseGroupsErr is the error of reading them.
-func (k *Keycloak) Health(licenseGroups []string, licenseGroupsErr error) health.Section {
+// and the roles, groups and client settings the backend relies on. It changes nothing
+// in Keycloak. licenseGroups are the license groups of the items, which should exist
+// below the newspaper group; licenseGroupsErr is the error of reading them. redirects
+// must be valid redirect URIs of the frontend client; the first one is also checked
+// as web origin and post logout redirect URI.
+func (k *Keycloak) Health(licenseGroups []string, licenseGroupsErr error, redirects ...RedirectTarget) health.Section {
 	report := health.NewSection("keycloak", "Keycloak",
 		fmt.Sprintf("%s · Realm „%s“ · Client „%s“", k.hostname, k.Realm, k.ClientID))
 	if k.Client == nil {
@@ -58,6 +73,9 @@ func (k *Keycloak) Health(licenseGroups []string, licenseGroupsErr error) health
 	report.Add(k.checkGroups())
 	report.Add(k.checkLicenseGroups(licenseGroups, licenseGroupsErr))
 	report.Add(k.checkSMTP())
+	if len(redirects) > 0 {
+		report.Add(k.checkFrontendClient(redirects))
+	}
 	return report
 }
 
@@ -184,21 +202,22 @@ func (k *Keycloak) checkRealmRoles() health.Check {
 		}
 	}
 	var missing []string
-	for _, name := range []string{"admin", "backoffice"} {
+	for _, name := range []string{"admin", "backoffice", vendorRole} {
 		if !slices.Contains(names, name) {
 			missing = append(missing, name)
 		}
 	}
-	switch len(missing) {
-	case 0:
-		c.Message = "„admin“ und „backoffice“ vorhanden."
-	case 1:
-		c.Status = health.Warning
-		c.Message = "„" + missing[0] + "“ fehlt."
-	default:
-		c.Status = health.Error
-		c.Message = "„admin“ und „backoffice“ fehlen."
+	if len(missing) == 0 {
+		c.Message = "„admin“, „backoffice“ und „vendor“ vorhanden."
+		return c
 	}
+	// Either admin or backoffice opens the backoffice, the frontend needs vendor for vendors
+	c.Status = health.Warning
+	if slices.Contains(missing, vendorRole) || (slices.Contains(missing, "admin") && slices.Contains(missing, "backoffice")) {
+		c.Status = health.Error
+	}
+	c.Message = "Fehlen:"
+	c.Details = missing
 	return c
 }
 
@@ -211,6 +230,7 @@ func (k *Keycloak) checkGroups() health.Check {
 		"/" + k.CustomerGroup + "/" + k.NewspaperGroup,
 	}
 	var missing []string
+	var vendorGroupID string
 	for _, p := range paths {
 		id, err := k.groupIDByPath(p)
 		if err != nil {
@@ -221,11 +241,34 @@ func (k *Keycloak) checkGroups() health.Check {
 		if id == "" {
 			missing = append(missing, p)
 		}
+		if p == paths[0] {
+			vendorGroupID = id
+		}
 	}
 	if len(missing) > 0 {
 		c.Status = health.Error
 		c.Message = "Fehlen:"
 		c.Details = missing
+		return c
+	}
+
+	mappings, err := k.Client.GetRoleMappingByGroupID(k.Context, k.adminAccessToken(), k.Realm, vendorGroupID)
+	if err != nil {
+		c.Status = health.Error
+		c.Message = "Rollen von „" + paths[0] + "“ nicht lesbar: " + describeAPIError(err, "view-users")
+		return c
+	}
+	hasVendorRole := false
+	if mappings.RealmMappings != nil {
+		for _, r := range *mappings.RealmMappings {
+			if gocloak.PString(r.Name) == vendorRole {
+				hasVendorRole = true
+			}
+		}
+	}
+	if !hasVendorRole {
+		c.Status = health.Error
+		c.Message = "„" + paths[0] + "“ weist die Rolle „vendor“ nicht zu."
 		return c
 	}
 	c.Message = "Alle vorhanden."
@@ -284,5 +327,92 @@ func (k *Keycloak) checkSMTP() health.Check {
 		return c
 	}
 	c.Message = fmt.Sprintf("%s, Absender %s", smtp["host"], smtp["from"])
+	return c
+}
+
+// redirectAllowed reports whether Keycloak accepts uri for the valid redirect URIs of a
+// client: exact matches, a trailing * matches any rest, relative ones start at rootURL
+func redirectAllowed(uri string, valid []string, rootURL string) bool {
+	for _, v := range valid {
+		if strings.HasPrefix(v, "/") {
+			v = strings.TrimRight(rootURL, "/") + v
+		}
+		if prefix, ok := strings.CutSuffix(v, "*"); ok {
+			if strings.HasPrefix(uri, prefix) {
+				return true
+			}
+		} else if v == uri {
+			return true
+		}
+	}
+	return false
+}
+
+// origin returns scheme and host of uri
+func origin(uri string) string {
+	u, err := url.Parse(uri)
+	if err != nil {
+		return uri
+	}
+	return u.Scheme + "://" + u.Host
+}
+
+func (k *Keycloak) checkFrontendClient(redirects []RedirectTarget) health.Check {
+	c := health.Check{ID: "frontend-client", Title: fmt.Sprintf("Client „%s“", frontendClientID), Status: health.OK}
+	clientID := frontendClientID
+	clients, err := k.Client.GetClients(k.Context, k.adminAccessToken(), k.Realm, gocloak.GetClientsParams{ClientID: &clientID})
+	if err != nil {
+		c.Status = health.Warning
+		c.Message = "Nicht prüfbar: " + describeAPIError(err, "view-clients")
+		return c
+	}
+	if len(clients) == 0 {
+		c.Status = health.Error
+		c.Message = "Fehlt."
+		return c
+	}
+	client := clients[0]
+	var valid, origins []string
+	if client.RedirectURIs != nil {
+		valid = *client.RedirectURIs
+	}
+	if client.WebOrigins != nil {
+		origins = *client.WebOrigins
+	}
+	rootURL := gocloak.PString(client.RootURL)
+
+	for _, r := range redirects {
+		if !redirectAllowed(r.URI, valid, rootURL) {
+			c.Status = health.Error
+			c.Details = append(c.Details, fmt.Sprintf("Redirect-URI fehlt: %s (%s)", r.URI, r.Name))
+		}
+	}
+
+	frontendOrigin := origin(redirects[0].URI)
+	if !slices.Contains(origins, "*") && !slices.Contains(origins, frontendOrigin) &&
+		!(slices.Contains(origins, "+") && redirectAllowed(redirects[0].URI, valid, rootURL)) {
+		c.Status = health.Error
+		c.Details = append(c.Details, "Web-Origin fehlt: "+frontendOrigin)
+	}
+
+	if client.Attributes != nil {
+		if logout, ok := (*client.Attributes)["post.logout.redirect.uris"]; ok && logout != "+" {
+			allowed := strings.Split(logout, "##")
+			if !redirectAllowed(redirects[0].URI, allowed, rootURL) {
+				c.Status = health.Worst(c.Status, health.Warning)
+				c.Details = append(c.Details, "Logout-Redirect-URI fehlt: "+redirects[0].URI)
+			}
+		}
+	}
+
+	switch {
+	case c.Status != health.OK:
+		c.Message = "Falsch eingestellt:"
+	case slices.Contains(valid, "*"):
+		c.Status = health.Warning
+		c.Message = "Erlaubt jede Redirect-URI."
+	default:
+		c.Message = "Redirect-URIs stimmen."
+	}
 	return c
 }

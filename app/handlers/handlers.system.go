@@ -39,7 +39,7 @@ func getSystemHealth(w http.ResponseWriter, r *http.Request) {
 	settings, settingsErr := database.Db.GetSettings()
 
 	report := health.NewReport()
-	report.Add(keycloak.KeycloakClient.Health(licenseGroups, licenseGroupsErr))
+	report.Add(keycloak.KeycloakClient.Health(licenseGroups, licenseGroupsErr, frontendRedirects(settings)...))
 	// Without readable settings it is unknown whether the module is on, so the error is shown
 	if settingsErr != nil || settings.WordPressInviteURL != "" {
 		report.Add(wordPressHealth(settings, settingsErr, licenseGroups, licenseGroupsErr))
@@ -52,6 +52,22 @@ func getSystemHealth(w http.ResponseWriter, r *http.Request) {
 	if err := utils.WriteJSON(w, http.StatusOK, report); err != nil {
 		log.Error("getSystemHealth: ", err)
 	}
+}
+
+// frontendRedirects are the redirect URIs Keycloak gets for logins and action mails
+func frontendRedirects(settings *ent.Settings) []keycloak.RedirectTarget {
+	frontend := strings.TrimRight(config.Config.FrontendURL, "/")
+	if frontend == "" {
+		return nil
+	}
+	redirects := []keycloak.RedirectTarget{
+		{Name: "Login Backoffice", URI: frontend + "/backoffice"},
+		{Name: "Mails an Verkäufer*innen", URI: frontend + "/me"},
+	}
+	if settings != nil && settings.OnlinePaperUrl != "" {
+		redirects = append(redirects, keycloak.RedirectTarget{Name: "Mails an Kund*innen", URI: settings.OnlinePaperUrl})
+	}
+	return redirects
 }
 
 // wordPressAPIMessage explains a failed request to the WordPress plugin
