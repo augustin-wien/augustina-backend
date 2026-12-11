@@ -5,7 +5,7 @@
 #   docker run --rm -v ./docker/nextcloud:/scripts --entrypoint /scripts/keycloak-client.sh \
 #     -e KEYCLOAK_URL=https://login.example.org -e KEYCLOAK_ADMIN=... -e KEYCLOAK_ADMIN_PASSWORD=... \
 #     -e KEYCLOAK_REALM=augustin -e NEXTCLOUD_PUBLIC_URL=https://cloud.example.org \
-#     -e NEXTCLOUD_OIDC_CLIENT_SECRET=... quay.io/keycloak/keycloak:26.8.1
+#     -e NEXTCLOUD_OIDC_CLIENT_SECRET=... quay.io/keycloak/keycloak:26.8.2
 #
 # It creates a confidential client, a client role that the realm roles admin and backoffice
 # include, and a mapper that puts that role into the nextcloud_groups claim. Nextcloud turns the
