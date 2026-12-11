@@ -26,6 +26,10 @@ var excessAdminRoles = []string{
 	"manage-events", "manage-identity-providers", "create-client", "impersonation",
 }
 
+// adminAPIScope is the client scope that Keycloak 26.8.2 and later require in a token
+// for the admin API; tokens without it are rejected with 401
+const adminAPIScope = "kc-admin-api"
+
 // vendorRole is the realm role the frontend requires for vendors; the vendor group grants it
 const vendorRole = "vendor"
 
@@ -68,7 +72,9 @@ func (k *Keycloak) Health(licenseGroups []string, licenseGroupsErr error, redire
 	report.Add(checkServiceAccountRoles(token.AccessToken))
 
 	k.checkAdminToken()
-	report.Add(k.checkUsersReadable())
+	users, usersErr := k.checkUsersReadable()
+	report.Add(users)
+	report.Add(checkAdminAPIScope(token.AccessToken, usersErr))
 	report.Add(k.checkRealmRoles())
 	report.Add(k.checkGroups())
 	report.Add(k.checkLicenseGroups(licenseGroups, licenseGroupsErr))
@@ -79,29 +85,65 @@ func (k *Keycloak) Health(licenseGroups []string, licenseGroupsErr error, redire
 	return report
 }
 
-// tokenClientRoles returns the roles of client in the access token. ok is false
-// when the token contains no client roles at all.
-func tokenClientRoles(accessToken, client string) (roles []string, ok bool, err error) {
+// tokenClaims decodes the payload of the JWT accessToken into claims
+func tokenClaims(accessToken string, claims any) error {
 	parts := strings.Split(accessToken, ".")
 	if len(parts) != 3 {
-		return nil, false, errors.New("das Token ist kein JWT")
+		return errors.New("das Token ist kein JWT")
 	}
 	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
 	if err != nil {
-		return nil, false, fmt.Errorf("das Token kann nicht gelesen werden: %w", err)
+		return fmt.Errorf("das Token kann nicht gelesen werden: %w", err)
 	}
+	if err := json.Unmarshal(payload, claims); err != nil {
+		return fmt.Errorf("das Token kann nicht gelesen werden: %w", err)
+	}
+	return nil
+}
+
+// tokenClientRoles returns the roles of client in the access token. ok is false
+// when the token contains no client roles at all.
+func tokenClientRoles(accessToken, client string) (roles []string, ok bool, err error) {
 	var claims struct {
 		ResourceAccess map[string]struct {
 			Roles []string `json:"roles"`
 		} `json:"resource_access"`
 	}
-	if err := json.Unmarshal(payload, &claims); err != nil {
-		return nil, false, fmt.Errorf("das Token kann nicht gelesen werden: %w", err)
+	if err := tokenClaims(accessToken, &claims); err != nil {
+		return nil, false, err
 	}
 	if claims.ResourceAccess == nil {
 		return nil, false, nil
 	}
 	return claims.ResourceAccess[client].Roles, true, nil
+}
+
+// checkAdminAPIScope checks that the token carries the kc-admin-api scope. adminErr
+// is the error of an admin API request with the token, to tell a Keycloak that
+// rejects tokens without the scope from an older one that doesn't need it yet.
+func checkAdminAPIScope(accessToken string, adminErr error) health.Check {
+	c := health.Check{ID: "admin-api-scope", Title: "Client-Scope „" + adminAPIScope + "“", Status: health.OK}
+	var claims struct {
+		Scope string `json:"scope"`
+	}
+	if err := tokenClaims(accessToken, &claims); err != nil {
+		c.Status = health.Warning
+		c.Message = "Scope nicht lesbar: " + err.Error()
+		return c
+	}
+	if slices.Contains(strings.Fields(claims.Scope), adminAPIScope) {
+		c.Message = "Im Token enthalten."
+		return c
+	}
+	var apiErr *gocloak.APIError
+	if errors.As(adminErr, &apiErr) && apiErr.Code == http.StatusUnauthorized {
+		c.Status = health.Error
+		c.Message = "Fehlt, Keycloak lehnt die Admin-API ab. Dem Client als Default-Scope zuweisen."
+		return c
+	}
+	c.Status = health.Warning
+	c.Message = "Fehlt. Ab Keycloak 26.8.2 nötig, dem Client als Default-Scope zuweisen."
+	return c
 }
 
 func checkServiceAccountRoles(accessToken string) health.Check {
@@ -170,21 +212,22 @@ func describeAPIError(err error, role string) string {
 	return err.Error()
 }
 
-func (k *Keycloak) checkUsersReadable() health.Check {
+// checkUsersReadable also returns the error of reading the users
+func (k *Keycloak) checkUsersReadable() (health.Check, error) {
 	c := health.Check{ID: "users", Title: "Benutzer", Status: health.OK}
 	one := 1
 	if _, err := k.Client.GetUsers(k.Context, k.adminAccessToken(), k.Realm, gocloak.GetUsersParams{Max: &one}); err != nil {
 		c.Status = health.Error
 		c.Message = describeAPIError(err, "view-users")
-		return c
+		return c, err
 	}
 	count, err := k.Client.GetUserCount(k.Context, k.adminAccessToken(), k.Realm, gocloak.GetUsersParams{})
 	if err != nil {
 		c.Message = "Lesbar."
-		return c
+		return c, nil
 	}
 	c.Message = fmt.Sprintf("%d Benutzer.", count)
-	return c
+	return c, nil
 }
 
 func (k *Keycloak) checkRealmRoles() health.Check {

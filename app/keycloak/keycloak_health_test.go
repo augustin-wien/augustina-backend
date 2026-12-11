@@ -26,6 +26,7 @@ type healthKeycloak struct {
 	smtp         map[string]string   // SMTP settings of the realm
 	clients      string              // JSON answer to the client lookup
 	groupRoles   map[string][]string // group path -> realm roles mapped to it
+	scope        string              // scope claim of the token
 	userRequests int
 }
 
@@ -41,6 +42,7 @@ func (h *healthKeycloak) start(t *testing.T) *Keycloak {
 	if h.token == "" {
 		h.token = jwtWithClaims(t, map[string]any{
 			"resource_access": map[string]any{"realm-management": map[string]any{"roles": h.adminRoles}},
+			"scope":           h.scope,
 		})
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -124,6 +126,7 @@ func healthySetup() *healthKeycloak {
 		realmRoles: []string{"admin", "backoffice", "vendor", "offline_access"},
 		groupRoles: map[string][]string{"/vendors": {"vendor"}},
 		smtp:       map[string]string{"host": "mail.example.com", "from": "noreply@example.com"},
+		scope:      "profile email kc-admin-api",
 	}
 }
 
@@ -145,7 +148,7 @@ func TestHealthAllOK(t *testing.T) {
 	require.Equal(t, health.OK, r.Status, "%+v", r.Checks)
 	require.Contains(t, r.Summary, "„augustin“")
 	require.Contains(t, r.Summary, "„backend“")
-	require.Len(t, r.Checks, 7)
+	require.Len(t, r.Checks, 8)
 	for _, c := range r.Checks {
 		require.Equal(t, health.OK, c.Status, c.ID)
 		require.NotEmpty(t, c.Title)
@@ -155,6 +158,37 @@ func TestHealthAllOK(t *testing.T) {
 	require.Contains(t, checkByID(t, r, "smtp").Message, "mail.example.com")
 	require.Empty(t, checkByID(t, r, "service-account-roles").Details)
 	require.Empty(t, checkByID(t, r, "license-groups").Details)
+	require.Equal(t, "Im Token enthalten.", checkByID(t, r, "admin-api-scope").Message)
+}
+
+func TestHealthAdminAPIScopeMissing(t *testing.T) {
+	cases := []struct {
+		name       string
+		scope      string
+		userStatus int
+		status     string
+		message    string
+	}{
+		{"rejected by keycloak", "profile email", http.StatusUnauthorized, health.Error, "lehnt die Admin-API ab"},
+		{"older keycloak", "profile email", 0, health.Warning, "Ab Keycloak 26.8.2"},
+		{"no scope claim", "", 0, health.Warning, "Ab Keycloak 26.8.2"},
+		{"denied for another reason", "profile email", http.StatusForbidden, health.Warning, "Ab Keycloak 26.8.2"},
+		{"similar scope name", "kc-admin-api-extra", http.StatusUnauthorized, health.Error, "lehnt die Admin-API ab"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := healthySetup()
+			h.scope = tc.scope
+			if tc.userStatus != 0 {
+				h.status = map[string]int{"/users": tc.userStatus}
+			}
+			r := h.start(t).Health(nil, nil)
+			c := checkByID(t, r, "admin-api-scope")
+			require.Equal(t, tc.status, c.Status)
+			require.Contains(t, c.Message, tc.message)
+			require.NotEqual(t, health.OK, r.Status)
+		})
+	}
 }
 
 func TestHealthWithoutClient(t *testing.T) {
@@ -224,9 +258,13 @@ func TestHealthUnreadableToken(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			h := healthySetup()
 			h.token = token
-			c := checkByID(t, h.start(t).Health(nil, nil), "service-account-roles")
+			r := h.start(t).Health(nil, nil)
+			c := checkByID(t, r, "service-account-roles")
 			require.Equal(t, health.Warning, c.Status)
 			require.True(t, strings.HasPrefix(c.Message, "Rollen nicht lesbar") || c.Message == "Token enthält keine Client-Rollen.", c.Message)
+			scope := checkByID(t, r, "admin-api-scope")
+			require.Equal(t, health.Warning, scope.Status)
+			require.True(t, strings.HasPrefix(scope.Message, "Scope nicht lesbar") || strings.HasPrefix(scope.Message, "Fehlt."), scope.Message)
 		})
 	}
 }

@@ -628,7 +628,7 @@
         "jsonType.label" : "String"
       }
     } ],
-    "defaultClientScopes" : [ "web-origins", "acr", "profile", "roles", "groups", "email" ],
+    "defaultClientScopes" : [ "web-origins", "acr", "profile", "roles", "groups", "email", "kc-admin-api" ],
     "optionalClientScopes" : [ "address", "phone", "offline_access", "microprofile-jwt" ],
     "authorizationSettings" : {
       "allowRemoteResourceManagement" : true,
@@ -1052,6 +1052,27 @@
     "optionalClientScopes" : [ "address", "phone" ]
   } ],
   "clientScopes" : [ {
+    "id" : "5f0c8a3e-2b7d-4c1e-9a6f-3d8e1b4c7a20",
+    "name" : "kc-admin-api",
+    "description" : "Grants access to the Keycloak Admin REST API by adding its required audience to the token",
+    "protocol" : "openid-connect",
+    "attributes" : {
+      "include.in.token.scope" : "true",
+      "display.on.consent.screen" : "false"
+    },
+    "protocolMappers" : [ {
+      "id" : "8b2e4d61-7c3a-4f0b-a5d9-1e6c2f8a9b34",
+      "name" : "admin-api-audience",
+      "protocol" : "openid-connect",
+      "protocolMapper" : "oidc-admin-api-audience-mapper",
+      "consentRequired" : false,
+      "config" : {
+        "lightweight.claim" : "true",
+        "introspection.token.claim" : "true",
+        "access.token.claim" : "true"
+      }
+    } ]
+  }, {
     "id" : "952d3853-e255-47f4-bd47-6d0f36f44a12",
     "name" : "acr",
     "description" : "OpenID Connect scope for add acr (authentication context class reference) to the token",
