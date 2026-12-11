@@ -114,7 +114,7 @@ func GetNewsletterCaptcha(w http.ResponseWriter, r *http.Request) {
 //	@Tags			Newsletter
 //	@Accept			json
 //	@Produce		json
-//	@Param			data body newsletterSubscribeRequest true "Address, optional name and captcha"
+//	@Param			data body newsletterSubscribeRequest true "Address, name and captcha"
 //	@Success		200	{object}	NewsletterOKResponse
 //	@Router			/newsletter/subscribe/ [post]
 func SubscribeNewsletter(w http.ResponseWriter, r *http.Request) {
@@ -129,6 +129,10 @@ func SubscribeNewsletter(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(req.FirstName) > 100 || len(req.LastName) > 100 {
 		utils.ErrorJSON(w, errors.New("name is too long"), http.StatusBadRequest)
+		return
+	}
+	if strings.TrimSpace(req.FirstName) == "" || strings.TrimSpace(req.LastName) == "" {
+		utils.ErrorJSON(w, errors.New("first and last name are required"), http.StatusBadRequest)
 		return
 	}
 	if err := captcha.Verify(req.Captcha); err != nil {

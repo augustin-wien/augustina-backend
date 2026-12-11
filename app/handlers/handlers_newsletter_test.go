@@ -76,15 +76,18 @@ func TestNewsletterSignUpFlow(t *testing.T) {
 	// Refused requests
 	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", "kein json", 400)
 	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "ungültig", Captcha: solvedCaptcha(t)}, 400)
-	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com"}, 400)
-	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", Captcha: "falsch"}, 400)
-	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: strings.Repeat("a", 101), Captcha: solvedCaptcha(t)}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: "Lea", LastName: "Lang"}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", LastName: "Lang", Captcha: solvedCaptcha(t)}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: "Lea", Captcha: solvedCaptcha(t)}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: " ", LastName: "\t", Captcha: solvedCaptcha(t)}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: "Lea", LastName: "Lang", Captcha: "falsch"}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: strings.Repeat("a", 101), LastName: "Lang", Captcha: solvedCaptcha(t)}, 400)
 	_, err := newsletterSubscriberByEmail("leser@example.com")
 	require.Error(t, err, "nothing is stored for a refused sign-up")
 
 	// Signing up
 	payload := solvedCaptcha(t)
-	res = utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "Leser@Example.com", FirstName: "Lea", Captcha: payload}, 200)
+	res = utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "Leser@Example.com", FirstName: "Lea", LastName: "Lang", Captcha: payload}, 200)
 	require.JSONEq(t, `{"OK":true}`, res.Body.String())
 	sub, err := newsletterSubscriberByEmail("leser@example.com")
 	require.NoError(t, err)
@@ -93,7 +96,7 @@ func TestNewsletterSignUpFlow(t *testing.T) {
 	require.Equal(t, "Lea", sub.Firstname)
 
 	// The same captcha solution only works once
-	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "andere@example.com", Captcha: payload}, 400)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "andere@example.com", FirstName: "Ari", LastName: "Ander", Captcha: payload}, 400)
 
 	// Confirming
 	utils.TestRequest(t, r, "POST", "/api/newsletter/confirm/", "kein json", 400)
@@ -105,10 +108,10 @@ func TestNewsletterSignUpFlow(t *testing.T) {
 	require.NotNil(t, sub.ConfirmedAt)
 
 	// Signing up again reveals nothing
-	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", Captcha: solvedCaptcha(t)}, 200)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "leser@example.com", FirstName: "Lea", LastName: "Lang", Captcha: solvedCaptcha(t)}, 200)
 
 	// An expired confirmation link
-	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "spaet@example.com", Captcha: solvedCaptcha(t)}, 200)
+	utils.TestRequest(t, r, "POST", "/api/newsletter/subscribe/", newsletterSubscribeRequest{Email: "spaet@example.com", FirstName: "Sami", LastName: "Spät", Captcha: solvedCaptcha(t)}, 200)
 	late, err := newsletterSubscriberByEmail("spaet@example.com")
 	require.NoError(t, err)
 	require.NoError(t, late.Update().SetRequestedAt(time.Now().Add(-database.NewsletterConfirmationTTL-time.Hour)).Exec(context.Background()))
