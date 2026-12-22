@@ -20,6 +20,7 @@ import (
 	"github.com/augustin-wien/augustina-backend/database"
 	"github.com/augustin-wien/augustina-backend/ent"
 	"github.com/augustin-wien/augustina-backend/integrations"
+	"github.com/augustin-wien/augustina-backend/paymentprovider"
 	"github.com/augustin-wien/augustina-backend/reports"
 	"github.com/augustin-wien/augustina-backend/utils"
 	"github.com/augustin-wien/augustina-backend/wordpress"
@@ -555,6 +556,14 @@ func updateSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	settings.AccountingReportEmail = strings.Join(recipients, ", ")
+	if settings.PaymentCountryCode, err = paymentprovider.NormalizePaymentCountryCode(settings.PaymentCountryCode); err != nil {
+		utils.ErrorJSON(w, err, http.StatusBadRequest)
+		return
+	}
+	if settings.PaymentLanguage, err = paymentprovider.NormalizePaymentLanguage(settings.PaymentLanguage); err != nil {
+		utils.ErrorJSON(w, err, http.StatusBadRequest)
+		return
+	}
 	log.Debug("updateSettings: settings are ", settings)
 	// Update main item only when explicitly provided by the form.
 	// If not provided, leave MainItem nil so UpdateSettings won't try

@@ -175,7 +175,9 @@ func (db *Database) UpdateSettings(settings *ent.Settings) (err error) {
 		SetOdooWebhookURL(settings.OdooWebhookURL).
 		SetOdooWebhookToken(settings.OdooWebhookToken).
 		SetOdooDBFilter(settings.OdooDBFilter).
-		SetAccountingReportEmail(settings.AccountingReportEmail)
+		SetAccountingReportEmail(settings.AccountingReportEmail).
+		SetPaymentCountryCode(settings.PaymentCountryCode).
+		SetPaymentLanguage(settings.PaymentLanguage)
 
 	// Update main item if present
 	if settings.Edges.MainItem != nil {

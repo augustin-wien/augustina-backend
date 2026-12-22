@@ -134,6 +134,10 @@ const (
 	FieldOdooDBFilter = "odoodbfilter"
 	// FieldAccountingReportEmail holds the string denoting the accountingreportemail field in the database.
 	FieldAccountingReportEmail = "accountingreportemail"
+	// FieldPaymentCountryCode holds the string denoting the paymentcountrycode field in the database.
+	FieldPaymentCountryCode = "paymentcountrycode"
+	// FieldPaymentLanguage holds the string denoting the paymentlanguage field in the database.
+	FieldPaymentLanguage = "paymentlanguage"
 	// EdgeMainItem holds the string denoting the mainitem edge name in mutations.
 	EdgeMainItem = "MainItem"
 	// Table holds the table name of the settings in the database.
@@ -211,6 +215,8 @@ var Columns = []string{
 	FieldOdooWebhookToken,
 	FieldOdooDBFilter,
 	FieldAccountingReportEmail,
+	FieldPaymentCountryCode,
+	FieldPaymentLanguage,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "settings"
@@ -357,6 +363,10 @@ var (
 	DefaultOdooDBFilter string
 	// DefaultAccountingReportEmail holds the default value on creation for the "AccountingReportEmail" field.
 	DefaultAccountingReportEmail string
+	// DefaultPaymentCountryCode holds the default value on creation for the "PaymentCountryCode" field.
+	DefaultPaymentCountryCode string
+	// DefaultPaymentLanguage holds the default value on creation for the "PaymentLanguage" field.
+	DefaultPaymentLanguage string
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(int) error
 )
@@ -672,6 +682,16 @@ func ByOdooDBFilter(opts ...sql.OrderTermOption) OrderOption {
 // ByAccountingReportEmail orders the results by the AccountingReportEmail field.
 func ByAccountingReportEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAccountingReportEmail, opts...).ToFunc()
+}
+
+// ByPaymentCountryCode orders the results by the PaymentCountryCode field.
+func ByPaymentCountryCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPaymentCountryCode, opts...).ToFunc()
+}
+
+// ByPaymentLanguage orders the results by the PaymentLanguage field.
+func ByPaymentLanguage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPaymentLanguage, opts...).ToFunc()
 }
 
 // ByMainItemField orders the results by MainItem field.

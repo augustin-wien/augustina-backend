@@ -119,6 +119,8 @@ func (db *Database) InitEmptyTestDb() (err error) {
 		`ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "odoowebhooktoken" VARCHAR NOT NULL DEFAULT '';`,
 		`ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "odoodbfilter" VARCHAR NOT NULL DEFAULT '';`,
 		`ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "accountingreportemail" VARCHAR NOT NULL DEFAULT '';`,
+		`ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "paymentcountrycode" VARCHAR NOT NULL DEFAULT 'AT';`,
+		`ALTER TABLE "settings" ADD COLUMN IF NOT EXISTS "paymentlanguage" VARCHAR NOT NULL DEFAULT 'de-AT';`,
 		`ALTER TABLE "db_settings" ADD COLUMN IF NOT EXISTS "accounting_report_sent_month" VARCHAR NOT NULL DEFAULT '';`,
 		`ALTER TABLE "db_settings" ADD COLUMN IF NOT EXISTS "accounting_report_last_to" VARCHAR NOT NULL DEFAULT '';`,
 		`ALTER TABLE "locations" ADD COLUMN IF NOT EXISTS "market_number" TEXT NOT NULL DEFAULT '';`,

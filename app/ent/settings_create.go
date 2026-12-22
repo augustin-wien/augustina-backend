@@ -874,6 +874,34 @@ func (_c *SettingsCreate) SetNillableAccountingReportEmail(v *string) *SettingsC
 	return _c
 }
 
+// SetPaymentCountryCode sets the "PaymentCountryCode" field.
+func (_c *SettingsCreate) SetPaymentCountryCode(v string) *SettingsCreate {
+	_c.mutation.SetPaymentCountryCode(v)
+	return _c
+}
+
+// SetNillablePaymentCountryCode sets the "PaymentCountryCode" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillablePaymentCountryCode(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetPaymentCountryCode(*v)
+	}
+	return _c
+}
+
+// SetPaymentLanguage sets the "PaymentLanguage" field.
+func (_c *SettingsCreate) SetPaymentLanguage(v string) *SettingsCreate {
+	_c.mutation.SetPaymentLanguage(v)
+	return _c
+}
+
+// SetNillablePaymentLanguage sets the "PaymentLanguage" field if the given value is not nil.
+func (_c *SettingsCreate) SetNillablePaymentLanguage(v *string) *SettingsCreate {
+	if v != nil {
+		_c.SetPaymentLanguage(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SettingsCreate) SetID(v int) *SettingsCreate {
 	_c.mutation.SetID(v)
@@ -1178,6 +1206,14 @@ func (_c *SettingsCreate) defaults() {
 		v := settings.DefaultAccountingReportEmail
 		_c.mutation.SetAccountingReportEmail(v)
 	}
+	if _, ok := _c.mutation.PaymentCountryCode(); !ok {
+		v := settings.DefaultPaymentCountryCode
+		_c.mutation.SetPaymentCountryCode(v)
+	}
+	if _, ok := _c.mutation.PaymentLanguage(); !ok {
+		v := settings.DefaultPaymentLanguage
+		_c.mutation.SetPaymentLanguage(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -1364,6 +1400,12 @@ func (_c *SettingsCreate) check() error {
 	}
 	if _, ok := _c.mutation.AccountingReportEmail(); !ok {
 		return &ValidationError{Name: "AccountingReportEmail", err: errors.New(`ent: missing required field "Settings.AccountingReportEmail"`)}
+	}
+	if _, ok := _c.mutation.PaymentCountryCode(); !ok {
+		return &ValidationError{Name: "PaymentCountryCode", err: errors.New(`ent: missing required field "Settings.PaymentCountryCode"`)}
+	}
+	if _, ok := _c.mutation.PaymentLanguage(); !ok {
+		return &ValidationError{Name: "PaymentLanguage", err: errors.New(`ent: missing required field "Settings.PaymentLanguage"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := settings.IDValidator(v); err != nil {
@@ -1645,6 +1687,14 @@ func (_c *SettingsCreate) createSpec() (*Settings, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AccountingReportEmail(); ok {
 		_spec.SetField(settings.FieldAccountingReportEmail, field.TypeString, value)
 		_node.AccountingReportEmail = value
+	}
+	if value, ok := _c.mutation.PaymentCountryCode(); ok {
+		_spec.SetField(settings.FieldPaymentCountryCode, field.TypeString, value)
+		_node.PaymentCountryCode = value
+	}
+	if value, ok := _c.mutation.PaymentLanguage(); ok {
+		_spec.SetField(settings.FieldPaymentLanguage, field.TypeString, value)
+		_node.PaymentLanguage = value
 	}
 	if nodes := _c.mutation.MainItemIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

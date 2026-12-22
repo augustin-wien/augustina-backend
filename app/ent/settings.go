@@ -139,6 +139,10 @@ type Settings struct {
 	OdooDBFilter string `json:"OdooDBFilter"`
 	// AccountingReportEmail holds the value of the "AccountingReportEmail" field.
 	AccountingReportEmail string `json:"AccountingReportEmail"`
+	// PaymentCountryCode holds the value of the "PaymentCountryCode" field.
+	PaymentCountryCode string `json:"PaymentCountryCode"`
+	// PaymentLanguage holds the value of the "PaymentLanguage" field.
+	PaymentLanguage string `json:"PaymentLanguage"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SettingsQuery when eager-loading is set.
 	Edges        SettingsEdges `json:"edges"`
@@ -177,7 +181,7 @@ func (*Settings) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case settings.FieldID, settings.FieldMaxOrderAmount, settings.FieldWordPressInviteTTL:
 			values[i] = new(sql.NullInt64)
-		case settings.FieldAGBUrl, settings.FieldColor, settings.FieldFontColor, settings.FieldLogo, settings.FieldVendorNotFoundHelpUrl, settings.FieldMaintainanceModeHelpUrl, settings.FieldVendorEmailPostfix, settings.FieldNewspaperName, settings.FieldQRCodeUrl, settings.FieldQRCodeLogoImgUrl, settings.FieldFavicon, settings.FieldQRCodeSettings, settings.FieldDigitalItemsUrl, settings.FieldAbonementUrl, settings.FieldWordPressInviteURL, settings.FieldWordPressInviteAPIKey, settings.FieldPrivacyPolicyUrl, settings.FieldMatomoUrl, settings.FieldMatomoSiteId, settings.FieldOnlinePaperUrl, settings.FieldMailSenderName, settings.FieldFeedbackEmail, settings.FieldNewsletterFormTitle, settings.FieldNewsletterFormIntro, settings.FieldNewsletterFreeIssueText, settings.FieldNewsletterConsentText, settings.FieldNewsletterSuccessText, settings.FieldNewsletterLogo, settings.FieldNewsletterCustomCSS, settings.FieldNextcloudURL, settings.FieldNextcloudPublicURL, settings.FieldNextcloudUsername, settings.FieldNextcloudAppPassword, settings.FieldNextcloudVendorRoot, settings.FieldOdooWebhookURL, settings.FieldOdooWebhookToken, settings.FieldOdooDBFilter, settings.FieldAccountingReportEmail:
+		case settings.FieldAGBUrl, settings.FieldColor, settings.FieldFontColor, settings.FieldLogo, settings.FieldVendorNotFoundHelpUrl, settings.FieldMaintainanceModeHelpUrl, settings.FieldVendorEmailPostfix, settings.FieldNewspaperName, settings.FieldQRCodeUrl, settings.FieldQRCodeLogoImgUrl, settings.FieldFavicon, settings.FieldQRCodeSettings, settings.FieldDigitalItemsUrl, settings.FieldAbonementUrl, settings.FieldWordPressInviteURL, settings.FieldWordPressInviteAPIKey, settings.FieldPrivacyPolicyUrl, settings.FieldMatomoUrl, settings.FieldMatomoSiteId, settings.FieldOnlinePaperUrl, settings.FieldMailSenderName, settings.FieldFeedbackEmail, settings.FieldNewsletterFormTitle, settings.FieldNewsletterFormIntro, settings.FieldNewsletterFreeIssueText, settings.FieldNewsletterConsentText, settings.FieldNewsletterSuccessText, settings.FieldNewsletterLogo, settings.FieldNewsletterCustomCSS, settings.FieldNextcloudURL, settings.FieldNextcloudPublicURL, settings.FieldNextcloudUsername, settings.FieldNextcloudAppPassword, settings.FieldNextcloudVendorRoot, settings.FieldOdooWebhookURL, settings.FieldOdooWebhookToken, settings.FieldOdooDBFilter, settings.FieldAccountingReportEmail, settings.FieldPaymentCountryCode, settings.FieldPaymentLanguage:
 			values[i] = new(sql.NullString)
 		case settings.ForeignKeys[0]: // mainitem
 			values[i] = new(sql.NullInt64)
@@ -568,6 +572,18 @@ func (_m *Settings) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AccountingReportEmail = value.String
 			}
+		case settings.FieldPaymentCountryCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field PaymentCountryCode", values[i])
+			} else if value.Valid {
+				_m.PaymentCountryCode = value.String
+			}
+		case settings.FieldPaymentLanguage:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field PaymentLanguage", values[i])
+			} else if value.Valid {
+				_m.PaymentLanguage = value.String
+			}
 		case settings.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for edge-field mainitem", value)
@@ -798,6 +814,12 @@ func (_m *Settings) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("AccountingReportEmail=")
 	builder.WriteString(_m.AccountingReportEmail)
+	builder.WriteString(", ")
+	builder.WriteString("PaymentCountryCode=")
+	builder.WriteString(_m.PaymentCountryCode)
+	builder.WriteString(", ")
+	builder.WriteString("PaymentLanguage=")
+	builder.WriteString(_m.PaymentLanguage)
 	builder.WriteByte(')')
 	return builder.String()
 }

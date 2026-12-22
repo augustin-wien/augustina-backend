@@ -479,7 +479,7 @@ func createPaymentOrder(requestData createOrderRequest) (checkoutURL string, sta
 				log.Error("Authentication failed: ", err)
 				return "", http.StatusBadRequest, err
 			}
-			OrderCode, err = paymentprovider.CreatePaymentOrder(accessToken, order, requestData.VendorLicenseID)
+			OrderCode, err = paymentprovider.CreatePaymentOrder(accessToken, order, requestData.VendorLicenseID, settings.PaymentCountryCode, settings.PaymentLanguage)
 			if err != nil {
 				log.Errorf("Creating payment order failed for %+v: %v", requestData.VendorLicenseID, err)
 				return "", http.StatusBadRequest, err

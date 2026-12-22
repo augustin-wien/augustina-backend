@@ -123,8 +123,44 @@ func AuthenticateToVivaWallet() (string, error) {
 	return authResponse.AccessToken, nil
 }
 
-// CreatePaymentOrder creates a payment order and returns the order code
-func CreatePaymentOrder(accessToken string, order database.Order, vendorLicenseID string) (string, error) {
+// Defaults for the customer country and checkout language of a payment order
+const (
+	DefaultPaymentCountryCode = "AT"
+	DefaultPaymentLanguage    = "de-AT"
+)
+
+var (
+	paymentCountryCodePattern = regexp.MustCompile(`^[A-Z]{2}$`)
+	paymentLanguagePattern    = regexp.MustCompile(`^[a-z]{2}-[A-Z]{2}$`)
+)
+
+// NormalizePaymentCountryCode returns the country code in upper case, or an error unless it
+// has two letters (ISO 3166-1 alpha-2, e.g. AT or DE)
+func NormalizePaymentCountryCode(code string) (string, error) {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if !paymentCountryCodePattern.MatchString(code) {
+		return "", errors.New("payment country code must have two letters, e.g. AT or DE")
+	}
+	return code, nil
+}
+
+// NormalizePaymentLanguage returns the language as language-REGION (e.g. de-DE), or an error
+// unless it has that form
+func NormalizePaymentLanguage(lang string) (string, error) {
+	lang = strings.TrimSpace(lang)
+	if parts := strings.Split(lang, "-"); len(parts) == 2 {
+		lang = strings.ToLower(parts[0]) + "-" + strings.ToUpper(parts[1])
+	}
+	if !paymentLanguagePattern.MatchString(lang) {
+		return "", errors.New("payment language must look like de-AT or de-DE")
+	}
+	return lang, nil
+}
+
+// CreatePaymentOrder creates a payment order and returns the order code. countryCode and
+// language are the customer country and checkout language from the settings; empty values
+// fall back to AT and de-AT.
+func CreatePaymentOrder(accessToken string, order database.Order, vendorLicenseID, countryCode, language string) (string, error) {
 	// Create a new request URL using http
 	apiURL := config.Config.VivaWalletAPIURL
 	if apiURL == "" {
@@ -135,13 +171,18 @@ func CreatePaymentOrder(accessToken string, order database.Order, vendorLicenseI
 	u.Path = resource
 	urlStr := u.String()
 
-	// Create a new sample customer
+	if countryCode == "" {
+		countryCode = DefaultPaymentCountryCode
+	}
+	if language == "" {
+		language = DefaultPaymentLanguage
+	}
 	// TODO once registration is possible: Check if user is "UserAnon" and if not change this to customer fields
 	customer := Customer{
 		Email:       "",
 		Fullname:    "",
-		CountryCode: "AT",
-		RequestLang: "de-AT",
+		CountryCode: countryCode,
+		RequestLang: language,
 	}
 
 	// Create string slice listing every item name in order

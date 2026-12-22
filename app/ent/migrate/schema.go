@@ -565,6 +565,8 @@ var (
 		{Name: "odoowebhooktoken", Type: field.TypeString, Default: ""},
 		{Name: "odoodbfilter", Type: field.TypeString, Default: ""},
 		{Name: "accountingreportemail", Type: field.TypeString, Default: ""},
+		{Name: "paymentcountrycode", Type: field.TypeString, Default: "AT"},
+		{Name: "paymentlanguage", Type: field.TypeString, Default: "de-AT"},
 		{Name: "mainitem", Type: field.TypeInt, Nullable: true},
 	}
 	// SettingsTable holds the schema information for the "settings" table.
@@ -575,7 +577,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "settings_item_MainItem",
-				Columns:    []*schema.Column{SettingsColumns[62]},
+				Columns:    []*schema.Column{SettingsColumns[64]},
 				RefColumns: []*schema.Column{ItemColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
