@@ -25,6 +25,9 @@ func TestSanitizeUploadFilename(t *testing.T) {
 		{"photo.png", "photo", "png"},
 		{"../../etc/passwd.png", "passwd", "png"},
 		{"/var/www/logo.jpg", "logo", "jpg"},
+		{"Titelbild Mai 2026.png", "TitelbildMai2026", "png"},
+		{" cover\tfront .jpg", "coverfront", "jpg"},
+		{"foto. jpeg", "foto", "jpeg"},
 	}
 	for _, tc := range okCases {
 		base, ext, err := sanitizeUploadFilename(tc.filename)
@@ -47,6 +50,8 @@ func TestSanitizeUploadFilename(t *testing.T) {
 		"trailingdot.",            // empty ext
 		"..",                      // no extension after base
 		`..\..\windows\evil.pdf`,  // backslashes are not path separators on Linux; reject defensively
+		"   .png",                 // only whitespace as base
+		"bild. ",                  // only whitespace as extension
 	}
 	for _, filename := range errCases {
 		if _, _, err := sanitizeUploadFilename(filename); err == nil {
@@ -105,4 +110,41 @@ func TestItemUploadsRejectActiveContent(t *testing.T) {
 	for _, item := range items {
 		require.False(t, strings.HasPrefix(item.Name, "Upload "), "no item may be created for a rejected upload")
 	}
+}
+
+// An item image uploaded with whitespace in its name is stored under a name without it
+func TestItemImageUploadRemovesWhitespace(t *testing.T) {
+	mutex_test.Lock()
+	defer mutex_test.Unlock()
+
+	require.NoError(t, database.Db.InitEmptyTestDb())
+
+	removeUploads := func() {
+		for _, pattern := range []string{"img/Titelbild_Mai*", "img/TitelbildMai*", "img/thumbnails/TitelbildMai*"} {
+			matches, _ := filepath.Glob(pattern)
+			for _, m := range matches {
+				_ = os.Remove(m)
+			}
+		}
+	}
+	removeUploads()
+	t.Cleanup(removeUploads)
+
+	body := new(bytes.Buffer)
+	writer := multipart.NewWriter(body)
+	require.NoError(t, writer.WriteField("Name", "Spaces upload"))
+	require.NoError(t, writer.WriteField("Description", "Upload test"))
+	require.NoError(t, writer.WriteField("Price", "100"))
+	file, err := writer.CreateFormFile("Image", "Titelbild Mai 2026.png")
+	require.NoError(t, err)
+	_, err = file.Write([]byte("not really a png"))
+	require.NoError(t, err)
+	require.NoError(t, writer.Close())
+	utils.TestRequestMultiPartWithAuth(t, r, "POST", "/api/items/", body, writer.FormDataContentType(), 200, adminUserToken)
+
+	item, err := database.Db.GetItemByName("Spaces upload")
+	require.NoError(t, err)
+	require.Equal(t, "img/TitelbildMai2026_0.png", item.Image)
+	require.FileExists(t, "img/TitelbildMai2026_0.png")
+	require.NoFileExists(t, "img/Titelbild Mai 2026_0.png")
 }

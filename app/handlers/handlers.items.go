@@ -239,10 +239,12 @@ func CreateItem(w http.ResponseWriter, r *http.Request) {
 }
 
 // sanitizeUploadFilename derives a safe base name and extension from a client-supplied
-// upload filename. It strips any directory components and rejects names that still contain
-// path separators or traversal sequences, preventing writes outside the intended directory.
+// upload filename. It strips any directory components and whitespace and rejects names that
+// still contain path separators or traversal sequences, preventing writes outside the intended
+// directory.
 func sanitizeUploadFilename(filename string) (base, ext string, err error) {
 	clean := filepath.Base(filename) // strips any directory components
+	clean = strings.Join(strings.Fields(clean), "")
 	parts := strings.Split(clean, ".")
 	if len(parts) < 2 {
 		return "", "", errors.New("invalid filename")
