@@ -637,6 +637,14 @@ func init() {
 	settingsDescAccountingReportEmail := settingsFields[61].Descriptor()
 	// settings.DefaultAccountingReportEmail holds the default value on creation for the AccountingReportEmail field.
 	settings.DefaultAccountingReportEmail = settingsDescAccountingReportEmail.Default.(string)
+	// settingsDescPaymentCountryCode is the schema descriptor for PaymentCountryCode field.
+	settingsDescPaymentCountryCode := settingsFields[62].Descriptor()
+	// settings.DefaultPaymentCountryCode holds the default value on creation for the PaymentCountryCode field.
+	settings.DefaultPaymentCountryCode = settingsDescPaymentCountryCode.Default.(string)
+	// settingsDescPaymentLanguage is the schema descriptor for PaymentLanguage field.
+	settingsDescPaymentLanguage := settingsFields[63].Descriptor()
+	// settings.DefaultPaymentLanguage holds the default value on creation for the PaymentLanguage field.
+	settings.DefaultPaymentLanguage = settingsDescPaymentLanguage.Default.(string)
 	// settingsDescID is the schema descriptor for id field.
 	settingsDescID := settingsFields[0].Descriptor()
 	// settings.IDValidator is a validator for the "id" field. It is called by the builders before save.

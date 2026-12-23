@@ -17885,6 +17885,8 @@ type SettingsMutation struct {
 	_OdooWebhookToken           *string
 	_OdooDBFilter               *string
 	_AccountingReportEmail      *string
+	_PaymentCountryCode         *string
+	_PaymentLanguage            *string
 	clearedFields               map[string]struct{}
 	_MainItem                   *int
 	cleared_MainItem            bool
@@ -20273,6 +20275,78 @@ func (m *SettingsMutation) ResetAccountingReportEmail() {
 	m._AccountingReportEmail = nil
 }
 
+// SetPaymentCountryCode sets the "PaymentCountryCode" field.
+func (m *SettingsMutation) SetPaymentCountryCode(s string) {
+	m._PaymentCountryCode = &s
+}
+
+// PaymentCountryCode returns the value of the "PaymentCountryCode" field in the mutation.
+func (m *SettingsMutation) PaymentCountryCode() (r string, exists bool) {
+	v := m._PaymentCountryCode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentCountryCode returns the old "PaymentCountryCode" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldPaymentCountryCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentCountryCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentCountryCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentCountryCode: %w", err)
+	}
+	return oldValue.PaymentCountryCode, nil
+}
+
+// ResetPaymentCountryCode resets all changes to the "PaymentCountryCode" field.
+func (m *SettingsMutation) ResetPaymentCountryCode() {
+	m._PaymentCountryCode = nil
+}
+
+// SetPaymentLanguage sets the "PaymentLanguage" field.
+func (m *SettingsMutation) SetPaymentLanguage(s string) {
+	m._PaymentLanguage = &s
+}
+
+// PaymentLanguage returns the value of the "PaymentLanguage" field in the mutation.
+func (m *SettingsMutation) PaymentLanguage() (r string, exists bool) {
+	v := m._PaymentLanguage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentLanguage returns the old "PaymentLanguage" field's value of the Settings entity.
+// If the Settings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SettingsMutation) OldPaymentLanguage(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentLanguage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentLanguage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentLanguage: %w", err)
+	}
+	return oldValue.PaymentLanguage, nil
+}
+
+// ResetPaymentLanguage resets all changes to the "PaymentLanguage" field.
+func (m *SettingsMutation) ResetPaymentLanguage() {
+	m._PaymentLanguage = nil
+}
+
 // SetMainItemID sets the "MainItem" edge to the Item entity by id.
 func (m *SettingsMutation) SetMainItemID(id int) {
 	m._MainItem = &id
@@ -20346,7 +20420,7 @@ func (m *SettingsMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SettingsMutation) Fields() []string {
-	fields := make([]string, 0, 61)
+	fields := make([]string, 0, 63)
 	if m._AGBUrl != nil {
 		fields = append(fields, settings.FieldAGBUrl)
 	}
@@ -20530,6 +20604,12 @@ func (m *SettingsMutation) Fields() []string {
 	if m._AccountingReportEmail != nil {
 		fields = append(fields, settings.FieldAccountingReportEmail)
 	}
+	if m._PaymentCountryCode != nil {
+		fields = append(fields, settings.FieldPaymentCountryCode)
+	}
+	if m._PaymentLanguage != nil {
+		fields = append(fields, settings.FieldPaymentLanguage)
+	}
 	return fields
 }
 
@@ -20660,6 +20740,10 @@ func (m *SettingsMutation) Field(name string) (ent.Value, bool) {
 		return m.OdooDBFilter()
 	case settings.FieldAccountingReportEmail:
 		return m.AccountingReportEmail()
+	case settings.FieldPaymentCountryCode:
+		return m.PaymentCountryCode()
+	case settings.FieldPaymentLanguage:
+		return m.PaymentLanguage()
 	}
 	return nil, false
 }
@@ -20791,6 +20875,10 @@ func (m *SettingsMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldOdooDBFilter(ctx)
 	case settings.FieldAccountingReportEmail:
 		return m.OldAccountingReportEmail(ctx)
+	case settings.FieldPaymentCountryCode:
+		return m.OldPaymentCountryCode(ctx)
+	case settings.FieldPaymentLanguage:
+		return m.OldPaymentLanguage(ctx)
 	}
 	return nil, fmt.Errorf("unknown Settings field %s", name)
 }
@@ -21227,6 +21315,20 @@ func (m *SettingsMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAccountingReportEmail(v)
 		return nil
+	case settings.FieldPaymentCountryCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentCountryCode(v)
+		return nil
+	case settings.FieldPaymentLanguage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentLanguage(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Settings field %s", name)
 }
@@ -21509,6 +21611,12 @@ func (m *SettingsMutation) ResetField(name string) error {
 		return nil
 	case settings.FieldAccountingReportEmail:
 		m.ResetAccountingReportEmail()
+		return nil
+	case settings.FieldPaymentCountryCode:
+		m.ResetPaymentCountryCode()
+		return nil
+	case settings.FieldPaymentLanguage:
+		m.ResetPaymentLanguage()
 		return nil
 	}
 	return fmt.Errorf("unknown Settings field %s", name)

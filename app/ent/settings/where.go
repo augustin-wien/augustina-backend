@@ -358,6 +358,16 @@ func AccountingReportEmail(v string) predicate.Settings {
 	return predicate.Settings(sql.FieldEQ(FieldAccountingReportEmail, v))
 }
 
+// PaymentCountryCode applies equality check predicate on the "PaymentCountryCode" field. It's identical to PaymentCountryCodeEQ.
+func PaymentCountryCode(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldPaymentCountryCode, v))
+}
+
+// PaymentLanguage applies equality check predicate on the "PaymentLanguage" field. It's identical to PaymentLanguageEQ.
+func PaymentLanguage(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldPaymentLanguage, v))
+}
+
 // AGBUrlEQ applies the EQ predicate on the "AGBUrl" field.
 func AGBUrlEQ(v string) predicate.Settings {
 	return predicate.Settings(sql.FieldEQ(FieldAGBUrl, v))
@@ -3176,6 +3186,136 @@ func AccountingReportEmailEqualFold(v string) predicate.Settings {
 // AccountingReportEmailContainsFold applies the ContainsFold predicate on the "AccountingReportEmail" field.
 func AccountingReportEmailContainsFold(v string) predicate.Settings {
 	return predicate.Settings(sql.FieldContainsFold(FieldAccountingReportEmail, v))
+}
+
+// PaymentCountryCodeEQ applies the EQ predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeNEQ applies the NEQ predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeIn applies the In predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldPaymentCountryCode, vs...))
+}
+
+// PaymentCountryCodeNotIn applies the NotIn predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldPaymentCountryCode, vs...))
+}
+
+// PaymentCountryCodeGT applies the GT predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeGTE applies the GTE predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeLT applies the LT predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeLTE applies the LTE predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeContains applies the Contains predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeHasPrefix applies the HasPrefix predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeHasSuffix applies the HasSuffix predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeEqualFold applies the EqualFold predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldPaymentCountryCode, v))
+}
+
+// PaymentCountryCodeContainsFold applies the ContainsFold predicate on the "PaymentCountryCode" field.
+func PaymentCountryCodeContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldPaymentCountryCode, v))
+}
+
+// PaymentLanguageEQ applies the EQ predicate on the "PaymentLanguage" field.
+func PaymentLanguageEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEQ(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageNEQ applies the NEQ predicate on the "PaymentLanguage" field.
+func PaymentLanguageNEQ(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldNEQ(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageIn applies the In predicate on the "PaymentLanguage" field.
+func PaymentLanguageIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldIn(FieldPaymentLanguage, vs...))
+}
+
+// PaymentLanguageNotIn applies the NotIn predicate on the "PaymentLanguage" field.
+func PaymentLanguageNotIn(vs ...string) predicate.Settings {
+	return predicate.Settings(sql.FieldNotIn(FieldPaymentLanguage, vs...))
+}
+
+// PaymentLanguageGT applies the GT predicate on the "PaymentLanguage" field.
+func PaymentLanguageGT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGT(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageGTE applies the GTE predicate on the "PaymentLanguage" field.
+func PaymentLanguageGTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldGTE(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageLT applies the LT predicate on the "PaymentLanguage" field.
+func PaymentLanguageLT(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLT(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageLTE applies the LTE predicate on the "PaymentLanguage" field.
+func PaymentLanguageLTE(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldLTE(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageContains applies the Contains predicate on the "PaymentLanguage" field.
+func PaymentLanguageContains(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContains(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageHasPrefix applies the HasPrefix predicate on the "PaymentLanguage" field.
+func PaymentLanguageHasPrefix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasPrefix(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageHasSuffix applies the HasSuffix predicate on the "PaymentLanguage" field.
+func PaymentLanguageHasSuffix(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldHasSuffix(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageEqualFold applies the EqualFold predicate on the "PaymentLanguage" field.
+func PaymentLanguageEqualFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldEqualFold(FieldPaymentLanguage, v))
+}
+
+// PaymentLanguageContainsFold applies the ContainsFold predicate on the "PaymentLanguage" field.
+func PaymentLanguageContainsFold(v string) predicate.Settings {
+	return predicate.Settings(sql.FieldContainsFold(FieldPaymentLanguage, v))
 }
 
 // HasMainItem applies the HasEdge predicate on the "MainItem" edge.

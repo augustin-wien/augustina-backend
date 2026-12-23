@@ -226,6 +226,14 @@ func (Settings) Fields() []ent.Field {
 		field.String("AccountingReportEmail").
 			StorageKey("accountingreportemail").
 			Default(""),
+		// Customer country (ISO 3166-1 alpha-2) sent with every VivaWallet payment order
+		field.String("PaymentCountryCode").
+			StorageKey("paymentcountrycode").
+			Default("AT"),
+		// Language of the VivaWallet checkout page, e.g. de-AT or de-DE
+		field.String("PaymentLanguage").
+			StorageKey("paymentlanguage").
+			Default("de-AT"),
 	}
 	for _, f := range fields {
 		f.Descriptor().Tag = `json:"` + f.Descriptor().Name + `"`

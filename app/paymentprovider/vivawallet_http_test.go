@@ -1,6 +1,7 @@
 package paymentprovider
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -97,7 +98,7 @@ func TestCreatePaymentOrderResponses(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			fakeVivaWallet(t, nil, tc.handler, nil)
-			code, err := CreatePaymentOrder("tok", order, "lic-1")
+			code, err := CreatePaymentOrder("tok", order, "lic-1", "", "")
 			if tc.wantErr {
 				require.Error(t, err)
 				return
@@ -107,17 +108,36 @@ func TestCreatePaymentOrderResponses(t *testing.T) {
 		})
 	}
 
+	t.Run("customer country and language", func(t *testing.T) {
+		var sent PaymentOrderRequest
+		capture := func(w http.ResponseWriter, r *http.Request) {
+			require.NoError(t, json.NewDecoder(r.Body).Decode(&sent))
+			respond(200, `{"orderCode": 1}`)(w, r)
+		}
+		fakeVivaWallet(t, nil, capture, nil)
+
+		_, err := CreatePaymentOrder("tok", order, "lic-1", "DE", "de-DE")
+		require.NoError(t, err)
+		require.Equal(t, "DE", sent.Customer.CountryCode)
+		require.Equal(t, "de-DE", sent.Customer.RequestLang)
+
+		_, err = CreatePaymentOrder("tok", order, "lic-1", "", "")
+		require.NoError(t, err)
+		require.Equal(t, DefaultPaymentCountryCode, sent.Customer.CountryCode)
+		require.Equal(t, DefaultPaymentLanguage, sent.Customer.RequestLang)
+	})
+
 	t.Run("missing configuration", func(t *testing.T) {
 		fakeVivaWallet(t, nil, respond(200, `{"orderCode": 1}`), nil)
 		config.Config.VivaWalletSourceCode = ""
-		_, err := CreatePaymentOrder("tok", order, "lic-1")
+		_, err := CreatePaymentOrder("tok", order, "lic-1", "", "")
 		require.Error(t, err)
 		config.Config.VivaWalletAPIURL = ""
-		_, err = CreatePaymentOrder("tok", order, "lic-1")
+		_, err = CreatePaymentOrder("tok", order, "lic-1", "", "")
 		require.Error(t, err)
 		config.Config.VivaWalletAPIURL = "http://127.0.0.1:1"
 		config.Config.VivaWalletSourceCode = "1234"
-		_, err = CreatePaymentOrder("tok", order, "lic-1")
+		_, err = CreatePaymentOrder("tok", order, "lic-1", "", "")
 		require.Error(t, err)
 	})
 }

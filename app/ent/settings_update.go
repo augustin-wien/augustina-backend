@@ -910,6 +910,34 @@ func (_u *SettingsUpdate) SetNillableAccountingReportEmail(v *string) *SettingsU
 	return _u
 }
 
+// SetPaymentCountryCode sets the "PaymentCountryCode" field.
+func (_u *SettingsUpdate) SetPaymentCountryCode(v string) *SettingsUpdate {
+	_u.mutation.SetPaymentCountryCode(v)
+	return _u
+}
+
+// SetNillablePaymentCountryCode sets the "PaymentCountryCode" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillablePaymentCountryCode(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetPaymentCountryCode(*v)
+	}
+	return _u
+}
+
+// SetPaymentLanguage sets the "PaymentLanguage" field.
+func (_u *SettingsUpdate) SetPaymentLanguage(v string) *SettingsUpdate {
+	_u.mutation.SetPaymentLanguage(v)
+	return _u
+}
+
+// SetNillablePaymentLanguage sets the "PaymentLanguage" field if the given value is not nil.
+func (_u *SettingsUpdate) SetNillablePaymentLanguage(v *string) *SettingsUpdate {
+	if v != nil {
+		_u.SetPaymentLanguage(*v)
+	}
+	return _u
+}
+
 // SetMainItemID sets the "MainItem" edge to the Item entity by ID.
 func (_u *SettingsUpdate) SetMainItemID(id int) *SettingsUpdate {
 	_u.mutation.SetMainItemID(id)
@@ -1170,6 +1198,12 @@ func (_u *SettingsUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AccountingReportEmail(); ok {
 		_spec.SetField(settings.FieldAccountingReportEmail, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PaymentCountryCode(); ok {
+		_spec.SetField(settings.FieldPaymentCountryCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PaymentLanguage(); ok {
+		_spec.SetField(settings.FieldPaymentLanguage, field.TypeString, value)
 	}
 	if _u.mutation.MainItemCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2102,6 +2136,34 @@ func (_u *SettingsUpdateOne) SetNillableAccountingReportEmail(v *string) *Settin
 	return _u
 }
 
+// SetPaymentCountryCode sets the "PaymentCountryCode" field.
+func (_u *SettingsUpdateOne) SetPaymentCountryCode(v string) *SettingsUpdateOne {
+	_u.mutation.SetPaymentCountryCode(v)
+	return _u
+}
+
+// SetNillablePaymentCountryCode sets the "PaymentCountryCode" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillablePaymentCountryCode(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetPaymentCountryCode(*v)
+	}
+	return _u
+}
+
+// SetPaymentLanguage sets the "PaymentLanguage" field.
+func (_u *SettingsUpdateOne) SetPaymentLanguage(v string) *SettingsUpdateOne {
+	_u.mutation.SetPaymentLanguage(v)
+	return _u
+}
+
+// SetNillablePaymentLanguage sets the "PaymentLanguage" field if the given value is not nil.
+func (_u *SettingsUpdateOne) SetNillablePaymentLanguage(v *string) *SettingsUpdateOne {
+	if v != nil {
+		_u.SetPaymentLanguage(*v)
+	}
+	return _u
+}
+
 // SetMainItemID sets the "MainItem" edge to the Item entity by ID.
 func (_u *SettingsUpdateOne) SetMainItemID(id int) *SettingsUpdateOne {
 	_u.mutation.SetMainItemID(id)
@@ -2392,6 +2454,12 @@ func (_u *SettingsUpdateOne) sqlSave(ctx context.Context) (_node *Settings, err 
 	}
 	if value, ok := _u.mutation.AccountingReportEmail(); ok {
 		_spec.SetField(settings.FieldAccountingReportEmail, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PaymentCountryCode(); ok {
+		_spec.SetField(settings.FieldPaymentCountryCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PaymentLanguage(); ok {
+		_spec.SetField(settings.FieldPaymentLanguage, field.TypeString, value)
 	}
 	if _u.mutation.MainItemCleared() {
 		edge := &sqlgraph.EdgeSpec{
